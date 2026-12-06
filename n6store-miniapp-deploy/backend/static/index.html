@@ -269,12 +269,17 @@ pre{white-space:pre-wrap;word-break:break-word;background:#f9fafb;border:1px sol
     <!-- 热门业务 -->
     <div class="hot-head"><h2>热门业务</h2><button onclick="goBusiness()">查看全部 <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
     <div class="hot-box" id="hot-grid">
-      <button class="hot-cell" onclick="openSheet('telegram_premium')"><span class="ic ic-crown"><svg viewBox="0 0 24 24"><path d="M3 8l4 4 5-6 5 6 4-4v9H3zM5 19h14"/></svg></span><span><b>Premium 会员</b><span>起售 11 USDT</span></span></button>
-      <button class="hot-cell" onclick="openSheet('telegram_stars')"><span class="ic ic-star"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17l-6.1 3.6 1.4-6.8L2.2 9.1l6.9-.8z"/></svg></span><span><b>Stars 星星</b><span>起售 0.78 USDT</span></span></button>
+      <button class="hot-cell" onclick="goBusinessCat('telegram_premium')"><span class="ic ic-crown"><svg viewBox="0 0 24 24"><path d="M3 8l4 4 5-6 5 6 4-4v9H3zM5 19h14"/></svg></span><span><b>Premium 会员</b><span>起售 11 USDT</span></span></button>
+      <button class="hot-cell" onclick="goBusinessCat('telegram_stars')"><span class="ic ic-star"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17l-6.1 3.6 1.4-6.8L2.2 9.1l6.9-.8z"/></svg></span><span><b>Stars 星星</b><span>起售 0.78 USDT</span></span></button>
       <button class="hot-cell" onclick="goEsimPage()"><span class="ic ic-signal"><svg viewBox="0 0 24 24"><path d="M4 20v-4M9 20v-8M14 20V8M19 20V4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b>eSIM 套餐</b><span>起售 0.5 USDT</span></span></button>
       <button class="hot-cell" onclick="goGas()"><span class="ic ic-gas"><svg viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 012-2h6a2 2 0 012 2v16M15 9h2a2 2 0 012 2v4a1.5 1.5 0 003 0V9a1 1 0 00-1-1M9 7h4M9 11h4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><span><b>链上手续费</b><span>起售 0.34 USDT</span></span></button>
     </div>
 
+    </div>
+  </section>
+
+  <!-- 业务：全部商品列表（首页不再展示长列表） -->
+  <section id="tab-business" hidden>
     <!-- 分类筛选（对照截图：热门业务下方横向胶囊） -->
     <div class="chips" id="cats">
       <button class="chip on" data-c="all">全部</button>
@@ -296,7 +301,6 @@ pre{white-space:pre-wrap;word-break:break-word;background:#f9fafb;border:1px sol
         <label>币数量</label><input id="gas-amt" placeholder="例如 10">
         <button class="buy" onclick="buyGas()">购买 Gas（扣内部余额）</button>
       </div>
-    </div>
   </section>
 
   <!-- eSIM 专页（对照 N6Store 截图） -->
@@ -475,18 +479,19 @@ async function loadMe(){
 }
 function refreshAll(){ loadMe(); loadProducts(); toast("已刷新"); }
 function go(t){
-  const show = t==="business" ? "shop" : t;
-  ["shop","recharge","orders","esim","esim-page","esim-help","xiaohao","menu"].forEach(x=>{ const el=document.getElementById("tab-"+x); if(el) el.hidden = x!==show; });
+  ["shop","business","recharge","orders","esim","esim-page","esim-help","xiaohao","menu"].forEach(x=>{ const el=document.getElementById("tab-"+x); if(el) el.hidden = x!==t; });
   const active = (t==="orders"||t==="esim"||t==="xiaohao") ? "menu" : (t==="esim-page"||t==="esim-help") ? "business" : t;
   document.querySelectorAll(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t===active));
   if(t==="orders") loadOrders(); if(t==="recharge"){ loadMe(); loadRecharges(); }
   if(t==="xiaohao") loadNumbers(); window.scrollTo({top:0});
 }
 function goBusiness(){
-  CAT="all";
-  document.querySelectorAll("#cats .chip").forEach(x=>x.classList.toggle("on",x.dataset.c==="all"));
+  goBusinessCat("all");
+}
+function goBusinessCat(code){
+  CAT=code;
+  document.querySelectorAll("#cats .chip").forEach(x=>x.classList.toggle("on",x.dataset.c===code));
   renderProducts(); go("business");
-  setTimeout(()=>{ const el=document.getElementById("prod-sec"); if(el) el.scrollIntoView({behavior:"smooth"}); },60);
 }
 function goGas(){ go("business"); setTimeout(()=>{ const el=document.getElementById("gas-panel"); if(el) el.scrollIntoView({behavior:"smooth"}); },80); }
 function setAmt(v){ document.getElementById("rc-amount").value=v; }
@@ -524,8 +529,8 @@ function hotPrice(code, fallback){
 function renderHot(){
   const grid=document.getElementById("hot-grid"); if(!grid) return;
   const cells=[
-    ["telegram_premium","ic-crown",'<svg viewBox="0 0 24 24"><path d="M3 8l4 4 5-6 5 6 4-4v9H3zM5 19h14"/></svg>',"Premium 会员", hotPrice("telegram_premium",11), "openSheet('telegram_premium')"],
-    ["telegram_stars","ic-star",'<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17l-6.1 3.6 1.4-6.8L2.2 9.1l6.9-.8z"/></svg>',"Stars 星星", hotPrice("telegram_stars",0.78), "openSheet('telegram_stars')"],
+    ["telegram_premium","ic-crown",'<svg viewBox="0 0 24 24"><path d="M3 8l4 4 5-6 5 6 4-4v9H3zM5 19h14"/></svg>',"Premium 会员", hotPrice("telegram_premium",11), "goBusinessCat('telegram_premium')"],
+    ["telegram_stars","ic-star",'<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17l-6.1 3.6 1.4-6.8L2.2 9.1l6.9-.8z"/></svg>',"Stars 星星", hotPrice("telegram_stars",0.78), "goBusinessCat('telegram_stars')"],
     ["esim","ic-signal",'<svg viewBox="0 0 24 24"><path d="M4 20v-4M9 20v-8M14 20V8M19 20V4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',"eSIM 套餐", hotPrice("esim",0.5), "goEsimPage()"],
     ["gas","ic-gas",'<svg viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 012-2h6a2 2 0 012 2v16M15 9h2a2 2 0 012 2v4a1.5 1.5 0 003 0V9a1 1 0 00-1-1M9 7h4M9 11h4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',"链上手续费", 0.34, "goGas()"]
   ];
