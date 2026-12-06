@@ -361,7 +361,6 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
 .fam-strip b{font-size:15px;font-weight:800;white-space:nowrap}
 .fam-subs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .fam-subcard{background:var(--field);border-radius:12px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:4px;border:1.5px solid transparent}
-.fam-subcard.on{border-color:var(--blue)}
 .fam-sub-top{display:flex;align-items:center;gap:7px}
 .fam-sub-top .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
 .fam-sub-top .dot.blue{background:#2563eb}
@@ -369,12 +368,6 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
 .fam-sub-top b{font-size:14.5px}
 .fam-sub-meta{font-size:12.5px;color:var(--mut)}
 .fam-sub-pr{font-size:15px;font-weight:800}
-.fam-specs{margin-top:12px;border-top:1px solid var(--bd);padding-top:4px}
-.spec-row{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--bd);cursor:pointer}
-.spec-row:last-child{border-bottom:0}
-.spec-nm{flex:1;font-weight:650;font-size:14.5px;min-width:0}
-.spec-pr{font-weight:800;font-size:14.5px;white-space:nowrap}
-.spec-row .buy-btn{padding:8px 14px}
 .filter-bar{display:flex;align-items:center;gap:8px;margin:14px 2px 0}
 .filter-bar .tag{flex:1;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .filter-bar .clear{flex:0 0 auto;font-size:13px;font-weight:700;color:var(--blue);background:#eff6ff;border-radius:999px;padding:7px 13px}
@@ -1874,7 +1867,7 @@ const DESTS=[
   {label:"新加坡", en:"Singapore", flag:"🇸🇬", keys:["新加坡"]}
 ];
 let ESIM_Q="", ESIM_DEST=null, ESIM_SHOW_ALL=false;
-let ESIM_FAM_OPEN={}, ESIM_FAM_SUB_OPEN={}, ESIM_SHOW_REST=false;
+let ESIM_SHOW_REST=false;
 function esimPlans(){
   const it=PRODUCTS.find(x=>x.code==="esim"); if(!it) return [];
   return planList(it).map(p=>({code:p.code, name:p.name, price:parseFloat(p.price)||0, meta:p.metadata||{}, maint:!!p.maintenance}))
@@ -2154,47 +2147,28 @@ function famSubLine(f){
   if(f.id==="香港移动注册卡") return tf("famPlaces",{n:f.roamCount})+" · "+tf("famEgress",{c:f.egress||"—"});
   return tf("famRegionIp",{r:f.regions[0]||t("globalRegion"),c:f.egress||"—"});
 }
-function esimSpecLabel(p,f){
-  const base=f.agg?"AIPG卡":f.name;
-  let s=p.name;
-  if(s.indexOf(base)===0) s=s.slice(base.length).trim();
-  s=s.replace(/\(不带号\)/,"").trim();
-  if(!s){ const m=p.meta||{}; s=[m.data_amount,m.validity_days?tf("daysUnit",{n:m.validity_days}):""].filter(Boolean).join(" "); }
-  return s||p.name;
-}
-function famSpecsHtml(f){
-  let plans=f.plans;
-  if(f.id==="香港移动注册卡"){
-    const sub=ESIM_FAM_SUB_OPEN[f.id]||"with";
-    plans=sub==="without"?f.withoutNum:f.withNum;
-  }
-  return '<div class="fam-specs">'+plans.map(p=>{
-    return '<div class="spec-row" onclick="openEsimPlan(\''+p.code+'\')"><span class="spec-nm">'+esc(esimSpecLabel(p,f))+'</span><span class="spec-pr">'+fmtPrice(p.price)+' USDT</span><button class="buy-btn" onclick="event.stopPropagation();openEsimPlan(\''+p.code+'\')">'+t("buyBtn")+'</button></div>';
-  }).join("")+'</div>';
-}
 function famSubCardHtml(f,kind){
   const g=kind==="with"?f.withNum:f.withoutNum;
   if(!g||!g.length) return "";
-  const open=!!ESIM_FAM_OPEN[f.id]&&ESIM_FAM_SUB_OPEN[f.id]===kind;
   const min=Math.min.apply(null,g.map(p=>p.price));
-  return '<button class="fam-subcard'+(open?" on":"")+'" onclick="esimOpenFam(\''+f.id+'\',\''+kind+'\')">'
+  return '<button class="fam-subcard" onclick="esimOpenFam(\''+f.id+'\',\''+kind+'\')">'
     +'<span class="fam-sub-top"><span class="dot '+(kind==="with"?"blue":"grey")+'"></span><b>'+t(kind==="with"?"famWithNum":"famWithoutNum")+'</b></span>'
     +'<span class="fam-sub-meta">'+tf("famSpecs",{n:g.length})+' · '+famDaysTextPlans(g)+'</span>'
     +'<span class="fam-sub-pr">'+tf("famFrom",{p:fmtNum(min)})+' ›</span></button>';
 }
 function famCardHtml(f){
-  const open=!!ESIM_FAM_OPEN[f.id];
   const disp=f.id==="香港移动注册卡"?"香港移动":f.name;
   const ai=f.ai?'<span class="ai">'+t("aiAvailable")+'</span>':"";
   const sig=f.fair?t("sigFair"):t("sigExcellent");
   const panda=/熊猫/.test(f.name);
   const pic=panda?"🐼":'<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#0d9488" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>';
+  const stripInfo='<span>'+tf("famSpecs",{n:f.plans.length})+' · '+famDaysText(f)+'</span><b>'+tf("famFrom",{p:fmtNum(f.minPrice)})+'</b>';
   let strip="";
   if(f.id==="香港移动注册卡"){
     strip='<div class="fam-subs">'+famSubCardHtml(f,"with")+famSubCardHtml(f,"without")+'</div>'
-      +'<button class="fam-strip" onclick="esimToggleFam(\''+f.id+'\')"><span>'+tf("famSpecs",{n:f.plans.length})+' · '+famDaysText(f)+'</span><b>'+tf("famFrom",{p:fmtNum(f.minPrice)})+' '+(open?"⌄":"›")+'</b></button>';
+      +'<div class="fam-strip">'+stripInfo+'</div>';
   }else{
-    strip='<button class="fam-strip" onclick="esimToggleFam(\''+f.id+'\')"><span>'+tf("famSpecs",{n:f.plans.length})+' · '+famDaysText(f)+'</span><b>'+tf("famFrom",{p:fmtNum(f.minPrice)})+' '+(open?"⌄":"›")+'</b></button>';
+    strip='<div class="fam-strip">'+stripInfo+'</div>';
   }
   return '<div class="fam-card">'
     +'<button class="fam-head" onclick="esimOpenFam(\''+f.id+'\')">'
@@ -2203,7 +2177,6 @@ function famCardHtml(f){
     +'<span class="fam-right"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="sig-txt">'+sig+'</span><span class="fam-chev">›</span></span>'
     +'</button>'
     +strip
-    +(open?famSpecsHtml(f):"")
     +'</div>';
 }
 function famCheapest(f,kind){
@@ -2217,12 +2190,6 @@ function esimOpenFam(fid,kind){
   const g=esimFamilies();
   const f=g.fams.find(x=>x.id===fid); if(!f) return;
   const p=famCheapest(f,kind); if(p) goEsimDetail(p.code);
-}
-function esimToggleFam(fid){ ESIM_FAM_OPEN[fid]=!ESIM_FAM_OPEN[fid]; renderEsimPlans(); }
-function esimToggleFamSub(fid,kind){
-  if(ESIM_FAM_OPEN[fid]&&ESIM_FAM_SUB_OPEN[fid]===kind){ ESIM_FAM_OPEN[fid]=false; }
-  else{ ESIM_FAM_OPEN[fid]=true; ESIM_FAM_SUB_OPEN[fid]=kind; }
-  renderEsimPlans();
 }
 function esimMoreBtn(){
   if(ESIM_Q.trim()||ESIM_DEST!==null){ esimShowAll(); return; }
