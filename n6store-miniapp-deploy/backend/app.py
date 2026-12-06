@@ -4,6 +4,7 @@
 运行：.venv/bin/uvicorn backend.app:app --host 0.0.0.0 --port 8000
 """
 import json
+import mimetypes
 import os
 import re
 import secrets
@@ -479,6 +480,9 @@ def admin_pending(request: Request):
 def index():
     return FileResponse(os.path.join(STATIC_DIR, "index.html"))
 
+
+# 部分系统 mimetypes 缺少 .webp 映射时 StaticFiles 会按 application/octet-stream 返回，先显式注册
+mimetypes.add_type("image/webp", ".webp")
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
