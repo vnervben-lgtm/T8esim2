@@ -1,0 +1,10 @@
+# Railway / Heroku-style alternative: TWO separate services (web + worker).
+# 推荐做法（Railway 免费版 $5/月按用量计费）：只建 ONE 个服务，用 Dockerfile +
+# start.sh 同时跑后端和机器人（见 railway.json），这样最省额度、也不用跨服务
+# 配置 BACKEND_URL。下面的 Procfile 只是备用方案。
+# NOTE: web and worker run as separate processes here, so set the
+# BACKEND_URL env var on the worker to the web service's public URL
+# (e.g. https://<your-app>.up.railway.app), otherwise the bot cannot
+# reach the backend (its default is http://127.0.0.1:8000).
+web: uvicorn backend.app:app --host 0.0.0.0 --port ${PORT:-8000}
+worker: python -m backend.bot

@@ -1,0 +1,37 @@
+"""配置：只读环境变量，Key 永不写进代码。"""
+import os
+
+
+def _load_dotenv(path: str = ".env") -> None:
+    if not os.path.exists(path):
+        return
+    for line in open(path, encoding="utf-8"):
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        os.environ.setdefault(k.strip(), v.strip())
+
+
+_load_dotenv()
+_load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env"))
+
+
+def env(name: str, default: str = "") -> str:
+    return os.environ.get(name, default)
+
+
+N6_API_KEY = env("N6_API_KEY")
+N6_BASE_URL = env("N6_BASE_URL", "https://ttrx.io").rstrip("/")
+TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN")
+BOT_USERNAME = env("BOT_USERNAME")
+MINI_APP_URL = env("MINI_APP_URL", "https://example.com/")
+INTERNAL_TOKEN = env("INTERNAL_TOKEN", "change-me-to-a-random-string")
+# 用户充值：USDT-TRC20 收款地址（店主钱包地址，占位符，真实地址填入 .env；绝不写进代码）
+RECHARGE_TRC20_ADDRESS = env("RECHARGE_TRC20_ADDRESS", "")
+# 可选：链上自动核对充值（Tronscan/TronGrid），v1 为人工确认流程，此 Key 留空即不启用
+TRONGRID_API_KEY = env("TRONGRID_API_KEY", "")
+ADMIN_IDS = {int(x) for x in env("ADMIN_TELEGRAM_IDS").split(",") if x.strip().isdigit()}
+ALLOW_DEV_AUTH = env("ALLOW_DEV_AUTH", "0") == "1"
+DATABASE_URL = env("DATABASE_URL", "sqlite:///./n6store.db")
+PORT = int(env("PORT", "8000") or 8000)

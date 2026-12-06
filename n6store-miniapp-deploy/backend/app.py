@@ -1,0 +1,494 @@
+"""N6Store Mini App 后端（FastAPI）。
+流程：用户先在本站充值内部余额（USDT-TRC20，人工确认 v1）-> 用内部余额下单 -> 后端用店主 N6 钱包向 N6Store 下单发货。
+金额一律 Decimal（6 位小数字符串），绝不用 float。N6 下单用 external_order_no 幂等，超时用同一单号重发/反查。
+运行：.venv/bin/uvicorn backend.app:app --host 0.0.0.0 --port 8000
+"""
+import json
+import os
+import re
+import secrets
+import time
+import uuid
+from decimal import Decimal, InvalidOperation
+
+from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from . import db
+from .auth import get_user_from_request
+from .config import (ADMIN_IDS, ALLOW_DEV_AUTH, MINI_APP_URL, N6_API_KEY,
+                     PORT, RECHARGE_TRC20_ADDRESS)
+from .n6_client import N6Client, N6Error, dec6
+
+app = FastAPI(title="N6Store Mini App Backend", version="1.0.0")
+n6 = N6Client()
+_products_cache = {"at": 0, "data": None}
+
+STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
+
+
+def _auth(request: Request, body: dict | None = None):
+    init_data = ""
+    if body and isinstance(body.get("initData"), str):
+        init_data = body["initData"]
+    u = get_user_from_request(request.headers, init_data)
+    if not u:
+        raise HTTPException(401, "未登录：请从 Telegram Mini App 内打开（initData 校验失败）")
+    return u  # (telegram_id, username, first_name)
+
+
+def _admin(request: Request, body: dict | None = None):
+    u = _auth(request, body)
+    if u[0] not in ADMIN_IDS:
+        raise HTTPException(403, "仅管理员可用")
+    return u
+
+
+def _money(v) -> Decimal:
+    try:
+        d = Decimal(str(v))
+    except (InvalidOperation, ValueError):
+        raise HTTPException(400, "金额格式错误（USDT 十进制字符串）")
+    if d <= 0 or d != d.quantize(Decimal("0.000001")):
+        raise HTTPException(400, "金额必须 > 0 且最多 6 位小数")
+    return d
+
+
+def _ext_no(prefix: str = "U") -> str:
+    # external_order_no：≤64 字符，仅字母/数字/._:-，全账号唯一
+    return f"{prefix}-{int(time.time())}-{uuid.uuid4().hex[:12]}"
+
+
+def _products_live():
+    now = time.time()
+    if _products_cache["data"] and now - _products_cache["at"] < 60:
+        return _products_cache["data"]
+    try:
+        data = n6.products()
+    except N6Error as e:
+        if _products_cache["data"]:
+            return _products_cache["data"]
+        raise HTTPException(e.http_status, f"N6 商品接口失败: {e.code} {e.message}")
+    _products_cache.update(at=now, data=data)
+    return data
+
+
+def _find_plan(products: dict, product_code: str, plan_code: str):
+    for item in products.get("items", []):
+        if item.get("code") != product_code:
+            continue
+        if item.get("status") not in ("active", None):
+            return None, None, "product_unavailable"
+        plan = (item.get("plans") or {}).get(plan_code)
+        if plan:
+            if plan.get("maintenance"):
+                return item, plan, "under_maintenance"
+            if plan.get("metadata", {}).get("available") is False:
+                return item, plan, "product_unavailable"
+            return item, plan, None
+    return None, None, "product_not_found"
+
+
+def _poll_n6_order(order_id: str, tries: int = 3):
+    """轮询到终态（success/failed/refunded/partial_success），否则返回当前状态。"""
+    last = None
+    for _ in range(tries):
+        last = n6.get_order(order_id, sync=True)
+        if last.get("status") in ("success", "failed", "refunded", "partial_success"):
+            return last
+        time.sleep(2)
+    return last or {}
+
+
+@app.get("/api/health")
+def health():
+    return {"ok": True, "n6_configured": n6.configured, "base_url": n6.base_url,
+            "recharge_chain": "USDT-TRC20",
+            "recharge_address_set": bool(RECHARGE_TRC20_ADDRESS)}
+
+
+@app.get("/api/products")
+def products():
+    return _products_live()
+
+
+@app.get("/api/gas/catalog")
+def gas_catalog():
+    try:
+        return n6.gas_catalog()
+    except N6Error as e:
+        raise HTTPException(e.http_status, f"{e.code}: {e.message}")
+
+
+@app.get("/api/xiaohao/catalog")
+def xiaohao_catalog():
+    try:
+        return n6.xiaohao_catalog()
+    except N6Error as e:
+        raise HTTPException(e.http_status, f"{e.code}: {e.message}")
+
+
+# ---------- 用户钱包 ----------
+@app.get("/api/user/me")
+def me(request: Request):
+    tid, username, first = _auth(request)
+    u = db.get_user(tid, username, first)
+    return {"telegram_id": tid, "username": u["username"], "balance": u["balance"],
+            "recharge_chain": "USDT-TRC20", "recharge_address": RECHARGE_TRC20_ADDRESS}
+
+
+@app.get("/api/user/transactions")
+def transactions(request: Request, limit: int = 50):
+    tid, _, _ = _auth(request)
+    return {"items": db.list_transactions(tid, min(limit, 100))}
+
+
+# ---------- 充值：USDT-TRC20（v1 人工确认）----------
+@app.post("/api/user/recharge-request")
+async def recharge_request(request: Request):
+    body = await request.json()
+    tid, username, first = _auth(request, body)
+    if not RECHARGE_TRC20_ADDRESS:
+        raise HTTPException(500, "店主未配置 TRC20 收款地址（RECHARGE_TRC20_ADDRESS）")
+    amount = _money(body.get("amount"))
+    txid = (body.get("txid") or body.get("tx_hash") or "").strip()
+    if txid and not re.fullmatch(r"[0-9a-fA-F]{64}", txid):
+        raise HTTPException(400, "TRC20 交易哈希应为 64 位十六进制（可先不填，转账后再补）")
+    with db._lock:
+        cur = db.DB.execute(
+            "INSERT INTO recharges(telegram_id,amount,chain,address,tx_hash,status) "
+            "VALUES(?,?,?,?,?, 'pending')",
+            (tid, dec6(amount), "USDT-TRC20", RECHARGE_TRC20_ADDRESS, txid or ""))
+        rid = cur.lastrowid
+        db.DB.commit()
+    return {"recharge_id": rid, "status": "pending", "amount": dec6(amount),
+            "chain": "USDT-TRC20", "address": RECHARGE_TRC20_ADDRESS,
+            "note": "请按金额向该地址转账 USDT-TRC20，并在到账后提交交易哈希；管理员确认后余额到账。链上自动核对（Tronscan/TronGrid）为后续可选步骤，v1 为人工确认。"}
+
+
+@app.get("/api/user/recharges")
+def my_recharges(request: Request):
+    tid, _, _ = _auth(request)
+    rows = db.DB.execute(
+        "SELECT * FROM recharges WHERE telegram_id=? ORDER BY id DESC LIMIT 50", (tid,)).fetchall()
+    return {"items": [dict(r) for r in rows]}
+
+
+@app.post("/api/admin/recharge-confirm")
+async def recharge_confirm(request: Request):
+    """管理员确认一笔用户充值并上账。v1 人工核对：请先在 Tronscan 上核对 txid、地址、金额一致后再确认。
+    未来可接 Tronscan/TronGrid API 自动核对（TRONGRID_API_KEY），见 README。"""
+    body = await request.json()
+    _admin(request, body)
+    rid = body.get("recharge_id")
+    with db._lock:
+        row = db.DB.execute("SELECT * FROM recharges WHERE id=?", (rid,)).fetchone()
+        if not row:
+            raise HTTPException(404, "recharge_not_found")
+        if row["status"] != "pending":
+            return {"recharge_id": rid, "status": row["status"], "note": "该笔已处理过，不重复上账"}
+        amount = Decimal(row["amount"])
+        db.DB.execute("UPDATE recharges SET status='confirmed' WHERE id=?", (rid,))
+        db.DB.commit()
+    new_bal = db.adjust_balance(row["telegram_id"], amount, "recharge",
+                                ref=f"recharge:{rid}", note="USDT-TRC20 充值（人工确认）")
+    return {"recharge_id": rid, "status": "confirmed",
+            "telegram_id": row["telegram_id"], "amount": dec6(amount),
+            "balance_after": dec6(new_bal)}
+
+
+# ---------- 下单（内部余额 -> N6Store）----------
+@app.post("/api/user/buy")
+async def buy(request: Request):
+    body = await request.json()
+    tid, username, first = _auth(request, body)
+    product = (body.get("product_code") or "").strip()
+    plan = (body.get("plan_code") or "").strip()
+    if product not in ("telegram_premium", "telegram_stars", "esim", "gas", "xiaohao", "xiaohao_renew"):
+        raise HTTPException(400, "product_code 不支持")
+    products = _products_live()
+    amount = None
+    params: dict = {}
+
+    if product == "telegram_premium":
+        months = int(body.get("months") or 0)
+        if months not in (3, 6, 12):
+            raise HTTPException(400, "invalid_plan：Premium 仅支持 3 / 6 / 12 个月")
+        plan_code = {3: "3m", 6: "6m", 12: "12m"}[months]
+        _, p, err = _find_plan(products, "telegram_premium", plan_code)
+        if err:
+            raise HTTPException(400 if err != "under_maintenance" else 503, err)
+        channel = body.get("channel") or "official"
+        if channel == "lowprice":
+            prem = next((i for i in products.get("items", []) if i.get("code") == "telegram_premium"), {})
+            low = (prem.get("channels") or {}).get("lowprice", {})
+            lp = (low.get("plans") or {}).get(plan_code)
+            if not lp:
+                raise HTTPException(400, "channel_unavailable：低价渠道暂不提供该月份，请用官方渠道")
+            amount = Decimal(lp["price"])
+        else:
+            amount = Decimal(p["price"])
+        target = (body.get("username") or "").lstrip("@")
+        if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{3,31}", target or ""):
+            raise HTTPException(400, "invalid_username：4-32 位，字母开头")
+        params = {"months": months, "username": target, "channel": channel}
+    elif product == "telegram_stars":
+        qty = int(body.get("quantity") or 0)
+        if not 50 <= qty <= 50000:
+            raise HTTPException(400, "invalid_quantity：Stars 数量须在 50-50000 之间")
+        _, p, err = _find_plan(products, "telegram_stars", "custom")
+        if err:
+            raise HTTPException(400 if err != "under_maintenance" else 503, err)
+        amount = Decimal(p["price"]) * qty
+        target = (body.get("username") or "").lstrip("@")
+        if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{3,31}", target or ""):
+            raise HTTPException(400, "invalid_username")
+        params = {"username": target, "quantity": qty}
+    elif product == "esim":
+        if not plan:
+            raise HTTPException(400, "eSIM 请传 plan_code（套餐编码）")
+        _, p, err = _find_plan(products, "esim", plan)
+        if err:
+            raise HTTPException(400 if err != "under_maintenance" else 503, err)
+        amount = Decimal(p["price"])
+        params = {"product_code": plan}
+        target = ""
+    elif product == "gas":
+        # 先报价再下单：quoted_total 原样带回，涨价会报 422 price_changed，需重新报价
+        chain = body.get("chain", "tron")
+        address = body.get("to_address") or body.get("address") or ""
+        coin_amount = str(body.get("coin_amount") or body.get("amount") or "")
+        package = body.get("package") or body.get("package_id") or "custom"
+        if not address or not coin_amount:
+            raise HTTPException(400, "gas 需要 to_address 和 coin_amount")
+        try:
+            quote = n6.gas_quote(chain, address, package_id=package, coin_amount=coin_amount)
+        except N6Error as e:
+            raise HTTPException(e.http_status, f"{e.code}: {e.message}")
+        quoted = quote.get("total") or quote.get("quoted_total") or quote.get("price")
+        if quoted is None:
+            raise HTTPException(502, "gas 报价返回异常，请重试")
+        amount = Decimal(str(quoted))
+        params = {"chain": chain, "package": package, "amount": coin_amount,
+                  "to_address": address, "quoted_total": str(quoted)}
+        target = address
+    elif product in ("xiaohao", "xiaohao_renew"):
+        try:
+            catalog = n6.xiaohao_catalog()
+        except N6Error as e:
+            raise HTTPException(e.http_status, f"{e.code}: {e.message}")
+        plans = {p["id"]: p for p in catalog.get("plans", [])}
+        p = plans.get(plan)
+        if not p:
+            raise HTTPException(400, "invalid_plan：套餐不存在或已维护")
+        if product == "xiaohao":
+            size = int(body.get("size") or 1)
+            if not 1 <= size <= int(catalog.get("max_size") or 10):
+                raise HTTPException(400, "size 超出范围")
+            amount = Decimal(str(p["price"])) * size
+            params = {"plan": plan, "size": size, "quoted_price": str(p["price"])}
+            target = ""
+        else:
+            number = (body.get("number") or "").strip()
+            if not number:
+                raise HTTPException(400, "续费需要 number（你的号码）")
+            amount = Decimal(str(p["price"]))
+            params = {"number": number, "plan": plan, "quoted_price": str(p["price"])}
+            target = number
+
+    amount = Decimal(dec6(amount))
+    ext_no = _ext_no("U")
+    # 预扣内部余额（失败即原路退回）
+    new_bal = db.adjust_balance(tid, -amount, "buy_reserve", ref=ext_no,
+                                note=f"下单预扣 {product}/{plan or ''}")
+    if new_bal is None:
+        raise HTTPException(402, "内部余额不足，请先充值（USDT-TRC20）")
+    db.save_order(tid, ext_no, product, plan, params.get("username") or params.get("to_address")
+                  or params.get("number") or "", params.get("quantity"),
+                  amount, status="created")
+    payload = {"product_code": product, "params": params, "external_order_no": ext_no}
+    try:
+        result = n6.create_order(payload)
+    except N6Error as e:
+        if e.code == "try_again":
+            # 同一单号原样重试一次（幂等，不会重复扣款）
+            try:
+                result = n6.create_order(payload)
+            except N6Error as e2:
+                db.adjust_balance(tid, amount, "buy_refund", ref=ext_no, note=f"N6 下单失败退款：{e2.code}")
+                db.update_order_status(ext_no, "failed", raw=json.dumps({"error": e2.code}, ensure_ascii=False))
+                raise HTTPException(e2.http_status, f"{e2.code}: {e2.message}")
+        else:
+            db.adjust_balance(tid, amount, "buy_refund", ref=ext_no, note=f"N6 下单失败退款：{e.code}")
+            db.update_order_status(ext_no, "failed", raw=json.dumps({"error": e.code}, ensure_ascii=False))
+            raise HTTPException(e.http_status, f"{e.code}: {e.message}")
+
+    n6_id = result.get("order_id") or result.get("id") or ""
+    status = result.get("status", "processing")
+    db.update_order_status(ext_no, status, n6_id=n6_id,
+                           raw=json.dumps(result, ensure_ascii=False))
+    if status in ("failed", "refunded"):
+        # N6 已自动退款到店主钱包；内部余额同步退回用户
+        db.adjust_balance(tid, amount, "buy_refund", ref=ext_no, note="N6 订单失败/退款")
+    elif status == "processing":
+        # 轮询到终态（最多约 6 秒；仍在 processing 也返回，由前端/机器人继续查单）
+        try:
+            final = _poll_n6_order(n6_id, tries=3)
+            status = final.get("status", status)
+            db.update_order_status(ext_no, status, n6_id=n6_id,
+                                   raw=json.dumps(final, ensure_ascii=False))
+            if status in ("failed", "refunded"):
+                db.adjust_balance(tid, amount, "buy_refund", ref=ext_no, note="N6 订单失败/退款")
+            result = final
+        except N6Error:
+            pass
+    return {"external_order_no": ext_no, "n6_order_id": n6_id, "status": status,
+            "amount": dec6(amount), "balance_after": dec6(db.balance(tid)),
+            "items": result.get("items", []), "raw": result}
+
+
+@app.get("/api/user/orders")
+def my_orders(request: Request, limit: int = 50):
+    tid, _, _ = _auth(request)
+    return {"items": db.list_orders(tid, min(limit, 100))}
+
+
+@app.get("/api/user/orders/{ext_no}")
+def order_detail(request: Request, ext_no: str, sync: bool = False):
+    tid, _, _ = _auth(request)
+    rows = db.list_orders(tid, 100)
+    mine = next((r for r in rows if r["external_order_no"] == ext_no), None)
+    if not mine:
+        raise HTTPException(404, "order_not_found")
+    result = {"local": mine}
+    if mine.get("n6_order_id"):
+        try:
+            result["n6"] = n6.get_order(mine["n6_order_id"], sync=sync)
+            if sync and result["n6"].get("status"):
+                db.update_order_status(ext_no, result["n6"]["status"],
+                                       n6_id=mine["n6_order_id"],
+                                       raw=json.dumps(result["n6"], ensure_ascii=False))
+        except N6Error as e:
+            result["n6_error"] = f"{e.code}: {e.message}"
+    return result
+
+
+# ---------- eSIM 用量 / 续费 ----------
+@app.post("/api/esim/usage")
+async def esim_usage(request: Request):
+    body = await request.json()
+    _auth(request, body)
+    try:
+        return n6.esim_usage(iccid=body.get("iccid", ""), order_id=body.get("order_id", ""))
+    except N6Error as e:
+        raise HTTPException(e.http_status, f"{e.code}: {e.message}")
+
+
+@app.post("/api/esim/renewals/options")
+async def renewal_options(request: Request):
+    body = await request.json()
+    _auth(request, body)
+    try:
+        return n6.renewal_options(order_id=body.get("order_id", ""), iccid=body.get("iccid", ""))
+    except N6Error as e:
+        raise HTTPException(e.http_status, f"{e.code}: {e.message}")
+
+
+@app.post("/api/esim/renewals")
+async def renewal(request: Request):
+    body = await request.json()
+    tid, _, _ = _auth(request, body)
+    # 续费同样走内部余额预扣 + N6 下单（payload 与普通下单一致，见 n6_client.renewal）
+    payload = body.get("payload") or {}
+    amount = _money(body.get("amount") or "0")
+    ext_no = _ext_no("R")
+    new_bal = db.adjust_balance(tid, -amount, "buy_reserve", ref=ext_no, note="eSIM 续费预扣")
+    if new_bal is None:
+        raise HTTPException(402, "内部余额不足，请先充值（USDT-TRC20）")
+    try:
+        result = n6.renewal(payload)
+    except N6Error as e:
+        db.adjust_balance(tid, amount, "buy_refund", ref=ext_no, note=f"续费失败退款：{e.code}")
+        raise HTTPException(e.http_status, f"{e.code}: {e.message}")
+    status = result.get("status", "processing")
+    if status in ("failed", "refunded"):
+        db.adjust_balance(tid, amount, "buy_refund", ref=ext_no, note="续费失败退款")
+    db.save_order(tid, ext_no, "esim_renew", "", "", None, amount, status=status,
+                  n6_id=result.get("order_id", ""), raw=json.dumps(result, ensure_ascii=False))
+    return {"external_order_no": ext_no, "status": status, "raw": result}
+
+
+# ---------- 长期接码 ----------
+@app.get("/api/xiaohao/numbers")
+def xiaohao_numbers(request: Request):
+    _auth(request)
+    try:
+        return n6.xiaohao_numbers()
+    except N6Error as e:
+        raise HTTPException(e.http_status, f"{e.code}: {e.message}")
+
+
+@app.get("/api/xiaohao/sms")
+def xiaohao_sms(request: Request, after: str = "0"):
+    _auth(request)
+    try:
+        return n6.xiaohao_sms(after=after)
+    except N6Error as e:
+        raise HTTPException(e.http_status, f"{e.code}: {e.message}")
+
+
+# ---------- 店主钱包（管理员）----------
+@app.get("/api/admin/n6-balance")
+def admin_n6_balance(request: Request):
+    _admin(request)
+    try:
+        return n6.balance()
+    except N6Error as e:
+        raise HTTPException(e.http_status, f"{e.code}: {e.message}")
+
+
+@app.get("/api/admin/n6-recharges")
+def admin_n6_recharges(request: Request):
+    _admin(request)
+    try:
+        return n6.list_recharges()
+    except N6Error as e:
+        raise HTTPException(e.http_status, f"{e.code}: {e.message}")
+
+
+@app.post("/api/admin/n6-recharge")
+async def admin_n6_recharge(request: Request):
+    body = await request.json()
+    _admin(request, body)
+    try:
+        return n6.create_recharge(body)
+    except N6Error as e:
+        raise HTTPException(e.http_status, f"{e.code}: {e.message}")
+
+
+@app.get("/api/admin/pending-recharges")
+def admin_pending(request: Request):
+    _admin(request)
+    rows = db.DB.execute(
+        "SELECT * FROM recharges WHERE status='pending' ORDER BY id DESC LIMIT 100").fetchall()
+    return {"items": [dict(r) for r in rows]}
+
+
+@app.get("/")
+def index():
+    return FileResponse(os.path.join(STATIC_DIR, "index.html"))
+
+
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.exception_handler(N6Error)
+async def n6_error_handler(_, exc: N6Error):
+    return JSONResponse(status_code=exc.http_status,
+                        content={"error": {"code": exc.code, "message": exc.message}})
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=PORT)

@@ -1,0 +1,47 @@
+# Render Blueprint: one web service (Docker, free plan) running the
+# FastAPI backend + Telegram bot together via start.sh.
+# Deploy: push this repo to GitHub, then in Render Dashboard ->
+# "New +" -> "Blueprint" -> pick the repo. Render reads this file.
+# All secrets are marked sync: false, so Render asks for them in the
+# dashboard (never commit them to git).
+services:
+  - type: web
+    name: n6store-miniapp
+    env: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: N6_API_KEY
+        sync: false
+      - key: N6_BASE_URL
+        value: https://ttrx.io
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: BOT_USERNAME
+        value: T8esim_bot
+      - key: MINI_APP_URL
+        sync: false
+      - key: INTERNAL_TOKEN
+        generateValue: true
+      - key: RECHARGE_TRC20_ADDRESS
+        sync: false
+      - key: TRONGRID_API_KEY
+        sync: false
+      - key: ADMIN_TELEGRAM_IDS
+        sync: false
+      - key: ALLOW_DEV_AUTH
+        value: "0"
+      - key: DATABASE_URL
+        value: sqlite:///./n6store.db
+    # NOTE — SQLite persistence: Render free instances have an
+    # ephemeral filesystem, so n6store.db (user balances / orders /
+    # recharges) is LOST on every redeploy / restart / spin-down.
+    # For production, upgrade to a paid plan and add a persistent disk:
+    #   disks:
+    #     - name: n6store-data
+    #       mountPath: /data
+    #       sizeGB: 1
+    # ...and change DATABASE_URL above to sqlite:////data/n6store.db
+    # (Render disks are only available on paid plans.)
+    # Longer term, move db.py to PostgreSQL (Render offers managed Postgres).
