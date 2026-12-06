@@ -3,144 +3,248 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>N6Store 商店</title>
+<title>T8esim · 数字商店</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-/* ---- Telegram 主题变量，带浅色/深色回退 ---- */
+/* ---- N6Store 风格：浅灰底 + 白卡，全浅色，无深色主题 ---- */
 :root{
-  --bg:var(--tg-theme-bg-color,#f2f4f7); --sec:var(--tg-theme-secondary-bg-color,#ffffff);
-  --tx:var(--tg-theme-text-color,#101828); --mut:var(--tg-theme-hint-color,#667085);
-  --ac:var(--tg-theme-button-color,#2481cc); --ac-tx:var(--tg-theme-button-text-color,#ffffff);
-  --bd:rgba(16,24,40,.09); --ok:#12b76a; --warn:#f79009; --err:#f04438;
-  --grad:linear-gradient(135deg,#1d4ed8 0%,#2481cc 55%,#0ea5a4 100%);
-  --r:18px;
+  --bg:#f5f6f8; --card:#ffffff; --tx:#111827; --mut:#6b7280; --mut2:#9ca3af;
+  --blue:#2563eb; --blue2:#1e6fff; --blue-soft:#e8f1fd; --bd:#eef0f3;
+  --ok:#16a34a; --warn:#d97706; --err:#dc2626; --r:20px;
+  --shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.5;min-height:100vh}
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 input,select{font:inherit;color:inherit}
-.wrap{max-width:520px;margin:0 auto;padding:0 16px 96px}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px 110px}
 
-/* ---- 顶部余额卡 ---- */
-.hero{margin:16px 0 14px;border-radius:24px;background:var(--grad);color:#fff;padding:20px;position:relative;overflow:hidden;box-shadow:0 10px 28px rgba(29,78,216,.28)}
-.hero::after{content:"";position:absolute;right:-46px;top:-46px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.14)}
-.hero::before{content:"";position:absolute;right:36px;bottom:-70px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.09)}
-.hero .lbl{font-size:12px;letter-spacing:.12em;opacity:.85;text-transform:uppercase}
-.hero .amount{font-size:38px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:4px 0 2px}
-.hero .amount small{font-size:16px;font-weight:600;opacity:.9}
-.hero .sub{font-size:13px;opacity:.88}
-.hero .actions{display:flex;gap:8px;margin-top:16px;position:relative;z-index:1}
-.hero .actions button{flex:1;padding:11px;border-radius:12px;font-weight:700;font-size:14px;background:rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(4px)}
-.hero .actions button.primary{background:#fff;color:#1d4ed8}
+/* ---- 顶部 header ---- */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 4px}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#2563eb,#1d4ed8);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(37,99,235,.28)}
+.logo svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linejoin:round}
+.brand h1{font-size:21px;font-weight:800;letter-spacing:-.01em;line-height:1.1}
+.brand p{font-size:12.5px;color:var(--mut);margin-top:2px}
+.refresh{width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.refresh svg{width:20px;height:20px;stroke:#374151;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.refresh:active{transform:rotate(40deg)}
 
-/* ---- 分类 chips ---- */
+/* ---- 余额卡（白卡） ---- */
+.balance{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;margin-top:12px;position:relative;overflow:hidden}
+.balance::after{content:"";position:absolute;right:-70px;top:-70px;width:190px;height:190px;border-radius:50%;border:1px solid #f0f1f4}
+.balance::before{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;border:1px solid #f3f4f6}
+.bal-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.bal-top .lbl{font-size:14px;color:var(--mut)}
+.usdt-badge{display:inline-flex;align-items:center;gap:5px;background:#f2f4f7;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;color:#374151}
+.usdt-badge .dollar{width:18px;height:18px;border-radius:50%;background:#16a34a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+.amount{font-size:38px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:10px 0 16px;position:relative;z-index:1}
+.amount small{font-size:17px;font-weight:700;color:var(--tx)}
+.bal-actions{display:flex;gap:10px;position:relative;z-index:1}
+.btn{flex:1;padding:13px;border-radius:13px;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn-blue{background:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.25)}
+.btn-grey{background:#f2f4f7;color:#111827}
+
+/* ---- eSIM 热门横幅 ---- */
+.banner{margin-top:14px;border-radius:22px;background:linear-gradient(135deg,#1d2a6e 0%,#2b3a9e 48%,#6d28a8 100%);color:#fff;padding:22px 20px;position:relative;overflow:hidden;box-shadow:0 10px 24px rgba(43,58,158,.28)}
+.banner::after{content:"";position:absolute;right:-40px;bottom:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.07)}
+.hot-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.18);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700}
+.hot-badge svg{width:14px;height:14px;fill:#fbbf24}
+.banner h2{font-size:29px;font-weight:800;margin:14px 0 6px;position:relative;z-index:1}
+.banner p{font-size:14px;line-height:1.6;opacity:.88;position:relative;z-index:1}
+.banner .pill{display:inline-flex;align-items:center;gap:7px;background:#fff;color:#1e3a8a;border-radius:999px;padding:11px 18px;font-weight:800;font-size:14.5px;margin-top:16px;position:relative;z-index:1}
+.banner .pill svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sim-ico{position:absolute;right:18px;top:52px;width:62px;height:46px;background:#fde68a;border-radius:9px;transform:rotate(8deg);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.25);z-index:1}
+.sim-ico svg{width:34px;height:34px;stroke:#92400e;fill:none;stroke-width:1.8}
+
+/* ---- 分类 3 卡 ---- */
+.cats3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px}
+.cat3{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:18px 8px 16px;text-align:center}
+.cat3 .ic{width:48px;height:48px;border-radius:14px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center}
+.cat3 .ic svg{width:25px;height:25px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cat3 span{font-size:14.5px;font-weight:700}
+.ic-purple{background:#7c3aed}.ic-teal{background:#14b8a6}.ic-orange{background:#f59e0b}
+
+/* ---- 热门业务 ---- */
+.hot-head{display:flex;justify-content:space-between;align-items:center;margin:20px 4px 10px}
+.hot-head h2{font-size:16px;font-weight:800}
+.hot-head button{color:var(--blue);font-weight:700;font-size:14px;display:flex;align-items:center;gap:2px}
+.hot-head button svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.hot-box{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+.hot-cell{display:flex;align-items:center;gap:12px;padding:18px 16px;text-align:left;width:100%}
+.hot-cell:nth-child(odd){border-right:1px solid var(--bd)}
+.hot-cell:nth-child(-n+2){border-bottom:1px solid var(--bd)}
+.hot-cell .ic{flex:0 0 46px;width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center}
+.hot-cell .ic svg{width:24px;height:24px;fill:#fff}
+.hot-cell b{display:block;font-size:15.5px;font-weight:750;line-height:1.25}
+.hot-cell span{font-size:13px;color:var(--mut);margin-top:3px;display:block}
+.ic-crown{background:#7c3aed}.ic-star{background:#fbbf24}.ic-signal{background:#10b981}.ic-gas{background:#f97316}
+
+/* ---- API 接入卡 ---- */
+.api-card{margin-top:14px;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;display:flex;align-items:center;gap:14px;width:100%;text-align:left}
+.api-card .ic{flex:0 0 48px;width:48px;height:48px;border-radius:14px;background:#ede9fe;display:flex;align-items:center;justify-content:center}
+.api-card .ic svg{width:25px;height:25px;stroke:#7c3aed;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.api-card b{display:block;font-size:16px;font-weight:750}
+.api-card span{font-size:13.5px;color:var(--mut);margin-top:2px;display:block}
+.api-card .chev{margin-left:auto;color:var(--mut2);flex:0 0 auto}
+.api-card .chev svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- 商品区 ---- */
+.sec-title{display:flex;justify-content:space-between;align-items:baseline;margin:20px 4px 10px}
+.sec-title h2{font-size:16px;font-weight:800}
+.sec-title span{font-size:12.5px;color:var(--mut)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;padding:8px 14px;border-radius:999px;background:var(--sec);border:1px solid var(--bd);font-size:13.5px;font-weight:600;color:var(--mut)}
-.chip.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
-
-/* ---- 商品卡 ---- */
-.sec-title{display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 10px}
-.sec-title h2{font-size:17px;font-weight:800;letter-spacing:-.01em}
-.sec-title span{font-size:12.5px;color:var(--mut)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:var(--sec);border:1px solid var(--bd);border-radius:var(--r);padding:16px 14px;box-shadow:0 1px 4px rgba(16,24,40,.05)}
-.card.full{grid-column:1/-1}
-.icon{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
-.icon svg{width:24px;height:24px}
-.ic-blue{background:#e8f1fd}.ic-blue svg{stroke:#2481cc}
-.ic-amber{background:#fef3e2}.ic-amber svg{stroke:#dc6803}
-.ic-green{background:#e6f7ee}.ic-green svg{stroke:#067647}
-.ic-violet{background:#f1eafe}.ic-violet svg{stroke:#6941c6}
-.ic-teal{background:#e0f5f3}.ic-teal svg{stroke:#0e7490}
-.card h3{font-size:15.5px;font-weight:750;line-height:1.3}
-.card p{font-size:12.5px;color:var(--mut);margin:5px 0 10px;line-height:1.45;min-height:36px}
-.from{font-size:12px;color:var(--mut)}
-.price{font-size:17px;font-weight:800;color:var(--tx)}
-.price small{font-size:12px;color:var(--mut);font-weight:600}
-.buy{width:100%;margin-top:10px;padding:11px;border-radius:12px;background:var(--ac);color:var(--ac-tx);font-weight:700;font-size:14.5px}
-.buy:disabled{opacity:.5}
-.badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px}
-.b-ok{background:#e6f7ee;color:#067647}.b-warn{background:#fef3e2;color:#b54708}.b-err{background:#fee4e2;color:#b42318}.b-mut{background:#f2f4f7;color:#667085}
+.chip{flex:0 0 auto;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--bd);font-size:13.5px;font-weight:600;color:var(--mut);box-shadow:var(--shadow)}
+.chip.on{background:#111827;color:#fff;border-color:#111827}
+.group-h{display:flex;align-items:center;gap:8px;margin:16px 4px 8px}
+.group-h .ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.group-h .ic svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2}
+.group-h h3{font-size:15px;font-weight:750}
+.group-h span{font-size:12px;color:var(--mut)}
+.prod{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:15px;display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.prod .ic{flex:0 0 46px;width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center}
+.prod .ic svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2}
+.prod .mid{flex:1;min-width:0}
+.prod .mid b{font-size:15px;font-weight:750;display:block;line-height:1.3}
+.prod .mid p{font-size:12.5px;color:var(--mut);margin:3px 0 5px;line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.prod .from{font-size:12.5px;color:var(--mut)}
+.prod .from b{font-size:15px;color:var(--tx)}
+.buy-btn{flex:0 0 auto;background:var(--blue);color:#fff;font-weight:700;font-size:13.5px;padding:10px 16px;border-radius:999px;box-shadow:0 3px 10px rgba(37,99,235,.25)}
+.buy-btn:disabled{opacity:.45;box-shadow:none}
 .maint{font-size:12px;color:var(--warn);font-weight:700}
+.ic-blue{background:#2563eb}.ic-amber{background:#f59e0b}.ic-green{background:#10b981}.ic-violet{background:#7c3aed}.ic-teal{background:#14b8a6}
 
-/* ---- 通用表单 / 列表 ---- */
-.panel{background:var(--sec);border:1px solid var(--bd);border-radius:var(--r);padding:16px;margin-bottom:12px}
-.panel h3{font-size:15.5px;font-weight:750;margin-bottom:4px}
+/* ---- 通用面板 / 表单（浅色） ---- */
+.panel{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin-bottom:12px}
+.panel h3{font-size:16px;font-weight:750;margin-bottom:4px}
 .hint{font-size:13px;color:var(--mut);line-height:1.6}
-label{display:block;font-size:13px;font-weight:700;margin:12px 0 4px}
-input,select{width:100%;padding:12px 13px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);font-size:15px;outline:none}
-input:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(36,129,204,.15)}
-.addr{word-break:break-all;background:var(--bg);border:1px dashed var(--bd);border-radius:12px;padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+input,select{width:100%;padding:12px 13px;border:1px solid #e5e7eb;border-radius:12px;background:#f9fafb;font-size:15px;outline:none}
+input:focus,select:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.addr{word-break:break-all;background:#f9fafb;border:1px dashed #d1d5db;border-radius:12px;padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5}
 .amt-row{display:flex;gap:8px;margin-top:10px}
-.amt-row button{flex:1;padding:9px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);font-weight:700;font-size:13.5px}
-.amt-row button.on{border-color:var(--ac);color:var(--ac);background:rgba(36,129,204,.08)}
+.amt-row button{flex:1;padding:9px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;font-weight:700;font-size:13.5px}
+.amt-row button.on{border-color:var(--blue);color:var(--blue);background:#eff6ff}
 .steps{display:flex;gap:8px;margin:12px 0}
 .step{flex:1;text-align:center;font-size:12px;color:var(--mut)}
-.step b{display:flex;width:26px;height:26px;border-radius:50%;background:var(--bg);border:1px solid var(--bd);align-items:center;justify-content:center;margin:0 auto 5px;font-size:12.5px}
-.row-item{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--bd)}
+.step b{display:flex;width:26px;height:26px;border-radius:50%;background:var(--blue-soft);color:var(--blue);align-items:center;justify-content:center;margin:0 auto 5px;font-size:12.5px}
+.row-item{display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-top:1px solid var(--bd)}
 .row-item:first-of-type{border-top:0}
 .row-item .t{font-weight:650;font-size:14px}.row-item .s{font-size:12.5px;color:var(--mut);margin-top:2px}
-pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--bd);padding:12px;border-radius:12px;font-size:12px;line-height:1.55;margin-top:10px}
+pre{white-space:pre-wrap;word-break:break-word;background:#f9fafb;border:1px solid var(--bd);padding:12px;border-radius:12px;font-size:12px;line-height:1.55;margin-top:10px;color:#374151}
 .err{color:var(--err);font-size:13px}.ok{color:var(--ok);font-size:13px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px}
+.b-ok{background:#dcfce7;color:#15803d}.b-warn{background:#fef3c7;color:#b45309}.b-err{background:#fee2e2;color:#b91c1c}.b-mut{background:#f2f4f7;color:#6b7280}
+.buy{width:100%;margin-top:10px;padding:13px;border-radius:13px;background:var(--blue);color:#fff;font-weight:700;font-size:15px;box-shadow:0 4px 12px rgba(37,99,235,.22)}
+.buy:disabled{opacity:.5}
+.buy.ghost{background:#f2f4f7;color:var(--tx);box-shadow:none;border:1px solid var(--bd)}
+.menu-row{display:flex;align-items:center;gap:13px;width:100%;padding:16px 2px;border-top:1px solid var(--bd);text-align:left}
+.menu-row:first-of-type{border-top:0}
+.menu-row .ic{flex:0 0 42px;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.menu-row .ic svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2}
+.menu-row b{display:block;font-size:15px;font-weight:700}
+.menu-row span{font-size:12.5px;color:var(--mut)}
+.menu-row .chev{margin-left:auto;color:var(--mut2)}
+.menu-row .chev svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.empty{text-align:center;color:var(--mut);padding:26px 10px;font-size:13.5px}
 
-/* ---- 底部导航 ---- */
-.tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--sec);border-top:1px solid var(--bd);padding:8px 10px calc(10px + env(safe-area-inset-bottom));z-index:10}
+/* ---- 底部导航（白底，蓝色激活） ---- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bd);padding:8px 10px calc(10px + env(safe-area-inset-bottom));z-index:10;box-shadow:0 -2px 12px rgba(16,24,40,.05)}
 .tabbar .in{max-width:520px;margin:0 auto;display:flex;gap:6px}
-.tabbar button{flex:1;padding:9px 4px;border-radius:12px;font-size:12.5px;font-weight:700;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px}
-.tabbar button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8}
-.tabbar button.on{color:var(--ac);background:rgba(36,129,204,.09)}
+.tabbar button{flex:1;padding:9px 4px;border-radius:14px;font-size:12.5px;font-weight:700;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabbar button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button.on{color:var(--blue);background:var(--blue-soft)}
 
-/* ---- 购买弹窗 ---- */
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:20}
+/* ---- 购买弹窗（浅色） ---- */
+.sheet{position:fixed;inset:0;background:rgba(17,24,39,.45);display:none;align-items:flex-end;z-index:20}
 .sheet.open{display:flex}
-.sheet .box{background:var(--sec);border-radius:24px 24px 0 0;width:100%;max-width:520px;margin:0 auto;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
-.sheet .grab{width:42px;height:4px;border-radius:99px;background:var(--bd);margin:0 auto 14px}
+.sheet .box{background:#fff;border-radius:24px 24px 0 0;width:100%;max-width:520px;margin:0 auto;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.sheet .grab{width:42px;height:4px;border-radius:99px;background:#e5e7eb;margin:0 auto 14px}
 .sheet h3{font-size:18px;font-weight:800}
 .sum{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--bd);font-size:14px}
 .sum b{font-size:16px}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(8px);background:#101828;color:#fff;padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:90%;text-align:center}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(8px);background:#111827;color:#fff;padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:90%;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.empty{text-align:center;color:var(--mut);padding:26px 10px;font-size:13.5px}
-@media (prefers-color-scheme:dark){
-  :root{--bg:#0e1116;--sec:#1a1f27;--tx:#f2f4f7;--mut:#98a2b3;--bd:rgba(255,255,255,.1)}
-  .b-ok{background:rgba(18,183,106,.18)}.b-warn{background:rgba(247,144,9,.18)}.b-err{background:rgba(240,68,56,.18)}.b-mut{background:rgba(255,255,255,.08)}
-}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <!-- 顶部 header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></div>
+      <div><h1>T8esim</h1><p>数字商店 · 即开即用</p></div>
+    </div>
+    <button class="refresh" aria-label="刷新" onclick="refreshAll()"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-2.64-6.36M21 3v6h-6"/></svg></button>
+  </header>
+
   <!-- 余额卡 -->
-  <div class="hero">
-    <div class="lbl">内部余额 · Internal Balance</div>
+  <div class="balance">
+    <div class="bal-top"><span class="lbl">账户余额</span><span class="usdt-badge"><span class="dollar">$</span>USDT</span></div>
     <div class="amount"><span id="bal">--</span> <small>USDT</small></div>
-    <div class="sub" id="bal-sub">先充值，再购买 · 充值方式 USDT-TRC20</div>
-    <div class="actions">
-      <button class="primary" onclick="go('recharge')">＋ 充值</button>
-      <button onclick="go('orders')">我的订单</button>
+    <div class="bal-actions">
+      <button class="btn btn-blue" onclick="go('recharge')"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>充值</button>
+      <button class="btn btn-grey" onclick="go('orders')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>订单记录</button>
     </div>
   </div>
 
-  <!-- 商店 -->
+  <!-- 首页 -->
   <section id="tab-shop">
-    <div class="chips" id="cats">
-      <button class="chip on" data-c="all">全部</button>
-      <button class="chip" data-c="telegram_premium">Premium</button>
-      <button class="chip" data-c="telegram_stars">Stars</button>
-      <button class="chip" data-c="esim">eSIM</button>
-      <button class="chip" data-c="gas">链上手续费</button>
-      <button class="chip" data-c="xiaohao">长期接码</button>
+    <!-- eSIM 热门横幅 -->
+    <div class="banner">
+      <span class="hot-badge"><svg viewBox="0 0 24 24"><path d="M12 2c1 3-2 4-2 7 0 1.5 1 2.5 2 2.5S14 10.5 14 9c2 1.5 3 3.5 3 5.5A5 5 0 017 14.5C7 9 12 7 12 2z"/></svg>热门</span>
+      <div class="sim-ico"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M7 10h4v5H7zM14 10h3M14 14h3M7 17h10"/></svg></div>
+      <h2>eSIM 卡</h2>
+      <p>全球流量卡 · 带号码卡<br>扫码即用 · 余额支付</p>
+      <button class="pill" onclick="openSheet('esim')">立即选购 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </div>
-    <div class="sec-title"><h2>商品</h2><span id="prod-count"></span></div>
-    <div class="grid" id="products"><div class="card full empty">加载商品中…</div></div>
-    <div class="panel" style="margin-top:12px">
-      <h3>链上手续费 Gas</h3>
-      <p class="hint">先报价再下单，quoted_total 涨价需重新报价。币会直接发到你填的地址，请反复核对地址。</p>
-      <label>链</label><select id="gas-chain"><option value="tron">TRON（TRX）</option><option value="ton">TON</option><option value="solana">Solana（SOL）</option></select>
-      <label>收款地址</label><input id="gas-addr" placeholder="例如 T…（TRON 地址）">
-      <label>币数量</label><input id="gas-amt" placeholder="例如 10">
-      <button class="buy" onclick="buyGas()">购买 Gas（扣内部余额）</button>
+
+    <!-- 分类 3 卡 -->
+    <div class="cats3">
+      <button class="cat3" onclick="goBusiness()"><span class="ic ic-purple"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span>全部业务</span></button>
+      <button class="cat3" onclick="go('recharge')"><span class="ic ic-teal"><svg viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 010-4h13v4"/><path d="M3 5v14a2 2 0 002 2h16a1 1 0 001-1v-9a1 1 0 00-1-1H5"/><circle cx="16.5" cy="15.5" r="1"/></svg></span><span>余额充值</span></button>
+      <button class="cat3" onclick="go('orders')"><span class="ic ic-orange"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/></svg></span><span>订单查询</span></button>
+    </div>
+
+    <!-- 热门业务 -->
+    <div class="hot-head"><h2>热门业务</h2><button onclick="goBusiness()">查看全部 <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <div class="hot-box" id="hot-grid">
+      <button class="hot-cell" onclick="openSheet('telegram_premium')"><span class="ic ic-crown"><svg viewBox="0 0 24 24"><path d="M3 8l4 4 5-6 5 6 4-4v9H3zM5 19h14"/></svg></span><span><b>Premium 会员</b><span>起售 11 USDT</span></span></button>
+      <button class="hot-cell" onclick="openSheet('telegram_stars')"><span class="ic ic-star"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17l-6.1 3.6 1.4-6.8L2.2 9.1l6.9-.8z"/></svg></span><span><b>Stars 星星</b><span>起售 0.78 USDT</span></span></button>
+      <button class="hot-cell" onclick="openSheet('esim')"><span class="ic ic-signal"><svg viewBox="0 0 24 24"><path d="M4 20v-4M9 20v-8M14 20V8M19 20V4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><b>eSIM 套餐</b><span>起售 0.5 USDT</span></span></button>
+      <button class="hot-cell" onclick="goGas()"><span class="ic ic-gas"><svg viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 012-2h6a2 2 0 012 2v16M15 9h2a2 2 0 012 2v4a1.5 1.5 0 003 0V9a1 1 0 00-1-1M9 7h4M9 11h4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><span><b>链上手续费</b><span>起售 0.34 USDT</span></span></button>
+    </div>
+
+    <!-- API 接入 -->
+    <button class="api-card" onclick="go('api')">
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13 4l-2 16"/></svg></span>
+      <span><b>API 接入</b><span>用程序调我们的接口下单</span></span>
+      <span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+    </button>
+
+    <!-- 全部商品 -->
+    <div id="prod-sec">
+      <div class="chips" id="cats">
+        <button class="chip on" data-c="all">全部</button>
+        <button class="chip" data-c="telegram_premium">Premium</button>
+        <button class="chip" data-c="telegram_stars">Stars</button>
+        <button class="chip" data-c="esim">eSIM</button>
+        <button class="chip" data-c="gas">链上手续费</button>
+        <button class="chip" data-c="xiaohao">长期接码</button>
+      </div>
+      <div class="sec-title"><h2>全部业务</h2><span id="prod-count"></span></div>
+      <div id="products"><div class="panel empty">加载商品中…</div></div>
+      <div class="panel" id="gas-panel" style="margin-top:12px">
+        <h3>链上手续费 Gas</h3>
+        <p class="hint">先报价再下单，quoted_total 涨价需重新报价。币会直接发到你填的地址，请反复核对地址。</p>
+        <label>链</label><select id="gas-chain"><option value="tron">TRON（TRX）</option><option value="ton">TON</option><option value="solana">Solana（SOL）</option></select>
+        <label>收款地址</label><input id="gas-addr" placeholder="例如 T…（TRON 地址）">
+        <label>币数量</label><input id="gas-amt" placeholder="例如 10">
+        <button class="buy" onclick="buyGas()">购买 Gas（扣内部余额）</button>
+      </div>
     </div>
   </section>
 
@@ -197,6 +301,34 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px s
     <div class="panel"><h3>我的长期号码</h3><button class="buy" onclick="loadNumbers()">刷新号码</button><pre id="xh-num" hidden></pre></div>
     <div class="panel"><h3>新短信</h3><button class="buy" onclick="loadSms()">取新短信</button><pre id="xh-sms" hidden></pre></div>
   </section>
+
+  <!-- API 接入说明 -->
+  <section id="tab-api" hidden>
+    <div class="panel">
+      <h3>API 接入</h3>
+      <p class="hint">用程序调我们的接口下单，适合需要批量下单的商家。</p>
+      <div class="steps">
+        <div class="step"><b>1</b>联系管理员开通</div>
+        <div class="step"><b>2</b>获取专属 Key</div>
+        <div class="step"><b>3</b>按文档调接口下单</div>
+      </div>
+      <p class="hint">支持 Telegram Premium、Stars、eSIM、链上手续费、长期接码下单与查单。Key 只发一次，请妥善保管，不要写进前端代码、不要发给别人。如需开通，请在机器人里联系管理员。</p>
+      <button class="buy" onclick="contactAdmin()">联系管理员开通</button>
+      <button class="buy ghost" onclick="go('shop')">返回首页</button>
+    </div>
+  </section>
+
+  <!-- 菜单 -->
+  <section id="tab-menu" hidden>
+    <div class="panel">
+      <h3>菜单</h3>
+      <button class="menu-row" onclick="go('orders')"><span class="ic ic-orange"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/></svg></span><span><b>订单查询</b><span>查看我的订单与状态</span></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      <button class="menu-row" onclick="go('esim')"><span class="ic ic-teal"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><span><b>eSIM 用量 / 续费</b><span>查流量用量、续费套餐</span></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      <button class="menu-row" onclick="go('xiaohao')"><span class="ic ic-blue"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span><span><b>长期接码</b><span>买号、我的号码、取短信</span></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      <button class="menu-row" onclick="go('recharge')"><span class="ic ic-green"><svg viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 010-4h13v4"/><path d="M3 5v14a2 2 0 002 2h16a1 1 0 001-1v-9a1 1 0 00-1-1H5"/></svg></span><span><b>余额充值</b><span>USDT-TRC20 充值内部余额</span></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      <button class="menu-row" onclick="go('api')"><span class="ic ic-violet"><svg viewBox="0 0 24 24"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13 4l-2 16"/></svg></span><span><b>API 接入</b><span>用程序调我们的接口下单</span></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    </div>
+  </section>
 </div>
 
 <!-- 购买弹窗 -->
@@ -208,23 +340,20 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px s
     <div id="sh-fields"></div>
     <div id="sh-sum"></div>
     <button class="buy" id="sh-buy" style="margin-top:14px">确认购买</button>
-    <button class="buy" style="background:var(--bg);color:var(--tx);border:1px solid var(--bd)" onclick="closeSheet()">取消</button>
+    <button class="buy ghost" onclick="closeSheet()">取消</button>
   </div>
 </div>
 
 <nav class="tabbar"><div class="in">
-  <button data-t="shop" class="on" onclick="go('shop')"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9h18M3 9v11h18V9M9 20v-6h6v6"/></svg>商店</button>
-  <button data-t="recharge" onclick="go('recharge')"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 7H9.5a3 3 0 000 6h5a3 3 0 010 6H6"/></svg>充值</button>
-  <button data-t="orders" onclick="go('orders')"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>订单</button>
-  <button data-t="esim" onclick="go('esim')"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zM2 12h20"/></svg>eSIM</button>
-  <button data-t="xiaohao" onclick="go('xiaohao')"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>接码</button>
+  <button data-t="shop" class="on" onclick="go('shop')"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>首页</button>
+  <button data-t="business" onclick="goBusiness()"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>业务</button>
+  <button data-t="recharge" onclick="go('recharge')"><svg viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 010-4h13v4"/><path d="M3 5v14a2 2 0 002 2h16a1 1 0 001-1v-9a1 1 0 00-1-1H5"/></svg>充值</button>
+  <button data-t="menu" onclick="go('menu')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5M8.5 11.5a3.5 3.5 0 115 0"/></svg>菜单</button>
 </div></nav>
 <div class="toast" id="toast"></div>
 
 <script>
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-if (tg?.setHeaderColor) tg.setHeaderColor("bg_color");
-if (tg?.setBackgroundColor) tg.setBackgroundColor("bg_color");
 const initData = tg?.initData || "";
 const H = {"Content-Type":"application/json", ...(initData?{"X-Telegram-Init-Data":initData}:{})};
 let PRODUCTS=[], CAT="all", SEL=null, smsAfter="0";
@@ -244,6 +373,7 @@ async function api(path, opts={}) {
   return j;
 }
 function fmt(n){ const v=parseFloat(n); return isNaN(v)?n:v.toFixed(2); }
+function fmtPrice(v){ if(v===null||v===undefined||isNaN(v)) return "--"; const n=parseFloat(v); return (n<1? n.toFixed(2).replace(/0$/,"") : n.toFixed(2)); }
 function badge(s){
   const map={success:["b-ok","已完成"],completed:["b-ok","已完成"],processing:["b-warn","处理中"],created:["b-mut","已创建"],failed:["b-err","失败"],refunded:["b-err","已退款"],pending:["b-warn","待确认"],confirmed:["b-ok","已到账"]};
   const [c,t]=map[s]||["b-mut",s]; return `<span class="badge ${c}">${t}</span>`;
@@ -254,12 +384,23 @@ async function loadMe(){
     document.getElementById("rc-addr").textContent=me.recharge_address||"店主未配置收款地址";
   }catch(e){ document.getElementById("bal").textContent="--"; }
 }
+function refreshAll(){ loadMe(); loadProducts(); toast("已刷新"); }
 function go(t){
-  ["shop","recharge","orders","esim","xiaohao"].forEach(x=>document.getElementById("tab-"+x).hidden=x!==t);
-  document.querySelectorAll(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  const show = t==="business" ? "shop" : t;
+  ["shop","recharge","orders","esim","xiaohao","api","menu"].forEach(x=>{ const el=document.getElementById("tab-"+x); if(el) el.hidden = x!==show; });
+  const active = (t==="orders"||t==="esim"||t==="xiaohao"||t==="api") ? "menu" : t;
+  document.querySelectorAll(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t===active));
   if(t==="orders") loadOrders(); if(t==="recharge"){ loadMe(); loadRecharges(); }
   if(t==="xiaohao") loadNumbers(); window.scrollTo({top:0});
 }
+function goBusiness(){
+  CAT="all";
+  document.querySelectorAll("#cats .chip").forEach(x=>x.classList.toggle("on",x.dataset.c==="all"));
+  renderProducts(); go("business");
+  setTimeout(()=>{ const el=document.getElementById("prod-sec"); if(el) el.scrollIntoView({behavior:"smooth"}); },60);
+}
+function goGas(){ go("business"); setTimeout(()=>{ const el=document.getElementById("gas-panel"); if(el) el.scrollIntoView({behavior:"smooth"}); },80); }
+function contactAdmin(){ if(tg?.openTelegramLink) tg.openTelegramLink("https://t.me/T8esim_bot"); else window.open("https://t.me/T8esim_bot","_blank"); }
 function setAmt(v){ document.getElementById("rc-amount").value=v; }
 function copyAddr(){ const a=document.getElementById("rc-addr").textContent; (navigator.clipboard?.writeText(a)||Promise.reject()).then(()=>toast("地址已复制")).catch(()=>toast(a)); }
 async function submitRecharge(){
@@ -272,35 +413,70 @@ async function loadRecharges(){ try{ const d=await api("/api/user/recharges");
   document.getElementById("rc-list").innerHTML=d.items.length?d.items.map(x=>`<div class="row-item"><div><div class="t">${x.amount} USDT</div><div class="s">#${x.id} · ${x.created_at} · ${x.tx_hash||"无哈希"}</div></div>${badge(x.status)}</div>`).join(""):'<p class="empty">暂无记录</p>';
   }catch(e){} }
 function planList(it){ return Object.values(it.plans||{}); }
-function minPrice(it){ const ps=planList(it).map(p=>parseFloat(p.price)).filter(v=>!isNaN(v)); return ps.length?Math.min(...ps):null; }
+function allPrices(it){
+  const ps=planList(it).map(p=>parseFloat(p.price)).filter(v=>!isNaN(v));
+  const ch=it.channels||{};
+  Object.values(ch).forEach(c=>Object.values(c.plans||{}).forEach(p=>{ const v=parseFloat(p.price); if(!isNaN(v)) ps.push(v); }));
+  return ps;
+}
+function minPrice(it){
+  if(it.code==="telegram_stars"){
+    const p=planList(it)[0]; if(!p) return null;
+    const unit=parseFloat(p.price), minQ=parseInt((p.metadata||{}).min_quantity||"50");
+    return isNaN(unit)?null:unit*minQ;
+  }
+  const ps=allPrices(it); return ps.length?Math.min(...ps):null;
+}
+function hotPrice(code, fallback){
+  const it=PRODUCTS.find(x=>x.code===code);
+  if(!it) return fallback;
+  if(it.status==="disabled") return fallback;
+  const mp=minPrice(it); return mp===null?fallback:mp;
+}
+function renderHot(){
+  const grid=document.getElementById("hot-grid"); if(!grid) return;
+  const cells=[
+    ["telegram_premium","ic-crown",'<svg viewBox="0 0 24 24"><path d="M3 8l4 4 5-6 5 6 4-4v9H3zM5 19h14"/></svg>',"Premium 会员", hotPrice("telegram_premium",11), "openSheet('telegram_premium')"],
+    ["telegram_stars","ic-star",'<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17l-6.1 3.6 1.4-6.8L2.2 9.1l6.9-.8z"/></svg>',"Stars 星星", hotPrice("telegram_stars",0.78), "openSheet('telegram_stars')"],
+    ["esim","ic-signal",'<svg viewBox="0 0 24 24"><path d="M4 20v-4M9 20v-8M14 20V8M19 20V4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',"eSIM 套餐", hotPrice("esim",0.5), "openSheet('esim')"],
+    ["gas","ic-gas",'<svg viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 012-2h6a2 2 0 012 2v16M15 9h2a2 2 0 012 2v4a1.5 1.5 0 003 0V9a1 1 0 00-1-1M9 7h4M9 11h4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',"链上手续费", 0.34, "goGas()"]
+  ];
+  grid.innerHTML=cells.map(c=>`<button class="hot-cell" onclick="${c[5]}"><span class="ic ${c[1]}">${c[2]}</span><span><b>${c[3]}</b><span>起售 ${fmtPrice(c[4])} USDT</span></span></button>`).join("");
+}
 function renderProducts(){
   const box=document.getElementById("products");
   const list=PRODUCTS.filter(it=>CAT==="all"||it.code===CAT);
   document.getElementById("prod-count").textContent=list.length+" 个商品线";
-  if(!list.length){ box.innerHTML='<div class="card full empty">该分类暂无商品</div>'; return; }
-  box.innerHTML=list.map(it=>{
-    const [cls,svg]=ICONS[it.code]||["ic-blue",""];
-    const mp=minPrice(it), maint=it.status==="disabled";
-    return `<div class="card">
-      <div class="icon ${cls}">${svg}</div>
-      <h3>${it.name}</h3>
-      <p>${it.description||CATNAME[it.code]||""}</p>
-      ${maint?'<div class="maint">维护中，暂不可购买</div>':`<div class="from">起</div><div class="price">${mp!==null?mp.toFixed(2):"--"} <small>USDT</small></div>`}
-      <button class="buy" ${maint?"disabled":""} onclick="openSheet('${it.code}')">购买</button>
-    </div>`;
+  if(!list.length){ box.innerHTML='<div class="panel empty">该分类暂无商品</div>'; return; }
+  const order=["telegram_premium","telegram_stars","esim","gas","xiaohao"];
+  const groups=order.filter(c=>list.some(it=>it.code===c));
+  box.innerHTML=groups.map(code=>{
+    const items=list.filter(it=>it.code===code);
+    const [cls,svg]=ICONS[code]||["ic-blue",""];
+    return `<div class="group-h"><span class="ic ${cls}">${svg}</span><h3>${CATNAME[code]||code}</h3><span>${items.length} 个商品线</span></div>`+
+    items.map(it=>{
+      const mp=minPrice(it), maint=it.status==="disabled";
+      return `<div class="prod">
+        <div class="ic ${cls}">${svg}</div>
+        <div class="mid"><b>${it.name}</b><p>${it.description||CATNAME[it.code]||""}</p>
+        ${maint?'<div class="maint">维护中，暂不可购买</div>':`<div class="from">起售 <b>${mp!==null?fmtPrice(mp):"--"} USDT</b></div>`}</div>
+        <button class="buy-btn" ${maint?"disabled":""} onclick="openSheet('${it.code}')">购买</button>
+      </div>`;
+    }).join("");
   }).join("");
 }
 async function loadProducts(){
   const box=document.getElementById("products");
-  try{ const d=await api("/api/products"); PRODUCTS=d.items||[]; renderProducts(); }
-  catch(e){ box.innerHTML=`<div class="card full"><p class="err">商品加载失败：${e.message}</p></div>`; }
+  try{ const d=await api("/api/products"); PRODUCTS=d.items||[]; renderProducts(); renderHot(); }
+  catch(e){ box.innerHTML=`<div class="panel"><p class="err">商品加载失败：${e.message}</p></div>`; }
 }
 document.querySelectorAll("#cats .chip").forEach(c=>c.onclick=()=>{
   document.querySelectorAll("#cats .chip").forEach(x=>x.classList.remove("on")); c.classList.add("on");
   CAT=c.dataset.c; renderProducts();
 });
 function openSheet(code){
-  const it=PRODUCTS.find(x=>x.code===code); if(!it) return; SEL=it;
+  const it=PRODUCTS.find(x=>x.code===code); if(!it){ toast("该商品暂未上架"); return; }
+  SEL=it;
   const plans=planList(it);
   document.getElementById("sh-title").textContent=it.name;
   document.getElementById("sh-desc").textContent=it.description||"";
