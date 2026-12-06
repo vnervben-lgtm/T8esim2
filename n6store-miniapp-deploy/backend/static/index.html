@@ -166,6 +166,36 @@ input,select{font:inherit;color:inherit}
 .rc-continue{width:100%;margin-top:14px;padding:16px;border-radius:999px;background:linear-gradient(180deg,#3b82f6,#2563eb);color:#fff;font-weight:800;font-size:17px;box-shadow:0 4px 12px rgba(37,99,235,.35);display:flex;align-items:center;justify-content:center;gap:8px}
 .rc-continue span{font-size:19px}
 
+/* ---- Premium 专页（对照 N6Store Telegram Premium 截图，浅色） ---- */
+.pm-head{display:flex;align-items:center;gap:12px;padding:16px 0 12px}
+.pm-head .back{flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center}
+.pm-head .back svg{width:20px;height:20px;stroke:var(--tx);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pm-head .pm-crown{flex:0 0 52px;width:52px;height:52px;border-radius:14px;background:#7c3aed;display:flex;align-items:center;justify-content:center}
+.pm-head .pm-crown svg{width:28px;height:28px;fill:#fff}
+.pm-head h2{font-size:20px;font-weight:800;flex:1;line-height:1.25}
+.pm-head .pm-badge{flex:0 0 auto;background:#dcfce7;color:#15803d;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px}
+.pm-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pm-panel-head h3{margin-bottom:0}
+.pm-price-badge{background:#eff6ff;color:var(--blue);font-size:15px;font-weight:800;padding:5px 13px;border-radius:999px}
+.pm-seg{margin-top:12px}
+.pm-seg button{flex:1;padding:11px 8px;font-size:15px}
+.pm-seg button.on{background:var(--blue);color:#fff}
+.pm-months{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.pm-month{padding:14px 6px 12px;border:1.5px solid var(--bd);border-radius:14px;background:var(--field);text-align:center}
+.pm-month b{display:block;font-size:17px;font-weight:800;line-height:1.2}
+.pm-month span{display:block;font-size:14px;color:var(--blue);font-weight:700;margin-top:4px}
+.pm-month.on{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
+.pm-count-badge{background:var(--seg-bg);color:var(--mut);font-size:14px;font-weight:800;padding:5px 12px;border-radius:999px}
+.pm-users{width:100%;min-height:150px;padding:13px;border:1px solid #e5e7eb;border-radius:12px;background:var(--field);font-size:15px;line-height:1.6;resize:vertical;margin-top:10px}
+.pm-users:focus{border-color:var(--blue);background:var(--card);box-shadow:0 0 0 3px rgba(37,99,235,.12);outline:none}
+.pm-format{margin-top:10px}
+.pm-invalid{margin-top:8px}
+.pm-sticky{position:sticky;bottom:88px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border-radius:18px;box-shadow:0 6px 20px rgba(16,24,40,.14);padding:13px 16px;margin-top:14px}
+.pm-sticky .tot span{display:block;font-size:13px;color:var(--mut)}
+.pm-sticky .tot b{display:block;font-size:22px;font-weight:800;line-height:1.2}
+.pm-confirm{flex:0 0 auto;padding:14px 24px;border-radius:999px;background:linear-gradient(180deg,#3b82f6,#2563eb);color:#fff;font-weight:800;font-size:16px;box-shadow:0 4px 12px rgba(37,99,235,.35);display:flex;align-items:center;gap:6px}
+.pm-confirm:disabled{opacity:.55}
+
 /* ---- 通用面板 / 表单（浅色） ---- */
 .panel{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin-bottom:12px}
 .panel h3{font-size:16px;font-weight:750;margin-bottom:4px}
@@ -366,7 +396,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
       <div class="biz-group">
         <div class="biz-label" data-i18n="gTelegram">Telegram</div>
         <div class="biz-grid">
-          <button class="biz-cell" onclick="openSheet('telegram_premium')"><span class="ic ic-crown"><svg class="fill" viewBox="0 0 24 24"><path d="M3 8l4 4 5-6 5 6 4-4v9H3zM5 19h14"/></svg></span><span class="tx"><b data-i18n="premium">Premium 会员</b><span class="sub" data-i18n="premiumSub">3 / 6 / 12 个月</span></span></button>
+          <button class="biz-cell" onclick="goPremium()"><span class="ic ic-crown"><svg class="fill" viewBox="0 0 24 24"><path d="M3 8l4 4 5-6 5 6 4-4v9H3zM5 19h14"/></svg></span><span class="tx"><b data-i18n="premium">Premium 会员</b><span class="sub" data-i18n="premiumSub">3 / 6 / 12 个月</span></span></button>
           <button class="biz-cell" onclick="openSheet('telegram_stars')"><span class="ic ic-star"><svg class="fill" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17l-6.1 3.6 1.4-6.8L2.2 9.1l6.9-.8z"/></svg></span><span class="tx"><b data-i18n="stars">Stars 星星</b><span class="sub" data-i18n="starsSub">50 颗起，数量自选</span></span></button>
         </div>
       </div>
@@ -409,6 +439,38 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
     </div>
     <!-- 商品列表数据仍由 JS 渲染（购买弹窗用），但不在业务页展示 -->
     <div id="prod-sec" hidden><span id="prod-count"></span><div id="products"></div></div>
+  </section>
+
+  <!-- Premium 专页（对照 N6Store Telegram Premium 截图，浅色） -->
+  <section id="tab-premium" hidden>
+    <div class="pm-head">
+      <button class="back" aria-label="返回" data-i18n-aria="back" onclick="go('business')"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="pm-crown"><svg viewBox="0 0 24 24"><path d="M3 8l4 4 5-6 5 6 4-4v9H3zM5 19h14"/></svg></span>
+      <h2>Telegram Premium</h2>
+      <span class="pm-badge" data-i18n="pmAvailable">可开通</span>
+    </div>
+    <div class="panel">
+      <div class="pm-panel-head"><h3 data-i18n="pmSelectPlan">选择套餐</h3><span class="pm-price-badge" id="pm-price-badge">11U</span></div>
+      <div class="seg pm-seg">
+        <button id="pm-ch-low" class="on" data-i18n="chLowPrice" onclick="pmSetChannel('lowprice',this)">低价开通</button>
+        <button id="pm-ch-off" data-i18n="chOfficial" onclick="pmSetChannel('official',this)">官方开通</button>
+      </div>
+      <div class="pm-months">
+        <button class="pm-month on" data-months="3" onclick="pmSetMonths(3,this)"><b data-i18n="pmM3">3个月</b><span id="pm-p3">11 USDT</span></button>
+        <button class="pm-month" data-months="6" onclick="pmSetMonths(6,this)"><b data-i18n="pmM6">6个月</b><span id="pm-p6">15 USDT</span></button>
+        <button class="pm-month" data-months="12" onclick="pmSetMonths(12,this)"><b data-i18n="pmM12">12个月</b><span id="pm-p12">27 USDT</span></button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="pm-panel-head"><h3 data-i18n="pmAccount">开通账号</h3><span class="pm-count-badge" id="pm-count">0</span></div>
+      <textarea class="pm-users" id="pm-users" data-i18n-ph="pmUsersPh" placeholder="@username" oninput="pmParse()"></textarea>
+      <p class="hint pm-format" data-i18n-html="pmFormatHelp">支持多种格式：<br>@futu @aiai（粘在一起也行）<br>futu, aiai（逗号 / 空格分隔）<br>一行一个 / t.me/链接</p>
+      <p class="err pm-invalid" id="pm-invalid" hidden></p>
+    </div>
+    <div class="pm-sticky">
+      <div class="tot"><span data-i18n="pmTotal">合计</span><b id="pm-total">0 USDT</b></div>
+      <button class="pm-confirm" id="pm-confirm" onclick="pmConfirm()"><span data-i18n="pmConfirm">确认开通</span> →</button>
+    </div>
   </section>
 
   <!-- eSIM 专页（对照 N6Store 截图） -->
@@ -801,6 +863,19 @@ const I18N = {
   "globalRegion": {zh: "全球", en: "Global"},
   "esimRegionIp": {zh: "{r}可用 · 出IP {c}", en: "{r} · IP from {c}"},
   "daysUnit": {zh: "{n}天", en: "{n} days"},
+  "pmAvailable": {zh: "可开通", en: "Available"},
+  "pmSelectPlan": {zh: "选择套餐", en: "Select a plan"},
+  "pmM3": {zh: "3个月", en: "3 months"},
+  "pmM6": {zh: "6个月", en: "6 months"},
+  "pmM12": {zh: "12个月", en: "12 months"},
+  "pmAccount": {zh: "开通账号", en: "Accounts to activate"},
+  "pmFormatHelp": {zh: "支持多种格式：<br>@futu @aiai（粘在一起也行）<br>futu, aiai（逗号 / 空格分隔）<br>一行一个 / t.me/链接", en: "Multiple formats supported:<br>@futu @aiai (even stuck together)<br>futu, aiai (comma / space separated)<br>One per line / t.me/ link"},
+  "pmInvalid": {zh: "用户名格式不对：{list}", en: "Invalid usernames: {list}"},
+  "pmTotal": {zh: "合计", en: "Total"},
+  "pmConfirm": {zh: "确认开通", en: "Confirm activation"},
+  "pmNeedUser": {zh: "请先输入要开通的账号", en: "Enter at least one account first"},
+  "pmBuying": {zh: "正在开通 {i}/{n}…", en: "Activating {i}/{n}…"},
+  "pmDone": {zh: "已开通 {ok} 个，失败 {fail} 个", en: "Activated {ok}, failed {fail}"},
   "stCompleted": {zh: "已完成", en: "Completed"},
   "stProcessing": {zh: "处理中", en: "Processing"},
   "stCreated": {zh: "已创建", en: "Created"},
@@ -818,6 +893,7 @@ const I18N_PH = {
   "txidPh": {zh: "转账后粘贴，可先不填", en: "Paste after transfer (optional)"},
   "xhPlanPh": {zh: "例如 hk-6m", en: "e.g. hk-6m"},
   "shUserPh": {zh: "不带 @，4–32 位字母开头", en: "Without @, 4–32 chars, starts with a letter"},
+  "pmUsersPh": {zh: "@username", en: "@username"},
   "shUserPhShort": {zh: "不带 @", en: "Without @"}
 };
 let curLang = "zh";
@@ -839,6 +915,8 @@ function applyLang(lang){
   if(typeof renderProducts==="function") renderProducts();
   if(typeof renderDests==="function") renderDests();
   if(typeof renderEsimPlans==="function") renderEsimPlans();
+  if(typeof pmRender==="function") pmRender();
+  if(typeof pmParse==="function") pmParse();
   if(window._ordersLoaded && typeof loadOrders==="function") loadOrders();
   if(window._rcLoaded && typeof loadRecharges==="function") loadRecharges();
   const pt=I18N.pageTitle; if(pt) document.title = pt[curLang] || pt.zh;
@@ -864,8 +942,8 @@ function contactService(){
 }
 function refreshAll(){ loadMe(); loadProducts(); toast(t("refreshed")); }
 function go(t){
-  ["shop","business","recharge","orders","esim","esim-page","esim-help","xiaohao","menu"].forEach(x=>{ const el=document.getElementById("tab-"+x); if(el) el.hidden = x!==t; });
-  const active = (t==="orders"||t==="esim"||t==="xiaohao") ? "menu" : (t==="esim-page"||t==="esim-help") ? "business" : t;
+  ["shop","business","recharge","orders","esim","esim-page","esim-help","xiaohao","menu","premium"].forEach(x=>{ const el=document.getElementById("tab-"+x); if(el) el.hidden = x!==t; });
+  const active = (t==="orders"||t==="esim"||t==="xiaohao") ? "menu" : (t==="esim-page"||t==="esim-help"||t==="premium") ? "business" : t;
   document.querySelectorAll(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t===active));
   if(t==="orders") loadOrders(); if(t==="recharge"){ loadMe(); loadRecharges(); }
   if(t==="menu") loadMe();
@@ -875,7 +953,7 @@ function goBusiness(){
   goBusinessCat("all");
 }
 function goBusinessCat(code){
-  if(code==="telegram_premium"){ openSheet("telegram_premium"); return; }
+  if(code==="telegram_premium"){ goPremium(); return; }
   if(code==="telegram_stars"){ openSheet("telegram_stars"); return; }
   if(code==="esim"){ goEsimPage(); return; }
   if(code==="gas"){ goGas(); return; }
@@ -898,6 +976,69 @@ function bizSearch(q){
 }
 function soonInfo(name){ toast(name+t("soonSuffix")); }
 function goGas(){ const gp=document.getElementById("gas-panel"); if(gp) gp.hidden=false; go("business"); setTimeout(()=>{ const el=document.getElementById("gas-panel"); if(el) el.scrollIntoView({behavior:"smooth"}); },80); }
+/* ---- Premium 专页：套餐 / 渠道 / 多账号解析 / 逐个下单 ---- */
+let PM_CH="lowprice", PM_M=3, PM_VALID=[], PM_INVALID=[];
+const PM_FALLBACK={lowprice:{3:11,6:15,12:27},official:{3:12.3,6:16.4,12:29.5}};
+function pmPrices(){
+  const fb={lowprice:{...PM_FALLBACK.lowprice},official:{...PM_FALLBACK.official}};
+  const it=PRODUCTS.find(x=>x.code==="telegram_premium"); if(!it) return fb;
+  planList(it).forEach(p=>{ const m={"3m":3,"6m":6,"12m":12}[p.code]; if(m){ const v=parseFloat(p.price); if(!isNaN(v)) fb.official[m]=v; } });
+  const ch=(it.channels||{}).lowprice;
+  if(ch) Object.entries(ch.plans||{}).forEach(([code,p])=>{ const m={"3m":3,"6m":6,"12m":12}[code]; if(m){ const v=parseFloat(p.price); if(!isNaN(v)) fb.lowprice[m]=v; } });
+  return fb;
+}
+function pmUnit(){ return pmPrices()[PM_CH][PM_M]; }
+function pmFmtU(v){ return (v%1===0?String(v):v.toFixed(1))+"U"; }
+function pmRender(){
+  const pr=pmPrices();
+  [3,6,12].forEach(m=>{ const el=document.getElementById("pm-p"+m); if(el) el.textContent=fmt(pr[PM_CH][m])+" USDT"; });
+  const b=document.getElementById("pm-price-badge"); if(b) b.textContent=pmFmtU(pr[PM_CH][PM_M]);
+  document.querySelectorAll(".pm-month").forEach(el=>el.classList.toggle("on", parseInt(el.dataset.months)===PM_M));
+  document.getElementById("pm-ch-low")?.classList.toggle("on", PM_CH==="lowprice");
+  document.getElementById("pm-ch-off")?.classList.toggle("on", PM_CH==="official");
+  pmUpdateTotal();
+}
+function pmSetChannel(ch,btn){ PM_CH=ch; pmRender(); }
+function pmSetMonths(m,btn){ PM_M=m; pmRender(); }
+function pmParse(){
+  const raw=(document.getElementById("pm-users")?.value||"");
+  const cleaned=raw.replace(/https?:\/\/(www\.)?t\.me\//gi,"@").replace(/(^|[\s,;，；、])t\.me\//gi,"$1@");
+  const seen=new Set(); PM_VALID=[]; PM_INVALID=[];
+  cleaned.split(/[\s,;，；、]+/).forEach(tok=>{
+    tok.split("@").forEach(s=>{
+      const u=s.trim().replace(/^@/,""); if(!u) return;
+      const key=u.toLowerCase(); if(seen.has(key)) return; seen.add(key);
+      if(/^[A-Za-z][A-Za-z0-9_]{3,31}$/.test(u)) PM_VALID.push(u); else PM_INVALID.push(u);
+    });
+  });
+  const c=document.getElementById("pm-count"); if(c) c.textContent=String(PM_VALID.length);
+  const inv=document.getElementById("pm-invalid");
+  if(inv){ if(PM_INVALID.length){ inv.hidden=false; inv.textContent=tf("pmInvalid",{list:PM_INVALID.slice(0,5).join(", ")}); } else inv.hidden=true; }
+  pmUpdateTotal();
+}
+function pmUpdateTotal(){
+  const el=document.getElementById("pm-total"); if(!el) return;
+  el.textContent=fmt(pmUnit()*PM_VALID.length)+" USDT";
+}
+function goPremium(){ pmRender(); pmParse(); go("premium"); }
+async function pmConfirm(){
+  if(!PM_VALID.length){ toast(t("pmNeedUser")); return; }
+  const btn=document.getElementById("pm-confirm"); if(btn) btn.disabled=true;
+  const planCode={3:"3m",6:"6m",12:"12m"}[PM_M];
+  let ok=0, fail=0, lastErr="";
+  for(let i=0;i<PM_VALID.length;i++){
+    const u=PM_VALID[i];
+    toast(tf("pmBuying",{i:i+1,n:PM_VALID.length}));
+    try{
+      await api("/api/user/buy",{method:"POST",body:JSON.stringify({product_code:"telegram_premium",plan_code:planCode,months:PM_M,username:u,channel:PM_CH})});
+      ok++;
+    }catch(e){ fail++; lastErr=e.message; }
+  }
+  if(btn) btn.disabled=false;
+  toast(tf("pmDone",{ok:ok,fail:fail})+(fail&&lastErr?" "+lastErr:""));
+  loadMe(); loadOrders();
+  if(ok>0) go("orders");
+}
 function setAmt(v){ document.getElementById("rc-amount").value=v; }
 function selectRcAmt(v,btn){ document.getElementById("rc-amount").value=v; document.querySelectorAll(".rc-amt").forEach(b=>b.classList.toggle("on",b===btn)); }
 function clearRcAmtSel(){ document.querySelectorAll(".rc-amt").forEach(b=>b.classList.remove("on")); }
