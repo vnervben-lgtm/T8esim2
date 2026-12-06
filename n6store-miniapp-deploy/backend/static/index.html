@@ -130,6 +130,24 @@ input,select{font:inherit;color:inherit}
 .biz-cell .sub{display:block;font-size:13.5px;color:var(--mut);margin-top:3px;line-height:1.35}
 .ic-pink{background:#ec4899}.ic-red{background:#ef4444}
 
+/* ---- 充值页：对照 N6Store 余额充值截图，浅色，只显示 TRC 通道 ---- */
+.rc-head{display:flex;align-items:center;margin:6px 2px 4px}
+.rc-head h2{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.chan{display:flex;align-items:center;gap:13px;padding:16px;border:2px solid var(--blue);border-radius:16px;background:#eff6ff}
+.chan-ic{flex:0 0 48px;width:48px;height:48px;border-radius:13px;background:#26a17b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800}
+.chan-tx{flex:1;min-width:0}
+.chan-tx b{display:block;font-size:17px;font-weight:800}
+.chan-tx span{display:block;font-size:13.5px;color:var(--mut);margin-top:2px}
+.chan-check{flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.rc-amt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.rc-amt{padding:13px 4px 11px;border:1.5px solid #e5e7eb;border-radius:14px;background:#f9fafb;text-align:center}
+.rc-amt b{display:block;font-size:20px;font-weight:800;line-height:1.2}
+.rc-amt span{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.rc-amt.on{border-color:var(--blue);color:var(--blue);background:#eff6ff}
+.rc-amt.on span{color:var(--blue)}
+.rc-continue{width:100%;margin-top:14px;padding:16px;border-radius:999px;background:linear-gradient(180deg,#3b82f6,#2563eb);color:#fff;font-weight:800;font-size:17px;box-shadow:0 4px 12px rgba(37,99,235,.35);display:flex;align-items:center;justify-content:center;gap:8px}
+.rc-continue span{font-size:19px}
+
 /* ---- 通用面板 / 表单（浅色） ---- */
 .panel{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin-bottom:12px}
 .panel h3{font-size:16px;font-weight:750;margin-bottom:4px}
@@ -412,11 +430,32 @@ pre{white-space:pre-wrap;word-break:break-word;background:#f9fafb;border:1px sol
     </div>
   </section>
 
-  <!-- 充值 -->
+  <!-- 充值：对照 N6Store 余额充值截图，浅色，只显示 TRC 通道 -->
   <section id="tab-recharge" hidden>
+    <div class="rc-head"><h2>余额充值</h2></div>
     <div class="panel">
-      <h3>充值内部余额</h3>
-      <p class="hint">USDT · TRC20 网络。请按下方地址转账，提交金额与交易哈希，管理员人工确认后到账。</p>
+      <h3>支付通道</h3>
+      <div class="chan on">
+        <span class="chan-ic">₮</span>
+        <span class="chan-tx"><b>USDT · TRC</b><span>USDT-TRC20</span></span>
+        <span class="chan-check">✓</span>
+      </div>
+      <p class="hint" style="margin-top:10px">仅支持 USDT-TRC20 网络转账，管理员人工确认后到账。</p>
+    </div>
+    <div class="panel">
+      <div class="rc-amt-grid">
+        <button class="rc-amt on" onclick="selectRcAmt('20.000000',this)"><b>20</b><span>USDT</span></button>
+        <button class="rc-amt" onclick="selectRcAmt('100.000000',this)"><b>100</b><span>USDT</span></button>
+        <button class="rc-amt" onclick="selectRcAmt('500.000000',this)"><b>500</b><span>USDT</span></button>
+        <button class="rc-amt" onclick="selectRcAmt('1000.000000',this)"><b>1000</b><span>USDT</span></button>
+      </div>
+      <label>其他金额</label>
+      <input id="rc-amount" type="text" inputmode="decimal" value="20.000000" placeholder="输入 USDT 金额" oninput="clearRcAmtSel()">
+      <button class="rc-continue" onclick="continueRecharge()">继续充值 <span>→</span></button>
+      <p class="hint" style="margin-top:10px">点击继续充值后，复制收款地址转账，再提交交易哈希。</p>
+    </div>
+    <div class="panel" id="rc-submit" hidden>
+      <h3>转账并提交</h3>
       <div class="steps">
         <div class="step"><b>1</b>复制地址转账</div>
         <div class="step"><b>2</b>提交金额+哈希</div>
@@ -425,12 +464,6 @@ pre{white-space:pre-wrap;word-break:break-word;background:#f9fafb;border:1px sol
       <label>收款地址（USDT-TRC20）</label>
       <div class="addr" id="rc-addr">加载中…</div>
       <button class="buy" style="margin-top:10px" onclick="copyAddr()">复制地址</button>
-      <label>充值金额（USDT）</label>
-      <input id="rc-amount" type="text" inputmode="decimal" placeholder="例如 20.000000">
-      <div class="amt-row">
-        <button onclick="setAmt('10.000000')">10</button><button onclick="setAmt('20.000000')">20</button>
-        <button onclick="setAmt('50.000000')">50</button><button onclick="setAmt('100.000000')">100</button>
-      </div>
       <label>交易哈希 TxID（64 位十六进制）</label>
       <input id="rc-txid" placeholder="转账后粘贴，可先不填">
       <button class="buy" onclick="submitRecharge()">提交充值申请</button>
@@ -568,6 +601,9 @@ function bizSearch(q){
 function soonInfo(name){ toast(name+"即将上线，请联系管理员开通"); }
 function goGas(){ const gp=document.getElementById("gas-panel"); if(gp) gp.hidden=false; go("business"); setTimeout(()=>{ const el=document.getElementById("gas-panel"); if(el) el.scrollIntoView({behavior:"smooth"}); },80); }
 function setAmt(v){ document.getElementById("rc-amount").value=v; }
+function selectRcAmt(v,btn){ document.getElementById("rc-amount").value=v; document.querySelectorAll(".rc-amt").forEach(b=>b.classList.toggle("on",b===btn)); }
+function clearRcAmtSel(){ document.querySelectorAll(".rc-amt").forEach(b=>b.classList.remove("on")); }
+function continueRecharge(){ const v=parseFloat(document.getElementById("rc-amount").value); if(!v||v<=0){ toast("请先输入充值金额"); return; } const p=document.getElementById("rc-submit"); p.hidden=false; setTimeout(()=>{ p.scrollIntoView({behavior:"smooth",block:"start"}); },50); }
 function copyAddr(){ const a=document.getElementById("rc-addr").textContent; (navigator.clipboard?.writeText(a)||Promise.reject()).then(()=>toast("地址已复制")).catch(()=>toast(a)); }
 async function submitRecharge(){
   const m=document.getElementById("rc-msg");
