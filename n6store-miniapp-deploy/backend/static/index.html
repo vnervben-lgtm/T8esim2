@@ -239,6 +239,22 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
 .badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px}
 .b-ok{background:#dcfce7;color:#15803d}.b-warn{background:#fef3c7;color:#b45309}.b-err{background:#fee2e2;color:#b91c1c}.b-mut{background:#f2f4f7;color:#6b7280}
 .buy{width:100%;margin-top:10px;padding:13px;border-radius:13px;background:var(--blue);color:#fff;font-weight:700;font-size:15px;box-shadow:0 4px 12px rgba(37,99,235,.22)}
+/* ---- 流量用量卡片（对照 N6Store 截图） ---- */
+.usg-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.usg-ic{flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:rgba(37,99,235,.12);color:var(--blue);display:flex;align-items:center;justify-content:center}
+.usg-head b{flex:1;font-size:17px;font-weight:750}
+.usg-x{flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:var(--field);border:1px solid var(--bd);color:var(--mut);display:flex;align-items:center;justify-content:center}
+.usg-card input{margin-top:12px}
+.usg-btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:14px}
+.usg-btn:disabled{opacity:.6;box-shadow:none}
+#usg-hint{margin:8px 0 0}
+.usg-rows{margin-top:14px;border-top:1px solid var(--bd)}
+.usg-row{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid var(--bd);font-size:14px}
+.usg-row span{color:var(--mut);flex:0 0 auto}
+.usg-row b{font-weight:700;text-align:right;word-break:break-all}
+.usg-bar{height:8px;border-radius:99px;background:var(--seg-bg);overflow:hidden;margin:14px 0 6px}
+.usg-bar i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.usg-note{font-size:12.5px;color:var(--mut);line-height:1.6}
 .buy:disabled{opacity:.5}
 .buy.ghost{background:var(--field);color:var(--tx);box-shadow:none;border:1px solid var(--bd)}
 .menu-row{display:flex;align-items:center;gap:13px;width:100%;padding:16px 2px;border-top:1px solid var(--bd);text-align:left}
@@ -780,11 +796,14 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
 
   <!-- eSIM -->
   <section id="tab-esim" hidden>
-    <div class="panel"><button class="buy ghost" style="margin:0 0 12px" onclick="goEsimPage()" data-i18n="backEsim">← 返回 eSIM 页</button>
-    <h3 data-i18n="esimUsageTitle">eSIM 用量查询</h3>
-      <label data-i18n="orderNoLabel">订单号</label><input id="esim-oid" placeholder="ORD_…">
-      <label data-i18n="iccidLabel">ICCID（可选）</label><input id="esim-iccid" placeholder="ICCID">
-      <button class="buy" onclick="esimUsage()"><span data-i18n="queryUsage">查询用量</span></button><pre id="esim-out" hidden></pre></div>
+    <div class="panel usg-card">
+      <div class="usg-head"><span class="usg-ic"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 20v-6M10 20V8M16 20v-9M22 20H2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M4 20h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><b data-i18n="usgTitle">流量用量</b><button class="usg-x" onclick="goEsimPage()" data-i18n-aria="usgClose" aria-label="关闭"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+      <p class="hint" data-i18n="usgDesc">粘贴你的 eSIM 订单号（ORD_xxxxxx）或卡的 ICCID（那串数字），即可查询当前流量用量。</p>
+      <input id="esim-q" data-i18n-ph="usgPh" placeholder="ORD_xxx 或 ICCID 数字" oninput="usgClearHint()">
+      <p class="err" id="usg-hint" hidden></p>
+      <button class="buy usg-btn" id="usg-btn" onclick="esimUsage()"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="7" stroke="#fff" stroke-width="2.2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg><span data-i18n="usgQuery">查询</span></button>
+      <div id="esim-out" hidden></div>
+    </div>
     <div class="panel"><h3 data-i18n="esimRenewTitle">eSIM 续费</h3><p class="hint" data-i18n="renewHint">先查可续套餐，再按返回的套餐和价格续费（扣内部余额）。</p>
       <label data-i18n="orderNoLabel">订单号</label><input id="rn-oid" placeholder="ORD_…">
       <button class="buy" onclick="renewOpts()"><span data-i18n="renewOptsBtn">查可续套餐</span></button><pre id="rn-out" hidden></pre></div>
@@ -951,6 +970,22 @@ const I18N = {
   "esimUsageTitle": {zh: "eSIM 用量查询", en: "eSIM data usage"},
   "esimRenewTitle": {zh: "eSIM 续费", en: "Renew eSIM"},
   "queryUsage": {zh: "查询用量", en: "Check usage"},
+  "usgTitle": {zh: "流量用量", en: "Data usage"},
+  "usgDesc": {zh: "粘贴你的 eSIM 订单号（ORD_xxxxxx）或卡的 ICCID（那串数字），即可查询当前流量用量。", en: "Paste your eSIM order no. (ORD_xxxxxx) or the card's ICCID (that string of digits) to check current data usage."},
+  "usgClose": {zh: "关闭", en: "Close"},
+  "usgQuery": {zh: "查询", en: "Check"},
+  "usgQuerying": {zh: "查询中…", en: "Checking…"},
+  "usgFmtErr": {zh: "格式不对：请输入 ORD_ 开头的订单号，或纯数字的 ICCID。", en: "Wrong format: enter an order no. starting with ORD_ or a digits-only ICCID."},
+  "usgEmpty": {zh: "请先输入订单号或 ICCID。", en: "Please enter an order no. or ICCID first."},
+  "usgNoData": {zh: "暂时查不到用量。", en: "No usage data yet."},
+  "usgRemaining": {zh: "剩余流量", en: "Remaining data"},
+  "usgUsed": {zh: "已用流量", en: "Used data"},
+  "usgTotal": {zh: "总流量", en: "Total data"},
+  "usgExpiry": {zh: "到期时间", en: "Expiry"},
+  "usgOrder": {zh: "订单号", en: "Order no."},
+  "usgStatus": {zh: "状态", en: "Status"},
+  "usgPlan": {zh: "套餐", en: "Plan"},
+  "usgQueryFail": {zh: "查询失败", en: "Query failed"},
   "renewOptsBtn": {zh: "查可续套餐", en: "Check renewable plans"},
   "buyNumber": {zh: "买号", en: "Buy a number"},
   "myNumbers": {zh: "我的长期号码", en: "My numbers"},
@@ -1133,7 +1168,8 @@ const I18N_PH = {
   "shUserPh": {zh: "不带 @，4–32 位字母开头", en: "Without @, 4–32 chars, starts with a letter"},
   "pmUsersPh": {zh: "@username", en: "@username"},
   "shUserPhShort": {zh: "不带 @", en: "Without @"},
-  "helpSearchPh": {zh: "搜索教程和常见问题，如：安装、续费", en: "Search guides & FAQ, e.g. install, renewal"}
+  "helpSearchPh": {zh: "搜索教程和常见问题，如：安装、续费", en: "Search guides & FAQ, e.g. install, renewal"},
+  "usgPh": {zh: "ORD_xxx 或 ICCID 数字", en: "ORD_xxx or ICCID digits"}
 };
 let curLang = "zh";
 try{ curLang = localStorage.getItem("t8-lang") || "zh"; }catch(e){}
@@ -1159,6 +1195,7 @@ function applyLang(lang){
   if(typeof stRender==="function") stRender();
   if(typeof stParse==="function") stParse();
   if(typeof helpRefreshOpen==="function") helpRefreshOpen();
+  if(window._usgLast && typeof usgRender==="function") usgRender(window._usgLast);
   if(window._ordersLoaded && typeof loadOrders==="function") loadOrders();
   if(window._rcLoaded && typeof loadRecharges==="function") loadRecharges();
   const pt=I18N.pageTitle; if(pt) document.title = pt[curLang] || pt.zh;
@@ -1447,9 +1484,68 @@ async function loadOrders(){ try{ const d=await api("/api/user/orders");
   window._ordersLoaded=true; document.getElementById("order-list").innerHTML=d.items.length?d.items.map(o=>`<div class="row-item"><div><div class="t">${o.product_code} ${o.plan_code||""} · ${o.amount} USDT</div><div class="s">${o.external_order_no} · ${o.created_at}</div></div><div style="text-align:right">${badge(o.status)}${o.n6_order_id?`<br><button class="buy" style="width:auto;padding:6px 10px;font-size:12px;margin-top:6px" onclick="syncOrder('${o.external_order_no}')">${t("syncStatus")}</button>`:""}</div></div>`).join(""):`<p class="empty">${t("emptyOrders")}</p>`;
   }catch(e){ document.getElementById("order-list").innerHTML='<p class="err">'+t("loadFail")+e.message+'</p>'; } }
 async function syncOrder(no){ try{ const r=await api(`/api/user/orders/${no}?sync=true`); toast(t("statusToast")+(r.n6?.status||r.local.status)); loadOrders(); }catch(e){ toast(e.message); } }
-async function esimUsage(){ const o=document.getElementById("esim-out"); o.hidden=false;
-  try{ const r=await api("/api/esim/usage",{method:"POST",body:JSON.stringify({order_id:document.getElementById("esim-oid").value,iccid:document.getElementById("esim-iccid").value})}); o.textContent=JSON.stringify(r,null,2); }
-  catch(e){ o.textContent=t("failPrefix")+e.message; } }
+function usgDetect(v){
+  v=(v||"").trim();
+  if(!v) return {err:"empty"};
+  if(/^ord_/i.test(v)) return {order_id:v};
+  if(/^\d{15,22}$/.test(v)) return {iccid:v};
+  return {err:"format"};
+}
+function usgClearHint(){ const h=document.getElementById("usg-hint"); if(h) h.hidden=true; }
+function usgFmtBytes(n){
+  n=Number(n); if(!isFinite(n)||n<0) return String(n);
+  if(n>=1073741824) return (n/1073741824).toFixed(2)+" GB";
+  if(n>=1048576) return (n/1048576).toFixed(2)+" MB";
+  if(n>=1024) return (n/1024).toFixed(1)+" KB";
+  return n+" B";
+}
+function usgNum(v){ if(typeof v==="number") return v; if(typeof v==="string" && /^\d+(\.\d+)?$/.test(v.trim())) return Number(v); return null; }
+const USG_LABELS={remaining:"usgRemaining",remaining_bytes:"usgRemaining",remaining_mb:"usgRemaining",remaining_data:"usgRemaining",data_remaining:"usgRemaining",used:"usgUsed",used_bytes:"usgUsed",used_mb:"usgUsed",used_data:"usgUsed",data_used:"usgUsed",total:"usgTotal",total_bytes:"usgTotal",total_mb:"usgTotal",total_data:"usgTotal",data_total:"usgTotal",expiry:"usgExpiry",expires_at:"usgExpiry",expire_at:"usgExpiry",valid_until:"usgExpiry",validity:"usgExpiry",iccid:"iccidLabel",order_id:"usgOrder",order_no:"usgOrder",status:"usgStatus",plan:"usgPlan",plan_name:"usgPlan",product:"usgPlan"};
+function usgLabel(k){ const key=USG_LABELS[k.toLowerCase()]; return key ? t(key) : k.replace(/_/g," "); }
+function usgFmtVal(k,v){
+  if(v==null||v==="") return "—";
+  const n=usgNum(v);
+  if(n!=null && /byte|data|remain|used|total|traffic|quota/i.test(k)) return usgFmtBytes(n);
+  if(typeof v==="object") return JSON.stringify(v);
+  return String(v);
+}
+function usgRender(r){
+  const o=document.getElementById("esim-out"); if(!o) return; o.hidden=false;
+  const d=(r&&typeof r==="object")?(r.data||r.usage||r.result||r):null;
+  if(!d||typeof d!=="object"){ o.innerHTML='<p class="err">'+t("usgNoData")+'</p>'; return; }
+  let rem=null, tot=null, rows="";
+  for(const [k,v] of Object.entries(d)){
+    if(v==null||v===""||["ok","code","message","msg","success"].includes(k.toLowerCase())) continue;
+    if(typeof v==="object") continue;
+    const lk=k.toLowerCase();
+    const n=usgNum(v);
+    if(/remain/.test(lk)&&n!=null) rem=n;
+    if(/total/.test(lk)&&n!=null) tot=n;
+    rows+='<div class="usg-row"><span>'+usgLabel(k)+'</span><b>'+usgFmtVal(k,v)+'</b></div>';
+  }
+  if(!rows){ o.innerHTML='<p class="err">'+t("usgNoData")+'</p>'; return; }
+  let bar="";
+  if(rem!=null&&tot!=null&&tot>0){
+    const pct=Math.max(0,Math.min(100,rem/tot*100));
+    bar='<div class="usg-bar"><i style="width:'+pct.toFixed(1)+'%"></i></div><p class="usg-note">'+t("usgRemaining")+' '+usgFmtBytes(rem)+' / '+t("usgTotal")+' '+usgFmtBytes(tot)+'</p>';
+  }
+  o.innerHTML='<div class="usg-rows">'+rows+'</div>'+bar;
+}
+async function esimUsage(){
+  const q=(document.getElementById("esim-q").value||"").trim();
+  const hint=document.getElementById("usg-hint"), btn=document.getElementById("usg-btn"), out=document.getElementById("esim-out");
+  const det=usgDetect(q);
+  if(det.err){ hint.textContent=t(det.err==="empty"?"usgEmpty":"usgFmtErr"); hint.hidden=false; return; }
+  hint.hidden=true;
+  const label=btn.querySelector("span"); const oldLabel=label?label.textContent:"";
+  btn.disabled=true; if(label) label.textContent=t("usgQuerying");
+  try{
+    const body={}; if(det.order_id) body.order_id=det.order_id; if(det.iccid) body.iccid=det.iccid;
+    const r=await api("/api/esim/usage",{method:"POST",body:JSON.stringify(body)});
+    window._usgLast=r; usgRender(r);
+  }catch(e){ out.hidden=false; out.innerHTML='<p class="err">'+t("usgQueryFail")+'：'+e.message+'</p>'; }
+  finally{ btn.disabled=false; if(label) label.textContent=oldLabel||t("usgQuery"); }
+}
 async function renewOpts(){ const o=document.getElementById("rn-out"); o.hidden=false;
   try{ const r=await api("/api/esim/renewals/options",{method:"POST",body:JSON.stringify({order_id:document.getElementById("rn-oid").value})}); o.textContent=JSON.stringify(r,null,2); }
   catch(e){ o.textContent=t("failPrefix")+e.message; } }
