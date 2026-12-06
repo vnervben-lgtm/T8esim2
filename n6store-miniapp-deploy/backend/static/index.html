@@ -1533,12 +1533,12 @@ en: `<p>This kind of eSIM usually can't be moved to another phone, and the iPhon
 en: `<p><b>1. Installation failed</b></p><ul><li>The phone needs internet during installation (Wi-Fi or your old data).</li><li>Has this activation code already been installed once? One code installs only once.</li><li>Does the phone have a carrier lock, or does it support eSIM at all (see article 1)?</li></ul><p><b>2. Installed but no signal</b></p><ul><li>Make sure you are already in a country / region the plan covers.</li><li>Toggle Airplane Mode once, or restart the phone.</li><li>Turn off automatic “Network selection” and try picking a local carrier manually.</li></ul><p><b>3. Signal but no internet</b></p><ul><li>Is “Mobile data” set to this eSIM?</li><li>Is “Data roaming” on for this card?</li><li>Turn off VPN / accelerator and try again.</li><li>If you filled in an APN by hand, delete it or leave it blank, then restart.</li></ul><p><b>4. Slow speed:</b> switch between 4G / 5G in Settings, or move to another location / try another local carrier network.</p><p>Still not working? Send your order no. and screenshots of the settings page / error to support.</p>`}
 };
 const HELP_FAQ = {
-"q1": {zh: "付款后一般几分钟内出卡，订单里能看到二维码和激活码；如果超过 10 分钟还没出卡，联系客服并附上订单号。", en: "Usually within a few minutes of payment — the QR code and activation code appear in your order. If nothing shows after 10 minutes, contact support with your order no."},
-"q2": {zh: "可以，大部分套餐支持开热点共享给电脑或平板，热点流量同样计入套餐用量。", en: "Yes, most plans support sharing a hotspot with a computer or tablet, and hotspot data counts toward your plan."},
-"q3": {zh: "可以，eSIM 只负责上网，原来的实体卡保留通话和短信功能；出国时注意把原来的卡设为不漫游上网，避免漫游费。", en: "Yes — the eSIM only handles data, your old physical SIM keeps calls and SMS. Abroad, set the old SIM to not roam for data to avoid roaming charges."},
-"q4": {zh: "流量用完即停网，可以在 eSIM 续费里给可续费的套餐续费，或再买一张新卡；注意不要等到完全断网才续。", en: "When data runs out, internet stops. Renew a renewable plan under “Renew eSIM”, or buy a new card — don't wait until you're fully offline."},
-"q5": {zh: "能，建议出发前在 Wi-Fi 下提前装好，但注意 45 天激活期限，装好后到目的地再把 eSIM 设为上网线路。", en: "Yes — install early on Wi-Fi before you travel, but mind the 45-day activation window, and switch the eSIM to your data line only when you arrive."},
-"q6": {zh: "不能，一个激活码只能成功安装一次，装到一台手机上，删了也恢复不了，不要分享给别人。", en: "No — one code installs successfully only once, on one phone. Deleted eSIMs can't be restored, so don't share the code."}
+"q1": {zh: "一般立即出卡，在「订单」里点「查看激活码」。偶尔显示「处理中」，稍等会自动更新，不要重复下单。", en: "Usually instant — open the order and tap “View activation code”. Occasionally it shows “Processing”; wait a moment and it updates automatically. Don't place a duplicate order."},
+"q2": {zh: "大多数套餐可以，以套餐说明为准。", en: "Most plans can — the plan description is the final word."},
+"q3": {zh: "可以。两张卡同时在线，只是上网走 eSIM。", en: "Yes. Both cards stay online at the same time; only data goes through the eSIM."},
+"q4": {zh: "不可续费的卡重新买一张；可续费卡用「eSIM 续费」续。", en: "For a non-renewable card, buy a new one; for a renewable card, renew it under “Renew eSIM”."},
+"q5": {zh: "可以，建议出发前装好，但记得在购买后 45 天内激活。", en: "Yes — install before departure, but remember to activate within 45 days of purchase."},
+"q6": {zh: "不能，每个码只能成功安装一次。", en: "No — each code can only be installed successfully once."}
 };
 function helpBody(id){ const d=HELP_ARTICLES[id]; return d ? (d[curLang] || d.zh) : ""; }
 function helpFaqBody(id){ const d=HELP_FAQ[id]; return d ? (d[curLang] || d.zh) : ""; }
