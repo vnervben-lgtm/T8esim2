@@ -195,6 +195,27 @@ input,select{font:inherit;color:inherit}
 .pm-sticky .tot b{display:block;font-size:22px;font-weight:800;line-height:1.2}
 .pm-confirm{flex:0 0 auto;padding:14px 24px;border-radius:999px;background:linear-gradient(180deg,#3b82f6,#2563eb);color:#fff;font-weight:800;font-size:16px;box-shadow:0 4px 12px rgba(37,99,235,.35);display:flex;align-items:center;gap:6px}
 .pm-confirm:disabled{opacity:.55}
+/* ---- Stars 专页 ---- */
+.pm-head .st-star{background:linear-gradient(180deg,#fbbf24,#f59e0b)}
+.pm-head .st-star svg{width:28px;height:28px;fill:#fff}
+.st-qty{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.st-qty-btn{padding:14px 6px;border:1.5px solid var(--bd);border-radius:14px;background:var(--field);font-size:17px;font-weight:800;text-align:center}
+.st-qty-btn.on{border-color:#f59e0b;color:#b45309;background:rgba(245,158,11,.12)}
+.st-custom{display:flex;align-items:center;gap:8px;margin-top:10px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--field)}
+.st-custom input{flex:1;border:none;background:transparent;font-size:17px;font-weight:800;outline:none;color:var(--tx);min-width:0}
+.st-custom span{font-size:15px;color:var(--mut);font-weight:700}
+.st-break{margin-top:12px;padding:12px 16px;border:1.5px solid rgba(245,158,11,.4);border-radius:14px;background:rgba(245,158,11,.06)}
+.st-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3px 0;font-size:15px}
+.st-row span{color:var(--mut)}
+.st-row b{font-weight:800}
+.st-row .gold{color:#d97706}
+.st-div{height:1px;background:var(--bd);margin:8px 0}
+.st-total-row span{color:var(--tx);font-weight:800;font-size:16px}
+.st-total-row b{font-size:20px}
+.st-user{width:100%;padding:13px;border:1px solid var(--bd);border-radius:12px;background:var(--field);font-size:15px;margin-top:10px;color:var(--tx)}
+.st-user:focus{border-color:var(--blue);outline:none}
+.st-single{display:flex;align-items:center;gap:6px;margin-top:10px;color:var(--mut)}
+.st-single svg{width:16px;height:16px;stroke:var(--blue);fill:none;stroke-width:2;stroke-linecap:round;flex:0 0 auto}
 
 /* ---- 通用面板 / 表单（浅色） ---- */
 .panel{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin-bottom:12px}
@@ -397,7 +418,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
         <div class="biz-label" data-i18n="gTelegram">Telegram</div>
         <div class="biz-grid">
           <button class="biz-cell" onclick="goPremium()"><span class="ic ic-crown"><svg class="fill" viewBox="0 0 24 24"><path d="M3 8l4 4 5-6 5 6 4-4v9H3zM5 19h14"/></svg></span><span class="tx"><b data-i18n="premium">Premium 会员</b><span class="sub" data-i18n="premiumSub">3 / 6 / 12 个月</span></span></button>
-          <button class="biz-cell" onclick="openSheet('telegram_stars')"><span class="ic ic-star"><svg class="fill" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17l-6.1 3.6 1.4-6.8L2.2 9.1l6.9-.8z"/></svg></span><span class="tx"><b data-i18n="stars">Stars 星星</b><span class="sub" data-i18n="starsSub">50 颗起，数量自选</span></span></button>
+          <button class="biz-cell" onclick="goStars()"><span class="ic ic-star"><svg class="fill" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17l-6.1 3.6 1.4-6.8L2.2 9.1l6.9-.8z"/></svg></span><span class="tx"><b data-i18n="stars">Stars 星星</b><span class="sub" data-i18n="starsSub">50 颗起，数量自选</span></span></button>
         </div>
       </div>
       <div class="biz-group">
@@ -470,6 +491,44 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
     <div class="pm-sticky">
       <div class="tot"><span data-i18n="pmTotal">合计</span><b id="pm-total">0 USDT</b></div>
       <button class="pm-confirm" id="pm-confirm" onclick="pmConfirm()"><span data-i18n="pmConfirm">确认开通</span> →</button>
+    </div>
+  </section>
+
+  <!-- Stars 专页（对照 N6Store Telegram Stars 截图，浅色） -->
+  <section id="tab-stars" hidden>
+    <div class="pm-head">
+      <button class="back" aria-label="返回" data-i18n-aria="back" onclick="go('business')"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="pm-crown st-star"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17l-6.1 3.6 1.4-6.8L2.2 9.1l6.9-.8z"/></svg></span>
+      <h2>Telegram Stars</h2>
+      <span class="pm-badge" data-i18n="pmAvailable">可开通</span>
+    </div>
+    <div class="panel">
+      <div class="pm-panel-head"><h3 data-i18n="stSelectQty">选择数量</h3><span class="pm-price-badge" id="st-qty-badge">50颗</span></div>
+      <div class="st-qty">
+        <button class="st-qty-btn on" data-q="50" onclick="stSetQty(50,this)">50</button>
+        <button class="st-qty-btn" data-q="100" onclick="stSetQty(100,this)">100</button>
+        <button class="st-qty-btn" data-q="500" onclick="stSetQty(500,this)">500</button>
+        <button class="st-qty-btn" data-q="1000" onclick="stSetQty(1000,this)">1000</button>
+        <button class="st-qty-btn" data-q="5000" onclick="stSetQty(5000,this)">5000</button>
+        <button class="st-qty-btn" data-q="10000" onclick="stSetQty(10000,this)">10000</button>
+      </div>
+      <div class="st-custom"><input id="st-qty-input" type="number" value="50" min="50" max="50000" inputmode="numeric" oninput="stSetCustom(this.value)"><span data-i18n="stStarsUnit">颗</span></div>
+      <div class="st-break">
+        <div class="st-row"><span id="st-cost-label">成本 50 × 0.015</span><b id="st-cost">0.75 USDT</b></div>
+        <div class="st-row"><span data-i18n="stFee">手续费 4%</span><b class="gold" id="st-fee">+0.03 USDT</b></div>
+        <div class="st-div"></div>
+        <div class="st-row st-total-row"><span data-i18n="pmTotal">合计</span><b class="gold" id="st-total">0.78 USDT</b></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="pm-panel-head"><h3 data-i18n="pmAccount">开通账号</h3><span class="pm-count-badge" id="st-count">0</span></div>
+      <input class="st-user" id="st-user" data-i18n-ph="pmUsersPh" placeholder="@username" oninput="stParse()">
+      <p class="hint st-single"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span data-i18n="stSingleOnly">仅支持单个账号</span></p>
+      <p class="err pm-invalid" id="st-invalid" hidden></p>
+    </div>
+    <div class="pm-sticky">
+      <div class="tot"><span data-i18n="pmTotal">合计</span><b id="st-bottom-total">0 USDT</b></div>
+      <button class="pm-confirm" id="st-confirm" onclick="stConfirm()"><span data-i18n="pmConfirm">确认开通</span> →</button>
     </div>
   </section>
 
@@ -876,6 +935,15 @@ const I18N = {
   "pmNeedUser": {zh: "请先输入要开通的账号", en: "Enter at least one account first"},
   "pmBuying": {zh: "正在开通 {i}/{n}…", en: "Activating {i}/{n}…"},
   "pmDone": {zh: "已开通 {ok} 个，失败 {fail} 个", en: "Activated {ok}, failed {fail}"},
+  "stSelectQty": {zh: "选择数量", en: "Select quantity"},
+  "stStarsUnit": {zh: "颗", en: " stars"},
+  "stCost": {zh: "成本 {qty} × {unit}", en: "Cost {qty} × {unit}"},
+  "stFee": {zh: "手续费 4%", en: "Fee 4%"},
+  "stSingleOnly": {zh: "仅支持单个账号", en: "Single account only"},
+  "stNeedUser": {zh: "请先输入要开通的账号", en: "Enter the account to activate first"},
+  "stQtyRange": {zh: "数量须在 50–50000 之间", en: "Quantity must be 50–50000"},
+  "stBuying": {zh: "正在开通…", en: "Activating…"},
+  "stDone": {zh: "Stars 已开通", en: "Stars activated"},
   "stCompleted": {zh: "已完成", en: "Completed"},
   "stProcessing": {zh: "处理中", en: "Processing"},
   "stCreated": {zh: "已创建", en: "Created"},
@@ -917,6 +985,8 @@ function applyLang(lang){
   if(typeof renderEsimPlans==="function") renderEsimPlans();
   if(typeof pmRender==="function") pmRender();
   if(typeof pmParse==="function") pmParse();
+  if(typeof stRender==="function") stRender();
+  if(typeof stParse==="function") stParse();
   if(window._ordersLoaded && typeof loadOrders==="function") loadOrders();
   if(window._rcLoaded && typeof loadRecharges==="function") loadRecharges();
   const pt=I18N.pageTitle; if(pt) document.title = pt[curLang] || pt.zh;
@@ -942,8 +1012,8 @@ function contactService(){
 }
 function refreshAll(){ loadMe(); loadProducts(); toast(t("refreshed")); }
 function go(t){
-  ["shop","business","recharge","orders","esim","esim-page","esim-help","xiaohao","menu","premium"].forEach(x=>{ const el=document.getElementById("tab-"+x); if(el) el.hidden = x!==t; });
-  const active = (t==="orders"||t==="esim"||t==="xiaohao") ? "menu" : (t==="esim-page"||t==="esim-help"||t==="premium") ? "business" : t;
+  ["shop","business","recharge","orders","esim","esim-page","esim-help","xiaohao","menu","premium","stars"].forEach(x=>{ const el=document.getElementById("tab-"+x); if(el) el.hidden = x!==t; });
+  const active = (t==="orders"||t==="esim"||t==="xiaohao") ? "menu" : (t==="esim-page"||t==="esim-help"||t==="premium"||t==="stars") ? "business" : t;
   document.querySelectorAll(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t===active));
   if(t==="orders") loadOrders(); if(t==="recharge"){ loadMe(); loadRecharges(); }
   if(t==="menu") loadMe();
@@ -954,7 +1024,7 @@ function goBusiness(){
 }
 function goBusinessCat(code){
   if(code==="telegram_premium"){ goPremium(); return; }
-  if(code==="telegram_stars"){ openSheet("telegram_stars"); return; }
+  if(code==="telegram_stars"){ goStars(); return; }
   if(code==="esim"){ goEsimPage(); return; }
   if(code==="gas"){ goGas(); return; }
   CAT="all";
@@ -1038,6 +1108,53 @@ async function pmConfirm(){
   toast(tf("pmDone",{ok:ok,fail:fail})+(fail&&lastErr?" "+lastErr:""));
   loadMe(); loadOrders();
   if(ok>0) go("orders");
+}
+/* ---- Stars 专页：数量 / 成本+手续费拆分 / 单账号 / 下单 ---- */
+let ST_Q=50, ST_USER="", ST_VALID=false;
+function stUnit(){
+  const it=PRODUCTS.find(x=>x.code==="telegram_stars"); if(!it) return 0.0156;
+  const p=planList(it)[0]; const v=parseFloat(p&&p.price); return isNaN(v)?0.0156:v;
+}
+function stCostUnit(){ return stUnit()/1.04; }
+function stCalc(){ const q=ST_Q, cu=stCostUnit(); return {cost:q*cu, fee:q*cu*0.04, total:q*stUnit()}; }
+function stFmtUnit(v){ return String(parseFloat(v.toFixed(4))); }
+function stRender(syncInput){
+  const c=stCalc();
+  const b=document.getElementById("st-qty-badge"); if(b) b.textContent=ST_Q+t("stStarsUnit");
+  document.querySelectorAll(".st-qty-btn").forEach(el=>el.classList.toggle("on", parseInt(el.dataset.q)===ST_Q));
+  if(syncInput){ const inp=document.getElementById("st-qty-input"); if(inp) inp.value=ST_Q>0?ST_Q:""; }
+  const cl=document.getElementById("st-cost-label"); if(cl) cl.textContent=tf("stCost",{qty:ST_Q,unit:stFmtUnit(stCostUnit())});
+  const ce=document.getElementById("st-cost"); if(ce) ce.textContent=fmt(c.cost)+" USDT";
+  const fe=document.getElementById("st-fee"); if(fe) fe.textContent="+"+fmt(c.fee)+" USDT";
+  const te=document.getElementById("st-total"); if(te) te.textContent=fmt(c.total)+" USDT";
+  const bt=document.getElementById("st-bottom-total"); if(bt) bt.textContent=ST_VALID?fmt(c.total)+" USDT":"0 USDT";
+}
+function stSetQty(n,btn){ ST_Q=n; stRender(true); }
+function stSetCustom(v){
+  let n=parseInt((v||"").trim(),10); if(isNaN(n)) n=0;
+  ST_Q=Math.max(0,Math.min(50000,n)); stRender(false);
+}
+function stParse(){
+  const raw=(document.getElementById("st-user")?.value||"").trim();
+  let u=raw.replace(/^https?:\/\/(www\.)?t\.me\//i,"").replace(/^@/,"").trim();
+  ST_USER=u;
+  ST_VALID=/^[A-Za-z][A-Za-z0-9_]{3,31}$/.test(u);
+  const c=document.getElementById("st-count"); if(c) c.textContent=ST_VALID?"1":"0";
+  const inv=document.getElementById("st-invalid");
+  if(inv){ if(raw && !ST_VALID){ inv.hidden=false; inv.textContent=tf("pmInvalid",{list:u||raw}); } else inv.hidden=true; }
+  stRender(false);
+}
+function goStars(){ stRender(true); stParse(); go("stars"); }
+async function stConfirm(){
+  if(!ST_VALID){ toast(t("stNeedUser")); return; }
+  if(ST_Q<50||ST_Q>50000){ toast(t("stQtyRange")); return; }
+  const btn=document.getElementById("st-confirm"); if(btn) btn.disabled=true;
+  toast(t("stBuying"));
+  try{
+    await api("/api/user/buy",{method:"POST",body:JSON.stringify({product_code:"telegram_stars",quantity:ST_Q,username:ST_USER})});
+    toast(t("stDone")); loadMe(); loadOrders(); go("orders");
+  }catch(e){ toast(t("submitFail")+e.message); }
+  if(btn) btn.disabled=false;
 }
 function setAmt(v){ document.getElementById("rc-amount").value=v; }
 function selectRcAmt(v,btn){ document.getElementById("rc-amount").value=v; document.querySelectorAll(".rc-amt").forEach(b=>b.classList.toggle("on",b===btn)); }
