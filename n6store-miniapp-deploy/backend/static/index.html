@@ -379,6 +379,74 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
 .filter-bar .tag{flex:1;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .filter-bar .clear{flex:0 0 auto;font-size:13px;font-weight:700;color:var(--blue);background:#eff6ff;border-radius:999px;padding:7px 13px}
 .more-btn{width:100%;padding:13px;border-radius:14px;background:var(--card);box-shadow:var(--shadow);font-weight:700;font-size:14.5px;color:var(--blue);margin-top:2px}
+/* ---- eSIM 套餐详情页 ---- */
+.dt-head{display:flex;align-items:center;gap:10px;padding:14px 2px 6px}
+.dt-head h2{flex:1;font-size:18px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dt-share{flex:0 0 auto;width:38px;height:38px;border-radius:12px;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center}
+.dt-share svg{width:19px;height:19px;stroke:var(--blue);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dt-card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:18px;margin-bottom:12px}
+.dt-name{font-size:21px;font-weight:850;line-height:1.3}
+.dt-badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.dt-stock{color:#16a34a;font-weight:750;font-size:13.5px;display:inline-flex;align-items:center;gap:6px}
+.dt-stock i{width:8px;height:8px;border-radius:50%;background:#16a34a;display:inline-block}
+.dt-tag{display:inline-block;font-size:12px;font-weight:750;padding:4px 9px;border-radius:8px}
+.dt-tag.ai{background:#fef3c7;color:#b45309}
+.dt-tag.home{background:#fef9c3;color:#a16207}
+.dt-tag.hk{background:#dbeafe;color:#1d4ed8}
+.dt-tag.def{background:#f3f4f6;color:#4b5563}
+.dt-desc{font-size:14px;color:var(--mut);line-height:1.65;margin-top:12px}
+.dt-grid{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:12px}
+.dt-cell{padding:16px;border-bottom:1px solid var(--bd)}
+.dt-cell:nth-child(odd){border-right:1px solid var(--bd)}
+.dt-cell:nth-child(3),.dt-cell:nth-child(4){border-bottom:0}
+.dt-cell b{display:block;font-size:17px;font-weight:800}
+.dt-cell span{display:block;font-size:12.5px;color:var(--mut);margin-top:3px}
+.dt-sec{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:18px;margin-bottom:12px}
+.dt-sec h3{font-size:16.5px;font-weight:800}
+.dt-sec-h{display:flex;justify-content:space-between;align-items:center}
+.dt-sec-h>span{font-size:13px;color:var(--mut2);font-weight:650}
+.dt-flags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.dt-flag{display:inline-flex;align-items:center;gap:6px;background:var(--field);border-radius:999px;padding:7px 12px;font-size:13.5px;font-weight:650}
+.dt-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.dt-tile{background:var(--field);border-radius:14px;padding:14px;display:flex;gap:10px;align-items:flex-start}
+.dt-tile .mk{flex:0 0 24px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.dt-tile .mk.ok{background:#dcfce7;color:#16a34a}
+.dt-tile .mk.no{background:#f3f4f6;color:#9ca3af}
+.dt-tile .mk svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.dt-tile b{display:block;font-size:14.5px;font-weight:750}
+.dt-tile span{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+.dt-rows{margin-top:6px}
+.dt-row{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid var(--bd)}
+.dt-row:first-child{border-top:0}
+.dt-row .k{flex:0 0 auto;font-size:14.5px;font-weight:700}
+.dt-row .v{flex:1;text-align:right;font-size:14px;font-weight:700;line-height:1.55}
+.dt-row .v .sub{display:block;font-size:12.5px;color:var(--mut);font-weight:500;margin-top:2px;line-height:1.55}
+.dt-notice{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:12px}
+.dt-notice li{display:flex;gap:9px;font-size:13.5px;color:var(--mut);line-height:1.7}
+.dt-notice li::before{content:"";flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:#f59e0b;margin-top:7px}
+.dt-notice b.hl{color:#dc2626}
+.dt-help-row{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:17px 18px;margin-bottom:12px;text-align:left}
+.dt-help-row .ic{width:38px;height:38px;border-radius:11px;background:var(--blue-soft);display:flex;align-items:center;justify-content:center;flex:0 0 38px}
+.dt-help-row .ic svg{width:20px;height:20px;stroke:var(--blue);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dt-help-row b{flex:1;font-size:15.5px;font-weight:750;text-align:left}
+.dt-help-row .chev{color:var(--mut2);font-size:18px;font-weight:700}
+.dt-bar{position:sticky;bottom:88px;z-index:5;display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;box-shadow:0 6px 20px rgba(16,24,40,.14);padding:13px 16px;margin-top:14px}
+.dt-bar .sel{flex:1;min-width:0}
+.dt-bar .sel span{display:block;font-size:12.5px;color:var(--mut)}
+.dt-bar .sel b{display:block;font-size:19px;font-weight:850;color:#dc2626;margin-top:1px}
+.dt-pick{flex:0 0 auto;background:linear-gradient(180deg,#3b82f6,#2563eb);color:#fff;font-weight:800;font-size:15.5px;border-radius:999px;padding:13px 22px;box-shadow:0 4px 12px rgba(37,99,235,.35)}
+.dt-picker{position:fixed;inset:0;background:rgba(17,24,39,.45);display:none;align-items:flex-end;z-index:30}
+.dt-picker.open{display:flex}
+.dt-picker .box{background:var(--card);border-radius:24px 24px 0 0;width:100%;max-width:520px;margin:0 auto;padding:18px 18px calc(20px + env(safe-area-inset-bottom));max-height:82vh;overflow:auto}
+.dt-picker h3{font-size:17px;font-weight:800;margin-bottom:4px}
+.dt-picker .sub{font-size:13px;color:var(--mut);margin-bottom:10px}
+.dt-spec{display:flex;align-items:center;gap:10px;width:100%;padding:14px 4px;border-bottom:1px solid var(--bd);text-align:left}
+.dt-spec.on .nm{color:var(--blue)}
+.dt-spec .nm{flex:1;font-weight:700;font-size:14.5px}
+.dt-spec .pr{font-weight:800;font-size:14.5px;white-space:nowrap}
+.dt-spec .ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--bd);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:800;flex:0 0 22px}
+.dt-spec.on .ck{background:var(--blue);border-color:var(--blue)}
+.dt-confirm{width:100%;background:linear-gradient(180deg,#3b82f6,#2563eb);color:#fff;font-weight:800;font-size:16px;border-radius:999px;padding:14px;margin-top:14px}
 .help-steps{display:flex;flex-direction:column;gap:0}
 .help-step{display:flex;gap:13px;padding:15px 0;border-top:1px solid var(--bd)}
 .help-step:first-of-type{border-top:0}
@@ -654,6 +722,19 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
     <div class="filter-bar" id="esim-filter" hidden><span class="tag" id="esim-filter-txt"></span><button class="clear" onclick="esimClearFilter()" data-i18n="clearFilter">清除筛选 ×</button></div>
     <div id="esim-plans"><div class="panel empty" data-i18n="loadingPlans">加载套餐中…</div></div>
     <button class="more-btn" id="esim-more" hidden onclick="esimMoreBtn()"><span id="esim-more-txt"></span></button>
+  </section>
+
+  <!-- eSIM 套餐详情页 -->
+  <section id="tab-esim-detail" hidden>
+    <div id="esim-detail-body"></div>
+    <div class="dt-picker" id="dt-picker" onclick="if(event.target===this) dtClosePicker()">
+      <div class="box"><div class="grab" style="width:42px;height:4px;border-radius:99px;background:var(--bd);margin:0 auto 14px"></div>
+        <h3 data-i18n="dtPickSpec">选择规格</h3>
+        <p class="sub" id="dt-picker-sub"></p>
+        <div id="dt-picker-list"></div>
+        <button class="dt-confirm" onclick="dtConfirmBuy()"><span data-i18n="pmConfirm">确认开通</span></button>
+      </div>
+    </div>
   </section>
 
   <!-- eSIM 帮助 -->
@@ -1221,7 +1302,48 @@ const I18N = {
   "stFailed": {zh: "失败", en: "Failed"},
   "stRefunded": {zh: "已退款", en: "Refunded"},
   "stPending": {zh: "待确认", en: "Pending"},
-  "stConfirmed": {zh: "已到账", en: "Credited"}
+  "stConfirmed": {zh: "已到账", en: "Credited"},
+  "dtInStock": {zh: "现货 · 购买后立即发卡", en: "In stock · issued instantly after purchase"},
+  "dtData": {zh: "流量", en: "Data"},
+  "dtValidity": {zh: "有效期", en: "Validity"},
+  "dtRegions": {zh: "可用地区", en: "Coverage"},
+  "dtEgressIp": {zh: "出口 IP", en: "Egress IP"},
+  "dtCountries": {zh: "可用国家 / 地区", en: "Available countries / regions"},
+  "dtCountriesN": {zh: "可用 {n} 国", en: "{n} countries"},
+  "dtCountriesUnit": {zh: "{n}国", en: "{n} countries"},
+  "dtDetails": {zh: "套餐详情", en: "Plan details"},
+  "dtPhone": {zh: "手机号码", en: "Phone number"},
+  "dtSms": {zh: "短信", en: "SMS"},
+  "dtCall": {zh: "通话", en: "Calls"},
+  "dtAi": {zh: "AI 服务", en: "AI services"},
+  "dtKyc": {zh: "实名登记", en: "Real-name registration"},
+  "dtRenew": {zh: "续费", en: "Renewal"},
+  "dtSignal": {zh: "信号", en: "Signal"},
+  "dtSpeed": {zh: "速度", en: "Speed"},
+  "dtActStart": {zh: "有效期开始", en: "Validity starts"},
+  "dtNotice": {zh: "购买前须知", en: "Before you buy"},
+  "dtNotice1Lead": {zh: "请在 45 天内完成激活", en: "Activate within 45 days"},
+  "dtNotice1": {zh: "所有 eSIM 卡购买后，须在 45 天内完成激活；如卡无法激活，须在 45 天内联系客服申请售后或退款。超过 45 天未处理的，不再提供任何售后。", en: "All eSIM cards must be activated within 45 days of purchase. If a card can't be activated, contact support within 45 days for after-sales or a refund. No after-sales is provided after 45 days without action."},
+  "dtNotice2": {zh: "这张卡装进手机就开始算天数（还没上网也算）。请在快要用的时候再装，建议出发前在 Wi-Fi 下装好。", en: "This card starts counting days as soon as it's installed in your phone (even before you go online). Install it only when you're about to use it — ideally on Wi-Fi before departure."},
+  "dtNotice3": {zh: "请按你要去 / 使用的国家选购，下单前先确认目的地在「可用国家」列表内；「出口IP」指上网时你的 IP 归属地，只影响 IP 显示为哪个国家，不影响实际使用地点。", en: "Buy for the country you will use it in, and confirm your destination is in the “Available countries” list before ordering. “Egress IP” is where your IP appears to be when online — it only affects the IP shown, not where you can actually use the card."},
+  "dtPickSpec": {zh: "选择规格", en: "Choose a plan"},
+  "dtSelected": {zh: "已选：", en: "Selected: "},
+  "dtHasNumber": {zh: "有号码", en: "With number"},
+  "dtNoNumber": {zh: "无号码", en: "No number"},
+  "dtSmsNone": {zh: "不支持", en: "Not supported"},
+  "dtSmsRecv": {zh: "可接收", en: "Can receive"},
+  "dtSupported": {zh: "支持", en: "Supported"},
+  "dtNotSupported": {zh: "不支持", en: "Not supported"},
+  "dtKycYes": {zh: "需要实名", en: "Real-name required"},
+  "dtKycNo": {zh: "无需实名", en: "No real-name needed"},
+  "dtRenewYes": {zh: "支持", en: "Supported"},
+  "dtRenewNo": {zh: "不支持", en: "Not supported"},
+  "dtLinkCopied": {zh: "链接已复制", en: "Link copied"},
+  "dtActOnInstall": {zh: "装进手机就开始算", en: "Starts when installed in your phone"},
+  "dtActOnFirstUse": {zh: "首次上网才开始算", en: "Starts on first use online"},
+  "dtEgressNote": {zh: "上网时 IP 显示为这个地区，不影响在哪些国家能用", en: "Your IP appears as this region when online; it doesn't affect which countries you can use it in"},
+  "dtHelpRow": {zh: "eSIM 使用帮助 · 安装教程", en: "eSIM help · Installation guide"},
+  "dtPlanNotFound": {zh: "套餐不存在", en: "Plan not found"}
 };
 const I18N_PH = {
   "searchBiz": {zh: "搜业务", en: "Search services"},
@@ -1264,6 +1386,7 @@ function applyLang(lang){
   if(typeof helpRefreshOpen==="function") helpRefreshOpen();
   if(window._usgLast && typeof usgRender==="function") usgRender(window._usgLast);
   if(window._rnLast && typeof rnRenderOpts==="function") rnRenderOpts(window._rnLast);
+  if(window._dtCode && typeof renderEsimDetail==="function" && !document.getElementById("tab-esim-detail").hidden) renderEsimDetail();
   if(window._ordersLoaded && typeof loadOrders==="function") loadOrders();
   if(window._rcLoaded && typeof loadRecharges==="function") loadRecharges();
   const pt=I18N.pageTitle; if(pt) document.title = pt[curLang] || pt.zh;
@@ -1289,8 +1412,8 @@ function contactService(){
 }
 function refreshAll(){ loadMe(); loadProducts(); toast(t("refreshed")); }
 function go(t){
-  ["shop","business","recharge","orders","esim","esim-page","esim-help","xiaohao","menu","premium","stars"].forEach(x=>{ const el=document.getElementById("tab-"+x); if(el) el.hidden = x!==t; });
-  const active = (t==="orders"||t==="esim"||t==="xiaohao") ? "menu" : (t==="esim-page"||t==="esim-help"||t==="premium"||t==="stars") ? "business" : t;
+  ["shop","business","recharge","orders","esim","esim-page","esim-help","esim-detail","xiaohao","menu","premium","stars"].forEach(x=>{ const el=document.getElementById("tab-"+x); if(el) el.hidden = x!==t; });
+  const active = (t==="orders"||t==="esim"||t==="xiaohao") ? "menu" : (t==="esim-page"||t==="esim-help"||t==="esim-detail"||t==="premium"||t==="stars") ? "business" : t;
   document.querySelectorAll(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t===active));
   if(t==="orders") loadOrders(); if(t==="recharge"){ loadMe(); loadRecharges(); }
   if(t==="menu") loadMe();
@@ -1768,12 +1891,108 @@ function esimSeg(which){
   else window.scrollTo({top:0, behavior:"smooth"});
 }
 function goEsimPage(){ renderDests(); renderEsimPlans(); go("esim-page"); }
+/* ---- eSIM 套餐详情页 ---- */
+let _dtCode=null;
+function dtPlan(code){ return esimPlans().find(p=>p.code===code)||null; }
+function dtFamPlans(p){
+  const f=esimFamName(p.name);
+  return esimPlans().filter(x=>esimFamName(x.name)===f).sort((a,b)=>a.price-b.price);
+}
+function dtFlag(country){
+  for(const d of DESTS){ if(d.keys.some(k=>country===k||country.indexOf(k)>=0||k.indexOf(country)>=0)) return d.flag; }
+  return "";
+}
+function dtTagClass(tag){
+  if(tag==="AI可用") return "ai";
+  if(tag==="家宽IP") return "home";
+  if(/香港|HK/i.test(tag)) return "hk";
+  return "def";
+}
+function dtTile(ok,label,sub){
+  const mk=ok?'<span class="mk ok"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>':'<span class="mk no"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>';
+  return '<div class="dt-tile">'+mk+'<div><b>'+label+'</b><span>'+esc(sub)+'</span></div></div>';
+}
+function dtRow(k,vHtml){ return '<div class="dt-row"><span class="k">'+k+'</span><span class="v">'+vHtml+'</span></div>'; }
+function dtSpecLabel(x,fam){
+  let s=x.name; if(s.indexOf(fam)===0) s=s.slice(fam.length).trim();
+  if(!s){ const m=x.meta||{}; s=[m.data_amount, m.validity_days?tf("daysUnit",{n:m.validity_days}):""].filter(Boolean).join(" "); }
+  return s||x.name;
+}
+function renderEsimDetail(){
+  const p=dtPlan(_dtCode); const body=document.getElementById("esim-detail-body"); if(!body) return;
+  if(!p){ body.innerHTML='<div class="panel empty">'+t("dtPlanNotFound")+'</div>'; return; }
+  const m=p.meta||{};
+  const fam=esimFamName(p.name);
+  const countries=String(m.roaming_countries||"").split(/[,，、]/).map(s=>s.trim()).filter(Boolean);
+  const tags=(m.tags||[]);
+  const tiles=[
+    dtTile(m.has_phone_number===true, t("dtPhone"), m.has_phone_number===true ? (t("dtHasNumber")+(m.number_country?" · "+m.number_country:"")) : t("dtNoNumber")),
+    dtTile(m.sms_supported==="receive", t("dtSms"), m.sms_supported==="receive" ? t("dtSmsRecv") : t("dtSmsNone")),
+    dtTile(m.call_supported===true, t("dtCall"), m.call_supported===true ? t("dtSupported") : t("dtNotSupported")),
+    dtTile(m.ai_supported===true, t("dtAi"), m.ai_supported===true ? t("dtSupported") : t("dtNotSupported")),
+    dtTile(m.kyc_required!==true, t("dtKyc"), m.kyc_required===true ? t("dtKycYes") : t("dtKycNo")),
+    dtTile(m.renewable===true, t("dtRenew"), m.renewable===true ? t("dtRenewYes") : t("dtRenewNo"))
+  ].join("");
+  let rows="";
+  if(m.ai_supported===true||m.ai_note) rows+=dtRow(t("dtAi"), (m.ai_supported===true?t("dtSupported"):t("dtNotSupported"))+(m.ai_note?'<span class="sub">'+esc(m.ai_note)+'</span>':""));
+  if(m.signal_level) rows+=dtRow(t("dtSignal"), (m.signal_level==="good"?t("sigExcellent"):t("sigFair"))+(m.signal_note?'<span class="sub">'+esc(m.signal_note)+'</span>':""));
+  if(m.speed_note) rows+=dtRow(t("dtSpeed"), esc(m.speed_note));
+  if(m.activation_mode) rows+=dtRow(t("dtActStart"), m.activation_mode==="on_install"?t("dtActOnInstall"):t("dtActOnFirstUse"));
+  if(m.egress_ip_country) rows+=dtRow(t("dtEgressIp"), esc(m.egress_ip_country)+'<span class="sub">'+t("dtEgressNote")+'</span>');
+  const selLabel=[m.validity_days?tf("daysUnit",{n:m.validity_days}):"", m.data_amount||""].filter(Boolean).join(" ");
+  body.innerHTML =
+    '<div class="dt-head"><button class="back" aria-label="'+esc(t("back"))+'" onclick="goEsimPage()"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>'+esc(m.carrier||fam)+'</h2><button class="dt-share" aria-label="share" onclick="dtShare()"><svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button></div>'
+    +'<div class="dt-card"><div class="dt-name">'+esc(fam)+'</div>'
+    +'<div class="dt-badges">'+(m.available===false?"":'<span class="dt-stock"><i></i>'+t("dtInStock")+'</span>')+tags.map(tg=>'<span class="dt-tag '+dtTagClass(tg)+'">'+esc(tg)+'</span>').join("")+'</div>'
+    +(m.description?'<p class="dt-desc">'+esc(m.description)+'</p>':"")
+    +'</div>'
+    +'<div class="dt-grid">'
+    +'<div class="dt-cell"><b>'+esc(m.data_amount||"—")+'</b><span>'+t("dtData")+'</span></div>'
+    +'<div class="dt-cell"><b>'+(typeof m.validity_days==="number"?tf("daysUnit",{n:m.validity_days}):"—")+'</b><span>'+t("dtValidity")+'</span></div>'
+    +'<div class="dt-cell"><b>'+tf("dtCountriesUnit",{n:countries.length})+'</b><span>'+t("dtRegions")+'</span></div>'
+    +'<div class="dt-cell"><b>'+esc(m.egress_ip_country||"—")+'</b><span>'+t("dtEgressIp")+'</span></div>'
+    +'</div>'
+    +'<div class="dt-sec"><div class="dt-sec-h"><h3>'+t("dtCountries")+'</h3><span>'+tf("dtCountriesN",{n:countries.length})+'</span></div>'
+    +'<div class="dt-flags">'+countries.map(c=>{const f=dtFlag(c); return '<span class="dt-flag">'+(f?f+" ":"")+esc(c)+'</span>';}).join("")+'</div></div>'
+    +'<div class="dt-sec"><h3>'+t("dtDetails")+'</h3><div class="dt-tiles">'+tiles+'</div>'+(rows?'<div class="dt-rows">'+rows+'</div>':"")+'</div>'
+    +'<div class="dt-sec"><h3>'+t("dtNotice")+'</h3><ul class="dt-notice">'
+    +'<li><span><b class="hl">'+t("dtNotice1Lead")+'</b> '+t("dtNotice1")+'</span></li>'
+    +'<li><span>'+t("dtNotice2")+'</span></li>'
+    +'<li><span>'+t("dtNotice3")+'</span></li>'
+    +'</ul></div>'
+    +'<button class="dt-help-row" onclick="goEsimHelp()"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V2H6.5A2.5 2.5 0 004 4.5z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg></span><b>'+t("dtHelpRow")+'</b><span class="chev">›</span></button>'
+    +'<div class="dt-bar"><div class="sel"><span>'+t("dtSelected")+esc(selLabel)+'</span><b>'+fmtPrice(p.price)+' USDT</b></div><button class="dt-pick" onclick="dtOpenPicker()">'+t("dtPickSpec")+' →</button></div>';
+}
+function goEsimDetail(code){
+  const p=dtPlan(code); if(!p){ toast(t("dtPlanNotFound")); return; }
+  _dtCode=code; renderEsimDetail(); go("esim-detail");
+}
+function goEsimHelp(){ go("esim-help"); }
+function dtOpenPicker(){
+  const p=dtPlan(_dtCode); if(!p) return;
+  const fam=esimFamName(p.name);
+  const list=dtFamPlans(p);
+  document.getElementById("dt-picker-sub").textContent=fam;
+  document.getElementById("dt-picker-list").innerHTML=list.map(x=>{
+    return '<button class="dt-spec'+(x.code===_dtCode?" on":"")+'" onclick="dtPickSpec(\''+x.code+'\')"><span class="nm">'+esc(dtSpecLabel(x,fam))+'</span><span class="pr">'+fmtPrice(x.price)+' USDT</span><span class="ck">'+(x.code===_dtCode?"✓":"")+'</span></button>';
+  }).join("");
+  document.getElementById("dt-picker").classList.add("open");
+}
+function dtClosePicker(){ document.getElementById("dt-picker").classList.remove("open"); }
+function dtPickSpec(code){ _dtCode=code; renderEsimDetail(); dtOpenPicker(); }
+function dtConfirmBuy(){ dtClosePicker(); openSheet("esim", _dtCode); }
+function dtShare(){
+  const url=location.origin+location.pathname+"?plan="+encodeURIComponent(_dtCode||"");
+  const done=()=>toast(t("dtLinkCopied"));
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done).catch(()=>toast(url)); }
+  else toast(url);
+}
 /* ---- eSIM 帮助中心：文章正文（zh 全文 / en 简版） ---- */
 const HELP_ARTICLES = {
 "1": {zh: `<p>最快的方法：拨号界面输入 *#06#，能看到 EID 一栏，就说明手机支持 eSIM。</p><p><b>iPhone：</b>iPhone XS / XR 及之后的机型大多支持。也可以在「设置 → 通用 → 关于本机」往下找有没有 EID。</p><p>注意：中国大陆销售的 iPhone（双实体卡版本）大多不支持 eSIM；部分港澳版双实体卡机型同样不支持。</p><p><b>Android：</b>三星 Galaxy S20 及之后、Google Pixel 3 及之后，以及部分小米 / OPPO / vivo 新款旗舰。以「设置」里能不能找到「添加 eSIM」为准。</p><p>运营商有锁的手机（合约机）可能装不上其它 eSIM，买前先确认已解锁。</p>`,
 en: `<p>The fastest check: dial *#06# — if you see an EID listed, your phone supports eSIM.</p><p><b>iPhone:</b> iPhone XS / XR and newer mostly support eSIM. You can also check in “Settings → General → About” for an EID.</p><p>Note: iPhones sold in mainland China (physical dual-SIM models) mostly don't support eSIM; some Hong Kong / Macao dual physical-SIM models don't either.</p><p><b>Android:</b> Samsung Galaxy S20 and newer, Google Pixel 3 and newer, and some newer Xiaomi / OPPO / vivo flagships. The real test is whether you can find “Add eSIM” in Settings.</p><p>Carrier-locked phones (contract phones) may not install other eSIMs — make sure yours is unlocked before buying.</p>`},
-"2": {zh: `<p>购买后 <b>45 天内必须完成激活</b>，过期失效，不能退款。</p><ol><li>建议<b>出发前 1–2 天</b>，在稳定的 Wi-Fi 下提前装好。</li><li>一个激活码<b>只能成功安装一次</b>：装到一台手机上就失效了，不要在多台手机上试，也不要分享给别人。</li><li>装好后不用急着切换上网线路，到达目的地后再把 eSIM 设为上网线路。</li><li>部分套餐的有效期从首次上网才开始算，装好不等于开始计费，具体以套餐说明为准。</li></ol><div class="tip">快到 45 天还没出发？先装上再说，装好后不切换线路就不会产生流量。</div>`,
-en: `<p>You must activate <b>within 45 days of purchase</b> — after that it expires and can't be refunded.</p><ol><li>Install <b>1–2 days before departure</b> on stable Wi-Fi.</li><li>One code installs successfully <b>only once</b> — on one phone only. Don't try it on multiple phones or share it.</li><li>After installing, switch the data line only when you arrive.</li></ol>`},
+"2": {zh: `<p><b>请在 45 天内完成激活：</b>所有 eSIM 卡购买后，须在 45 天内完成激活；如卡无法激活，须在 45 天内联系客服申请售后或退款。超过 45 天未处理的，不再提供任何售后。</p><p><b>什么时候装：</b>这张卡装进手机就开始算天数（还没上网也算）。请在快要用的时候再装，建议出发前在 Wi-Fi 下装好。</p><p><b>按国家选购：</b>请按你要去 / 使用的国家选购，下单前先确认目的地在「可用国家」列表内；「出口IP」指上网时你的 IP 归属地，只影响 IP 显示为哪个国家，不影响实际使用地点。</p>`,
+en: `<p><b>Activate within 45 days:</b> all eSIM cards must be activated within 45 days of purchase. If a card can't be activated, contact support within 45 days for after-sales or a refund. No after-sales is provided after 45 days without action.</p><p><b>When to install:</b> this card starts counting days as soon as it's installed in your phone (even before you go online). Install it only when you're about to use it — ideally on Wi-Fi before departure.</p><p><b>Buy for your destination:</b> choose the plan for the country you will use it in, and confirm your destination is in the “Available countries” list before ordering. “Egress IP” is where your IP appears to be when online — it only affects the IP shown, not where you can actually use the card.</p>`},
 "3": {zh: `<p>先在小程序「订单」里点开这张卡 → 查看激活码，会显示二维码和激活码（LPA）。</p><p><b>方法一：扫二维码（推荐）</b>——用另一台手机或电脑打开二维码，再用要装卡的 iPhone 扫：</p><ol><li>打开「设置 → 蜂窝网络」（部分版本叫「移动服务」）。</li><li>点「添加 eSIM」→「使用二维码」，对准二维码。</li><li>识别后点「继续」，等待激活完成（需要联网）。</li></ol><p><b>方法二：手动输入（只有一台手机时）</b>——在小程序里复制激活码，然后：</p><ol><li>「设置 → 蜂窝网络 → 添加 eSIM → 使用二维码」，点屏幕下方「手动输入详细信息」。</li><li>激活码长这样：LPA:1$地址$激活码。</li><li>「SM-DP+ 地址」填第一个 $ 和第二个 $ 之间的部分；「激活码」填第二个 $ 后面的部分。</li><li>建议复制粘贴，不要手打，避免输错。</li></ol><p><b>装好后：</b>给这条线路起个好认的名字（比如「旅行」）；「默认语音号码」保留原来的号码，「蜂窝数据」选这张新 eSIM。</p>`,
 en: `<p>First open this card in the Mini App under “Orders” → view activation code — it shows the QR code and the activation code (LPA).</p><p><b>Method 1: Scan the QR code (recommended)</b> — open the QR code on another phone or computer, then scan it with the iPhone that will use the eSIM:</p><ol><li>Open “Settings → Cellular” (called “Mobile Service” on some versions).</li><li>Tap “Add eSIM” → “Use QR Code” and point at the QR code.</li><li>After it is recognized, tap “Continue” and wait for activation (needs internet).</li></ol><p><b>Method 2: Enter manually (only one phone)</b> — copy the activation code in the Mini App, then:</p><ol><li>Go to “Settings → Cellular → Add eSIM → Use QR Code” and tap “Enter Details Manually” at the bottom.</li><li>The code looks like this: LPA:1$address$code.</li><li>“SM-DP+ Address” is the part between the first $ and the second $; “Activation Code” is the part after the second $.</li><li>Copy and paste it — don't type it by hand, to avoid mistakes.</li></ol><p><b>After installing:</b> give the line a clear name (e.g. “Travel”); keep “Default Voice Line” on your original number, and set “Cellular Data” to this new eSIM.</p>`},
 "4": {zh: `<p><b>三星 Galaxy：</b>「设置 → 连接 → SIM 卡管理器 → 添加 eSIM → 扫描二维码」。</p><p><b>Google Pixel：</b>「设置 → 网络和互联网 → SIM 卡 → 添加 SIM 卡 → 下载 SIM 卡」。</p><p><b>其它品牌（小米、OPPO、vivo、华为等）：</b>菜单名称不同，在「设置」顶部搜索「eSIM」最快。</p><p>只有一台手机、没法扫码？在添加 eSIM 页面选「手动输入」，把小程序里复制的整串激活码（LPA:1$…$…）直接粘贴进去即可。</p><p><b>装好后，</b>在 SIM 卡管理里把「移动数据」设为这张 eSIM。</p>`,
@@ -1837,7 +2056,7 @@ function helpRefreshOpen(){
 }
 
 function goEsimRenew(){ go("esim"); setTimeout(()=>{ const el=document.getElementById("rn-q"); if(el) el.scrollIntoView({behavior:"smooth"}); },80); }
-function openEsimPlan(planCode){ openSheet("esim", planCode); }
+function openEsimPlan(planCode){ goEsimDetail(planCode); }
 /* ---- eSIM 热门套餐：按家族分组（只默认显示 3 个，其余折叠） ---- */
 function esimFamName(name){
   let n=String(name||"");
