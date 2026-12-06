@@ -310,7 +310,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
       <img class="logo" src="/static/panda-logo.webp" alt="T8esim">
       <div><h1>T8esim</h1><p data-i18n="brandSub">数字商店 · 即开即用</p></div>
     </div>
-    <button class="refresh" aria-label="刷新" onclick="refreshAll()"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-2.64-6.36M21 3v6h-6"/></svg></button>
+    <button class="refresh" aria-label="刷新" data-i18n-aria="refresh" onclick="refreshAll()"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-2.64-6.36M21 3v6h-6"/></svg></button>
   </header>
 
   <!-- 首页 -->
@@ -366,42 +366,42 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
       <div class="biz-group">
         <div class="biz-label" data-i18n="gTelegram">Telegram</div>
         <div class="biz-grid">
-          <button class="biz-cell" onclick="openSheet('telegram_premium')"><span class="ic ic-crown"><svg class="fill" viewBox="0 0 24 24"><path d="M3 8l4 4 5-6 5 6 4-4v9H3zM5 19h14"/></svg></span><span class="tx"><b data-i18n="premium">Premium 会员</b><span class="sub">3 / 6 / 12 个月</span></span></button>
-          <button class="biz-cell" onclick="openSheet('telegram_stars')"><span class="ic ic-star"><svg class="fill" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17l-6.1 3.6 1.4-6.8L2.2 9.1l6.9-.8z"/></svg></span><span class="tx"><b data-i18n="stars">Stars 星星</b><span class="sub">50 颗起，数量自选</span></span></button>
+          <button class="biz-cell" onclick="openSheet('telegram_premium')"><span class="ic ic-crown"><svg class="fill" viewBox="0 0 24 24"><path d="M3 8l4 4 5-6 5 6 4-4v9H3zM5 19h14"/></svg></span><span class="tx"><b data-i18n="premium">Premium 会员</b><span class="sub" data-i18n="premiumSub">3 / 6 / 12 个月</span></span></button>
+          <button class="biz-cell" onclick="openSheet('telegram_stars')"><span class="ic ic-star"><svg class="fill" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17l-6.1 3.6 1.4-6.8L2.2 9.1l6.9-.8z"/></svg></span><span class="tx"><b data-i18n="stars">Stars 星星</b><span class="sub" data-i18n="starsSub">50 颗起，数量自选</span></span></button>
         </div>
       </div>
       <div class="biz-group">
         <div class="biz-label" data-i18n="gEsim">eSIM 卡</div>
         <div class="biz-grid">
-          <button class="biz-cell" onclick="goEsimPage()"><span class="ic ic-signal"><svg viewBox="0 0 24 24"><path d="M4 20v-4M9 20v-8M14 20V8M19 20V4"/></svg></span><span class="tx"><b data-i18n="esimPlan">eSIM 套餐</b><span class="sub">流量卡 · 带号码卡</span></span></button>
-          <button class="biz-cell" onclick="go('esim-help')"><span class="ic ic-green"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V2H6.5A2.5 2.5 0 004 4.5z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg></span><span class="tx"><b data-i18n="esimHelp">eSIM 帮助</b><span class="sub">安装和使用教程</span></span></button>
+          <button class="biz-cell" onclick="goEsimPage()"><span class="ic ic-signal"><svg viewBox="0 0 24 24"><path d="M4 20v-4M9 20v-8M14 20V8M19 20V4"/></svg></span><span class="tx"><b data-i18n="esimPlan">eSIM 套餐</b><span class="sub" data-i18n="esimPlanSub">流量卡 · 带号码卡</span></span></button>
+          <button class="biz-cell" onclick="go('esim-help')"><span class="ic ic-green"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V2H6.5A2.5 2.5 0 004 4.5z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg></span><span class="tx"><b data-i18n="esimHelp">eSIM 帮助</b><span class="sub" data-i18n="esimHelpSub">安装和使用教程</span></span></button>
         </div>
       </div>
       <div class="biz-group">
         <div class="biz-label" data-i18n="gIdentity">第二数字身份</div>
         <div class="biz-grid">
-          <button class="biz-cell" onclick="go('xiaohao')"><span class="ic ic-blue"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span><span class="tx"><b data-i18n="xiaohao">长期接码</b><span class="sub">接收短信验证码</span></span></button>
-          <button class="biz-cell" onclick="soonInfo('N6 邮箱')"><span class="ic ic-pink"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 6L22 7"/></svg></span><span class="tx"><b>N6 邮箱 <span class="badge b-mut">即将上线</span></b><span class="sub">首个邮箱免费</span></span></button>
+          <button class="biz-cell" onclick="go('xiaohao')"><span class="ic ic-blue"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span><span class="tx"><b data-i18n="xiaohao">长期接码</b><span class="sub" data-i18n="xiaohaoSub">接收短信验证码</span></span></button>
+          <button class="biz-cell" onclick="soonInfo('N6 邮箱')"><span class="ic ic-pink"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 6L22 7"/></svg></span><span class="tx"><b>N6 邮箱 <span class="badge b-mut" data-i18n="soonBadge">即将上线</span></b><span class="sub" data-i18n="n6mailSub">首个邮箱免费</span></span></button>
         </div>
       </div>
       <div class="biz-group">
         <div class="biz-label" data-i18n="gChain">链上</div>
         <div class="biz-grid">
-          <button class="biz-cell" onclick="goGas()"><span class="ic ic-gas"><svg viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 012-2h6a2 2 0 012 2v16M15 9h2a2 2 0 012 2v4a1.5 1.5 0 003 0V9a1 1 0 00-1-1M9 7h4M9 11h4"/></svg></span><span class="tx"><b data-i18n="gasFee">链上手续费</b><span class="sub">各链小额手续费</span></span></button>
-          <button class="biz-cell" onclick="soonInfo('波场能量')"><span class="ic ic-red"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></span><span class="tx"><b>波场能量 <span class="ext">↗</span> <span class="badge b-mut">即将上线</span></b><span class="sub">转账省手续费</span></span></button>
+          <button class="biz-cell" onclick="goGas()"><span class="ic ic-gas"><svg viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 012-2h6a2 2 0 012 2v16M15 9h2a2 2 0 012 2v4a1.5 1.5 0 003 0V9a1 1 0 00-1-1M9 7h4M9 11h4"/></svg></span><span class="tx"><b data-i18n="gasFee">链上手续费</b><span class="sub" data-i18n="gasSub">各链小额手续费</span></span></button>
+          <button class="biz-cell" onclick="soonInfo('波场能量')"><span class="ic ic-red"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></span><span class="tx"><b>波场能量 <span class="ext">↗</span> <span class="badge b-mut" data-i18n="soonBadge">即将上线</span></b><span class="sub" data-i18n="tronEnergySub">转账省手续费</span></span></button>
         </div>
       </div>
       <div class="biz-group">
         <div class="biz-label" data-i18n="gMore">更多</div>
         <div class="biz-grid">
-          <button class="biz-cell" onclick="toast('API 接入请联系管理员开通')"><span class="ic ic-violet"><svg viewBox="0 0 24 24"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></svg></span><span class="tx"><b data-i18n="apiAccess">API 接入</b><span class="sub">对接 N6 商品</span></span></button>
-          <button class="biz-cell" onclick="soonInfo('克隆机器人')"><span class="ic ic-blue"><svg viewBox="0 0 24 24"><path d="M12 8V5"/><rect x="5" y="8" width="14" height="11" rx="2.5"/><path d="M9 13h.01M15 13h.01M9 16.5h6"/></svg></span><span class="tx"><b>克隆机器人 <span class="ext">↗</span> <span class="badge b-mut">即将上线</span></b><span class="sub">一键克隆，快速开店</span></span></button>
+          <button class="biz-cell" onclick="toast(t('apiContact'))"><span class="ic ic-violet"><svg viewBox="0 0 24 24"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></svg></span><span class="tx"><b data-i18n="apiAccess">API 接入</b><span class="sub" data-i18n="apiSub">对接 N6 商品</span></span></button>
+          <button class="biz-cell" onclick="soonInfo('克隆机器人')"><span class="ic ic-blue"><svg viewBox="0 0 24 24"><path d="M12 8V5"/><rect x="5" y="8" width="14" height="11" rx="2.5"/><path d="M9 13h.01M15 13h.01M9 16.5h6"/></svg></span><span class="tx"><b>克隆机器人 <span class="ext">↗</span> <span class="badge b-mut" data-i18n="soonBadge">即将上线</span></b><span class="sub" data-i18n="cloneBotSub">一键克隆，快速开店</span></span></button>
         </div>
       </div>
     </div>
     <div class="panel" id="gas-panel" style="margin-top:14px" hidden>
       <h3 data-i18n="gasTitle">链上手续费 Gas</h3>
-      <p class="hint">先报价再下单，quoted_total 涨价需重新报价。币会直接发到你填的地址，请反复核对地址。</p>
+      <p class="hint" data-i18n="gasHint">先报价再下单，quoted_total 涨价需重新报价。币会直接发到你填的地址，请反复核对地址。</p>
       <label data-i18n="gasChain">链</label><select id="gas-chain"><option value="tron">TRON（TRX）</option><option value="ton">TON</option><option value="solana">Solana（SOL）</option><option value="ethereum">Ethereum（ETH）</option><option value="bsc">BSC（BNB）</option><option value="polygon">Polygon（MATIC）</option><option value="arbitrum">Arbitrum（ETH）</option><option value="base">Base（ETH）</option></select>
       <label data-i18n="gasAddr">收款地址</label><input id="gas-addr" data-i18n-ph="gasAddrPh" placeholder="例如 T…（TRON 地址）">
       <label data-i18n="gasAmt">币数量</label><input id="gas-amt" data-i18n-ph="gasAmtPh" placeholder="例如 10">
@@ -414,7 +414,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
   <!-- eSIM 专页（对照 N6Store 截图） -->
   <section id="tab-esim-page" hidden>
     <div class="esim-head">
-      <button class="back" aria-label="返回" onclick="go('shop')"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="back" aria-label="返回" data-i18n-aria="back" onclick="go('shop')"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h2 data-i18n="esimCard">eSIM 卡</h2>
       <div class="seg">
         <button id="seg-home" class="on" data-i18n="esimHome" onclick="esimSeg('home')">首页</button>
@@ -430,7 +430,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
     </div>
     <div class="esim-search">
       <input id="esim-q" data-i18n-ph="searchEsim" placeholder="搜国家或运营商，如 日本" oninput="esimSearch(this.value)" onkeydown="if(event.key==='Enter')esimSearch(this.value)">
-      <button class="sbtn" aria-label="搜索" onclick="esimSearch(document.getElementById('esim-q').value)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+      <button class="sbtn" aria-label="搜索" data-i18n-aria="searchAria" onclick="esimSearch(document.getElementById('esim-q').value)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
     </div>
     <div class="esim-sec"><h2 data-i18n="hotDest">热门目的地</h2></div>
     <div class="dest-row" id="dest-row"></div>
@@ -441,27 +441,27 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
       <button onclick="go('esim-help')"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V2H6.5A2.5 2.5 0 004 4.5z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg></span><span data-i18n="esimHelp">eSIM 帮助</span></button>
     </div>
     <div class="esim-sec" id="esim-plans-anchor"><h2 data-i18n="hotPlans">热门套餐</h2><div class="sub" id="esim-count"></div></div>
-    <div class="filter-bar" id="esim-filter" hidden><span class="tag" id="esim-filter-txt"></span><button class="clear" onclick="esimClearFilter()">清除筛选 ×</button></div>
-    <div id="esim-plans"><div class="panel empty">加载套餐中…</div></div>
+    <div class="filter-bar" id="esim-filter" hidden><span class="tag" id="esim-filter-txt"></span><button class="clear" onclick="esimClearFilter()" data-i18n="clearFilter">清除筛选 ×</button></div>
+    <div id="esim-plans"><div class="panel empty" data-i18n="loadingPlans">加载套餐中…</div></div>
     <button class="more-btn" id="esim-more" hidden onclick="esimShowAll()"><span data-i18n="morePlans">查看更多套餐 ↓</span></button>
   </section>
 
   <!-- eSIM 帮助 -->
   <section id="tab-esim-help" hidden>
     <div class="esim-head">
-      <button class="back" aria-label="返回" onclick="goEsimPage()"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="back" aria-label="返回" data-i18n-aria="back" onclick="goEsimPage()"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h2 data-i18n="esimHelp">eSIM 帮助</h2>
     </div>
     <div class="panel">
-      <h3>怎么用 eSIM？</h3>
+      <h3 data-i18n="helpTitle">怎么用 eSIM？</h3>
       <div class="help-steps">
-        <div class="help-step"><span class="n">1</span><span><b>先充值，再下单</b><span>用内部余额支付，余额不足请先在「充值」页用 USDT-TRC20 充值。</span></span></div>
-        <div class="help-step"><span class="n">2</span><span><b>扫码安装</b><span>下单成功后会返回 lpa_code 与 ICCID，用手机相机扫码或在设置里手动添加 eSIM 即可安装。</span></span></div>
-        <div class="help-step"><span class="n">3</span><span><b>45 天内激活</b><span>购买后 45 天内必须激活使用，过期失效；部分套餐装上才开始算有效期。</span></span></div>
-        <div class="help-step"><span class="n">4</span><span><b>查流量 / 续费</b><span>在「快速前往」里点「查流量」看剩余流量，可续费的套餐在「eSIM 续费」里查询办理。</span></span></div>
+        <div class="help-step"><span class="n">1</span><span><b data-i18n="helpStep1T">先充值，再下单</b><span data-i18n="helpStep1S">用内部余额支付，余额不足请先在「充值」页用 USDT-TRC20 充值。</span></span></div>
+        <div class="help-step"><span class="n">2</span><span><b data-i18n="helpStep2T">扫码安装</b><span data-i18n="helpStep2S">下单成功后会返回 lpa_code 与 ICCID，用手机相机扫码或在设置里手动添加 eSIM 即可安装。</span></span></div>
+        <div class="help-step"><span class="n">3</span><span><b data-i18n="helpStep3T">45 天内激活</b><span data-i18n="helpStep3S">购买后 45 天内必须激活使用，过期失效；部分套餐装上才开始算有效期。</span></span></div>
+        <div class="help-step"><span class="n">4</span><span><b data-i18n="helpStep4T">查流量 / 续费</b><span data-i18n="helpStep4S">在「快速前往」里点「查流量」看剩余流量，可续费的套餐在「eSIM 续费」里查询办理。</span></span></div>
       </div>
-      <button class="buy" onclick="goEsimPage()">去选套餐</button>
-      <button class="buy ghost" onclick="go('esim')">查流量 / 续费</button>
+      <button class="buy" onclick="goEsimPage()" data-i18n="goPlansBtn">去选套餐</button>
+      <button class="buy ghost" onclick="go('esim')" data-i18n="helpCheckRenew">查流量 / 续费</button>
     </div>
   </section>
 
@@ -487,49 +487,49 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
       <label data-i18n="otherAmount">其他金额</label>
       <input id="rc-amount" type="text" inputmode="decimal" value="20.000000" data-i18n-ph="rcAmountPh" placeholder="输入 USDT 金额" oninput="clearRcAmtSel()">
       <button class="rc-continue" onclick="continueRecharge()"><span data-i18n="continueRecharge">继续充值</span> <span>→</span></button>
-      <p class="hint" style="margin-top:10px">点击继续充值后，复制收款地址转账，再提交交易哈希。</p>
+      <p class="hint" style="margin-top:10px" data-i18n="rcContinueHint">点击继续充值后，复制收款地址转账，再提交交易哈希。</p>
     </div>
     <div class="panel" id="rc-submit" hidden>
       <h3 data-i18n="submitTitle">转账并提交</h3>
       <div class="steps">
-        <div class="step"><b>1</b>复制地址转账</div>
-        <div class="step"><b>2</b>提交金额+哈希</div>
-        <div class="step"><b>3</b>管理员确认到账</div>
+        <div class="step"><b>1</b><span data-i18n="rcStep1">复制地址转账</span></div>
+        <div class="step"><b>2</b><span data-i18n="rcStep2">提交金额+哈希</span></div>
+        <div class="step"><b>3</b><span data-i18n="rcStep3">管理员确认到账</span></div>
       </div>
       <label data-i18n="rcAddrLabel">收款地址（USDT-TRC20）</label>
-      <div class="addr" id="rc-addr">加载中…</div>
+      <div class="addr" id="rc-addr" data-i18n="loading">加载中…</div>
       <button class="buy" style="margin-top:10px" onclick="copyAddr()"><span data-i18n="copyAddr">复制地址</span></button>
       <label data-i18n="txidLabel">交易哈希 TxID（64 位十六进制）</label>
-      <input id="rc-txid" placeholder="转账后粘贴，可先不填">
+      <input id="rc-txid" data-i18n-ph="txidPh" placeholder="转账后粘贴，可先不填">
       <button class="buy" onclick="submitRecharge()"><span data-i18n="submitRecharge">提交充值申请</span></button>
       <p id="rc-msg" class="hint" style="margin-top:10px"></p>
     </div>
-    <div class="panel"><h3 data-i18n="myRecharges">我的充值记录</h3><div id="rc-list"><p class="empty">暂无记录</p></div></div>
+    <div class="panel"><h3 data-i18n="myRecharges">我的充值记录</h3><div id="rc-list"><p class="empty" data-i18n="emptyRecharges">暂无记录</p></div></div>
   </section>
 
   <!-- 订单 -->
   <section id="tab-orders" hidden>
-    <div class="panel"><h3 data-i18n="myOrders">我的订单</h3><div id="order-list"><p class="empty">暂无订单</p></div></div>
-    <p class="hint">订单为 processing 时请点「同步状态」，用 ?sync=true 向 N6 确认到终态（success / failed / refunded）。</p>
+    <div class="panel"><h3 data-i18n="myOrders">我的订单</h3><div id="order-list"><p class="empty" data-i18n="emptyOrders">暂无订单</p></div></div>
+    <p class="hint" data-i18n="ordersHint">订单为 processing 时请点「同步状态」，用 ?sync=true 向 N6 确认到终态（success / failed / refunded）。</p>
   </section>
 
   <!-- eSIM -->
   <section id="tab-esim" hidden>
-    <div class="panel"><button class="buy ghost" style="margin:0 0 12px" onclick="goEsimPage()">← 返回 eSIM 页</button>
+    <div class="panel"><button class="buy ghost" style="margin:0 0 12px" onclick="goEsimPage()" data-i18n="backEsim">← 返回 eSIM 页</button>
     <h3 data-i18n="esimUsageTitle">eSIM 用量查询</h3>
-      <label>订单号</label><input id="esim-oid" placeholder="ORD_…">
-      <label>ICCID（可选）</label><input id="esim-iccid" placeholder="ICCID">
+      <label data-i18n="orderNoLabel">订单号</label><input id="esim-oid" placeholder="ORD_…">
+      <label data-i18n="iccidLabel">ICCID（可选）</label><input id="esim-iccid" placeholder="ICCID">
       <button class="buy" onclick="esimUsage()"><span data-i18n="queryUsage">查询用量</span></button><pre id="esim-out" hidden></pre></div>
-    <div class="panel"><h3 data-i18n="esimRenewTitle">eSIM 续费</h3><p class="hint">先查可续套餐，再按返回的套餐和价格续费（扣内部余额）。</p>
-      <label>订单号</label><input id="rn-oid" placeholder="ORD_…">
+    <div class="panel"><h3 data-i18n="esimRenewTitle">eSIM 续费</h3><p class="hint" data-i18n="renewHint">先查可续套餐，再按返回的套餐和价格续费（扣内部余额）。</p>
+      <label data-i18n="orderNoLabel">订单号</label><input id="rn-oid" placeholder="ORD_…">
       <button class="buy" onclick="renewOpts()"><span data-i18n="renewOptsBtn">查可续套餐</span></button><pre id="rn-out" hidden></pre></div>
   </section>
 
   <!-- 接码 -->
   <section id="tab-xiaohao" hidden>
-    <div class="panel"><h3 data-i18n="buyNumber">买号</h3><p class="hint">按套餐 ID 下单，单价以目录为准；也可先在下方刷新套餐目录。</p>
-      <label>套餐 plan</label><input id="xh-plan" placeholder="例如 hk-6m">
-      <label>数量</label><input id="xh-size" type="number" value="1" min="1" max="10">
+    <div class="panel"><h3 data-i18n="buyNumber">买号</h3><p class="hint" data-i18n="xhHint">按套餐 ID 下单，单价以目录为准；也可先在下方刷新套餐目录。</p>
+      <label data-i18n="xhPlanLabel">套餐 plan</label><input id="xh-plan" data-i18n-ph="xhPlanPh" placeholder="例如 hk-6m">
+      <label data-i18n="xhQtyLabel">数量</label><input id="xh-size" type="number" value="1" min="1" max="10">
       <button class="buy" onclick="buyXiaohao()"><span data-i18n="buyNumberBtn">买号（扣内部余额）</span></button><pre id="xh-out" hidden></pre></div>
     <div class="panel"><h3 data-i18n="myNumbers">我的长期号码</h3><button class="buy" onclick="loadNumbers()"><span data-i18n="refreshNumbers">刷新号码</span></button><pre id="xh-num" hidden></pre></div>
     <div class="panel"><h3 data-i18n="newSms">新短信</h3><button class="buy" onclick="loadSms()"><span data-i18n="fetchSms">取新短信</span></button><pre id="xh-sms" hidden></pre></div>
@@ -539,8 +539,8 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
   <section id="tab-menu" hidden>
     <!-- 用户卡 -->
     <div class="user-card">
-      <img class="avatar" src="/static/panda-logo.webp" alt="头像">
-      <div class="who"><b id="me-name">我的账户</b><span id="me-uid">UID —</span></div>
+      <img class="avatar" src="/static/panda-logo.webp" alt="头像" data-i18n-alt="avatarAlt">
+      <div class="who"><b id="me-name" data-i18n="myAccount">我的账户</b><span id="me-uid">UID —</span></div>
       <div class="bal"><span data-i18n="balanceLabel">余额</span><b id="me-bal">0.00 USDT</b></div>
     </div>
 
@@ -548,14 +548,14 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
     <div class="menu-group">
       <button class="menu-row" onclick="go('orders')"><span class="ic ic-blue"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/></svg></span><span><b data-i18n="myOrders">我的订单</b></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>
       <button class="menu-row" onclick="go('esim')"><span class="ic ic-teal"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><span><b data-i18n="esimUsage">查询 eSIM 流量</b></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>
-      <button class="menu-row" onclick="toast('API 接入请联系管理员开通')"><span class="ic ic-violet"><svg viewBox="0 0 24 24"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></svg></span><span><b data-i18n="apiAccess">API 接入</b></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>
-      <button class="menu-row" onclick="go('xiaohao')"><span class="ic ic-blue"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span><span><b data-i18n="xiaohao">长期接码</b><span>买号、我的号码、取短信</span></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      <button class="menu-row" onclick="toast(t('apiContact'))"><span class="ic ic-violet"><svg viewBox="0 0 24 24"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></svg></span><span><b data-i18n="apiAccess">API 接入</b></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      <button class="menu-row" onclick="go('xiaohao')"><span class="ic ic-blue"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span><span><b data-i18n="xiaohao">长期接码</b><span data-i18n="xiaohaoSubMenu">买号、我的号码、取短信</span></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>
     </div>
 
     <!-- 语言 / 外观 -->
     <div class="menu-group">
       <div class="menu-row"><span class="ic ic-teal"><svg viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2c0 3.5-2 6.5-4.5 8M5 8.5c1.5 2.5 4 4.5 7 5.5M13 21l4-9 4 9M14.5 17.5h5"/></svg></span><span><b data-i18n="lang">语言</b></span><span class="seg menu-seg" id="lang-seg"><button class="on" data-lang="zh" onclick="setLang('zh',this)">中文</button><button data-lang="en" onclick="setLang('en',this)">English</button></span></div>
-      <div class="menu-row"><span class="ic ic-violet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span><b data-i18n="theme">外观</b></span><span class="seg menu-seg" id="theme-seg"><button data-theme="light" onclick="setTheme('light',this)">白色</button><button data-theme="dark" onclick="setTheme('dark',this)">黑色</button><button class="on" data-theme="auto" onclick="setTheme('auto',this)">自动</button></span></div>
+      <div class="menu-row"><span class="ic ic-violet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span><b data-i18n="theme">外观</b></span><span class="seg menu-seg" id="theme-seg"><button data-theme="light" onclick="setTheme('light',this)" data-i18n="themeLight">白色</button><button data-theme="dark" onclick="setTheme('dark',this)" data-i18n="themeDark">黑色</button><button class="on" data-theme="auto" onclick="setTheme('auto',this)" data-i18n="themeAuto">自动</button></span></div>
     </div>
 
     <!-- 联系客服 -->
@@ -571,7 +571,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
 <div class="sheet" id="sheet" onclick="if(event.target===this) closeSheet()">
   <div class="box">
     <div class="grab"></div>
-    <h3 id="sh-title">购买</h3>
+    <h3 id="sh-title" data-i18n="buyTitle">购买</h3>
     <p class="hint" id="sh-desc"></p>
     <div id="sh-fields"></div>
     <div id="sh-sum"></div>
@@ -600,7 +600,7 @@ const ICONS={
   gas:['ic-green','<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>'],
   xiaohao:['ic-blue','<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>']
 };
-const CATNAME={telegram_premium:"Telegram Premium",telegram_stars:"Telegram Stars",esim:"eSIM 流量卡",gas:"链上手续费",xiaohao:"长期接码"};
+function catName(c){ return {telegram_premium:"Telegram Premium",telegram_stars:"Telegram Stars",esim:t("esimPlan"),gas:t("gasFee"),xiaohao:t("xiaohao")}[c]||c; }
 function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2600); }
 async function api(path, opts={}) {
   const r = await fetch(path, {headers:H, ...opts});
@@ -611,13 +611,13 @@ async function api(path, opts={}) {
 function fmt(n){ const v=parseFloat(n); return isNaN(v)?n:v.toFixed(2); }
 function fmtPrice(v){ if(v===null||v===undefined||isNaN(v)) return "--"; const n=parseFloat(v); return (n<1? n.toFixed(2).replace(/0$/,"") : n.toFixed(2)); }
 function badge(s){
-  const map={success:["b-ok","已完成"],completed:["b-ok","已完成"],processing:["b-warn","处理中"],created:["b-mut","已创建"],failed:["b-err","失败"],refunded:["b-err","已退款"],pending:["b-warn","待确认"],confirmed:["b-ok","已到账"]};
+  const map={success:["b-ok",t("stCompleted")],completed:["b-ok",t("stCompleted")],processing:["b-warn",t("stProcessing")],created:["b-mut",t("stCreated")],failed:["b-err",t("stFailed")],refunded:["b-err",t("stRefunded")],pending:["b-warn",t("stPending")],confirmed:["b-ok",t("stConfirmed")]};
   const [c,t]=map[s]||["b-mut",s]; return `<span class="badge ${c}">${t}</span>`;
 }
 async function loadMe(){
   try{ const me=await api("/api/user/me");
     document.getElementById("bal").textContent=fmt(me.balance);
-    document.getElementById("rc-addr").textContent=me.recharge_address||"店主未配置收款地址";
+    document.getElementById("rc-addr").textContent=me.recharge_address||t("noRechargeAddr"); window._meState="authed";
     const u=tg?.initDataUnsafe?.user;
     const name=me.username?("@"+me.username):(u?((u.username?("@"+u.username):(u.first_name||t("myAccount")))):t("myAccount"));
     document.getElementById("me-name").textContent=name;
@@ -625,8 +625,8 @@ async function loadMe(){
     document.getElementById("me-bal").textContent=fmt(me.balance)+" USDT";
   }catch(e){ document.getElementById("bal").textContent="0.00";
     const u=tg?.initDataUnsafe?.user;
-    if(u){ document.getElementById("me-name").textContent=u.username?("@"+u.username):(u.first_name||t("myAccount")); document.getElementById("me-uid").textContent="UID "+u.id; }
-    else document.getElementById("me-name").textContent=t("notLoggedIn");
+    if(u){ document.getElementById("me-name").textContent=u.username?("@"+u.username):(u.first_name||t("myAccount")); document.getElementById("me-uid").textContent="UID "+u.id; window._meState="tg"; }
+    else { document.getElementById("me-name").textContent=t("notLoggedIn"); window._meState="guest"; }
   }
 }
 /* ---- 菜单页：语言 / 外观 / 客服（真实实现） ---- */
@@ -708,18 +708,123 @@ const I18N = {
   "navRecharge": {zh: "充值", en: "Top up"},
   "navMenu": {zh: "菜单", en: "Menu"},
   "confirmBuy": {zh: "确认购买", en: "Confirm purchase"},
-  "cancel": {zh: "取消", en: "Cancel"}
+  "cancel": {zh: "取消", en: "Cancel"},
+  "premiumSub": {zh: "3 / 6 / 12 个月", en: "3 / 6 / 12 months"},
+  "starsSub": {zh: "50 颗起，数量自选", en: "From 50, choose quantity"},
+  "esimPlanSub": {zh: "流量卡 · 带号码卡", en: "Data & number cards"},
+  "esimHelpSub": {zh: "安装和使用教程", en: "Setup & usage guide"},
+  "xiaohaoSub": {zh: "接收短信验证码", en: "Receive SMS codes"},
+  "gasSub": {zh: "各链小额手续费", en: "Small gas fees, all chains"},
+  "n6mailSub": {zh: "首个邮箱免费", en: "First mailbox free"},
+  "tronEnergySub": {zh: "转账省手续费", en: "Save on transfers"},
+  "apiSub": {zh: "对接 N6 商品", en: "Connect N6 products"},
+  "cloneBotSub": {zh: "一键克隆，快速开店", en: "One-click clone, open a shop"},
+  "soonBadge": {zh: "即将上线", en: "Coming soon"},
+  "apiContact": {zh: "API 接入请联系管理员开通", en: "Contact admin for API access"},
+  "soonSuffix": {zh: "即将上线，请联系管理员开通", en: " is coming soon — contact admin to enable"},
+  "gasHint": {zh: "先报价再下单，quoted_total 涨价需重新报价。币会直接发到你填的地址，请反复核对地址。", en: "Get a quote first; if the quoted total rises, re-quote. Coins go straight to your address — double-check it."},
+  "clearFilter": {zh: "清除筛选 ×", en: "Clear filter ×"},
+  "loadingPlans": {zh: "加载套餐中…", en: "Loading plans…"},
+  "helpTitle": {zh: "怎么用 eSIM？", en: "How to use eSIM?"},
+  "helpStep1T": {zh: "先充值，再下单", en: "Top up first, then order"},
+  "helpStep1S": {zh: "用内部余额支付，余额不足请先在「充值」页用 USDT-TRC20 充值。", en: "Pay with your balance. If it's too low, top up on the Top up page with USDT-TRC20 first."},
+  "helpStep2T": {zh: "扫码安装", en: "Scan to install"},
+  "helpStep2S": {zh: "下单成功后会返回 lpa_code 与 ICCID，用手机相机扫码或在设置里手动添加 eSIM 即可安装。", en: "After a successful order you'll get an lpa_code and ICCID — scan with your phone camera or add the eSIM manually in Settings."},
+  "helpStep3T": {zh: "45 天内激活", en: "Activate within 45 days"},
+  "helpStep3S": {zh: "购买后 45 天内必须激活使用，过期失效；部分套餐装上才开始算有效期。", en: "Activate within 45 days of purchase or it expires; some plans start counting only after installation."},
+  "helpStep4T": {zh: "查流量 / 续费", en: "Check data / Renew"},
+  "helpStep4S": {zh: "在「快速前往」里点「查流量」看剩余流量，可续费的套餐在「eSIM 续费」里查询办理。", en: "Tap “Check data” in Quick links to see remaining data; renewable plans are handled under “Renew eSIM”."},
+  "goPlansBtn": {zh: "去选套餐", en: "Browse plans"},
+  "helpCheckRenew": {zh: "查流量 / 续费", en: "Check data / Renew"},
+  "rcContinueHint": {zh: "点击继续充值后，复制收款地址转账，再提交交易哈希。", en: "After continuing, copy the receiving address, transfer, then submit the transaction hash."},
+  "rcStep1": {zh: "复制地址转账", en: "Copy address & transfer"},
+  "rcStep2": {zh: "提交金额+哈希", en: "Submit amount + hash"},
+  "rcStep3": {zh: "管理员确认到账", en: "Admin confirms receipt"},
+  "loading": {zh: "加载中…", en: "Loading…"},
+  "ordersHint": {zh: "订单为 processing 时请点「同步状态」，用 ?sync=true 向 N6 确认到终态（success / failed / refunded）。", en: "For processing orders, tap “Sync status” to confirm the final state with N6 (success / failed / refunded)."},
+  "backEsim": {zh: "← 返回 eSIM 页", en: "← Back to eSIM"},
+  "orderNoLabel": {zh: "订单号", en: "Order ID"},
+  "iccidLabel": {zh: "ICCID（可选）", en: "ICCID (optional)"},
+  "renewHint": {zh: "先查可续套餐，再按返回的套餐和价格续费（扣内部余额）。", en: "Check renewable plans first, then renew at the returned plan and price (pay with balance)."},
+  "xhHint": {zh: "按套餐 ID 下单，单价以目录为准；也可先在下方刷新套餐目录。", en: "Order by plan ID; unit price follows the catalog. You can refresh the catalog below."},
+  "xhPlanLabel": {zh: "套餐 plan", en: "Plan"},
+  "xhQtyLabel": {zh: "数量", en: "Quantity"},
+  "xiaohaoSubMenu": {zh: "买号、我的号码、取短信", en: "Buy numbers, my numbers, fetch SMS"},
+  "themeLight": {zh: "白色", en: "Light"},
+  "themeDark": {zh: "黑色", en: "Dark"},
+  "themeAuto": {zh: "自动", en: "Auto"},
+  "buyTitle": {zh: "购买", en: "Buy"},
+  "refresh": {zh: "刷新", en: "Refresh"},
+  "back": {zh: "返回", en: "Back"},
+  "searchAria": {zh: "搜索", en: "Search"},
+  "avatarAlt": {zh: "头像", en: "Avatar"},
+  "emptyRecharges": {zh: "暂无记录", en: "No records yet"},
+  "emptyOrders": {zh: "暂无订单", en: "No orders yet"},
+  "noTxHash": {zh: "无哈希", en: "No hash"},
+  "noRechargeAddr": {zh: "店主未配置收款地址", en: "Shop owner hasn't set a receiving address"},
+  "refreshed": {zh: "已刷新", en: "Refreshed"},
+  "enterAmountFirst": {zh: "请先输入充值金额", en: "Enter a top-up amount first"},
+  "addrCopied": {zh: "地址已复制", en: "Address copied"},
+  "rcSubmitted": {zh: "已提交，充值单 #{id}，待管理员确认。", en: "Submitted. Top-up #{id} is pending admin confirmation."},
+  "submitFail": {zh: "提交失败：", en: "Submission failed: "},
+  "notListed": {zh: "该商品暂未上架", en: "This product is not listed yet"},
+  "orderSuccess": {zh: "下单成功：{s}，余额 {b} USDT", en: "Order placed: {s}, balance {b} USDT"},
+  "orderFail": {zh: "下单失败：", en: "Order failed: "},
+  "gasOrder": {zh: "Gas 下单：", en: "Gas order: "},
+  "failPrefix": {zh: "失败：", en: "Failed: "},
+  "loadFail": {zh: "加载失败：", en: "Load failed: "},
+  "syncStatus": {zh: "同步状态", en: "Sync status"},
+  "statusToast": {zh: "状态：", en: "Status: "},
+  "loadProductsFail": {zh: "商品加载失败：", en: "Failed to load products: "},
+  "noProductsInCat": {zh: "该分类暂无商品", en: "No products in this category"},
+  "maintNote": {zh: "维护中，暂不可购买", en: "Under maintenance — unavailable"},
+  "buyBtn": {zh: "购买", en: "Buy"},
+  "productLines": {zh: "{n} 个商品线", en: "{n} product lines"},
+  "sheetPlan": {zh: "套餐", en: "Plan"},
+  "sheetUsername": {zh: "对方 Telegram 用户名", en: "Recipient Telegram username"},
+  "sheetChannel": {zh: "渠道", en: "Channel"},
+  "chOfficial": {zh: "官方开通", en: "Official activation"},
+  "chLowPrice": {zh: "低价开通", en: "Low-price activation"},
+  "sheetQty": {zh: "数量（50–50000）", en: "Quantity (50–50000)"},
+  "sheetQtyShort": {zh: "数量", en: "Quantity"},
+  "esimBuyNote": {zh: "购买后 45 天内须激活；成功后返回 lpa_code 与 ICCID。", en: "Activate within 45 days of purchase; you'll receive an lpa_code and ICCID on success."},
+  "sumProduct": {zh: "商品", en: "Product"},
+  "sumPayMethod": {zh: "支付方式", en: "Payment"},
+  "sumBalance": {zh: "内部余额（USDT）", en: "Balance (USDT)"},
+  "esimCountAll": {zh: "共 {n} 个套餐", en: "{n} plans"},
+  "esimCountFiltered": {zh: " · 已筛选 {n} 个", en: " · {n} filtered"},
+  "esimLoading": {zh: "套餐加载中或暂无数据", en: "Loading plans or no data"},
+  "esimNoMatch": {zh: "没有匹配的套餐，换个关键词或目的地试试", en: "No matching plans — try another keyword or destination"},
+  "sigFair": {zh: "信号良好", en: "Good signal"},
+  "sigExcellent": {zh: "信号优秀", en: "Excellent signal"},
+  "aiAvailable": {zh: "AI 可用", en: "AI ready"},
+  "globalRegion": {zh: "全球", en: "Global"},
+  "esimRegionIp": {zh: "{r}可用 · 出IP {c}", en: "{r} · IP from {c}"},
+  "daysUnit": {zh: "{n}天", en: "{n} days"},
+  "stCompleted": {zh: "已完成", en: "Completed"},
+  "stProcessing": {zh: "处理中", en: "Processing"},
+  "stCreated": {zh: "已创建", en: "Created"},
+  "stFailed": {zh: "失败", en: "Failed"},
+  "stRefunded": {zh: "已退款", en: "Refunded"},
+  "stPending": {zh: "待确认", en: "Pending"},
+  "stConfirmed": {zh: "已到账", en: "Credited"}
 };
 const I18N_PH = {
   "searchBiz": {zh: "搜业务", en: "Search services"},
   "searchEsim": {zh: "搜国家或运营商，如 日本", en: "Search country or carrier, e.g. Japan"},
   "rcAmountPh": {zh: "输入 USDT 金额", en: "Enter USDT amount"},
   "gasAddrPh": {zh: "例如 T…（TRON 地址）", en: "e.g. T… (TRON address)"},
-  "gasAmtPh": {zh: "例如 10", en: "e.g. 10"}
+  "gasAmtPh": {zh: "例如 10", en: "e.g. 10"},
+  "txidPh": {zh: "转账后粘贴，可先不填", en: "Paste after transfer (optional)"},
+  "xhPlanPh": {zh: "例如 hk-6m", en: "e.g. hk-6m"},
+  "shUserPh": {zh: "不带 @，4–32 位字母开头", en: "Without @, 4–32 chars, starts with a letter"},
+  "shUserPhShort": {zh: "不带 @", en: "Without @"}
 };
 let curLang = "zh";
 try{ curLang = localStorage.getItem("t8-lang") || "zh"; }catch(e){}
 function t(k){ const d=I18N[k]; return d ? (d[curLang] || d.zh) : k; }
+function tf(k,o){ let s=t(k); if(o) for(const key in o) s=s.split("{"+key+"}").join(o[key]); return s; }
+function destLabel(d){ return (curLang==="en" && d.en) ? d.en : d.label; }
 function applyLang(lang){
   curLang = (lang === "en") ? "en" : "zh";
   try{ localStorage.setItem("t8-lang", curLang); }catch(e){}
@@ -727,6 +832,15 @@ function applyLang(lang){
   document.querySelectorAll("[data-i18n]").forEach(el=>{ const v=I18N[el.dataset.i18n]; if(v) el.textContent = v[curLang] || v.zh; });
   document.querySelectorAll("[data-i18n-html]").forEach(el=>{ const v=I18N[el.dataset.i18nHtml]; if(v) el.innerHTML = v[curLang] || v.zh; });
   document.querySelectorAll("[data-i18n-ph]").forEach(el=>{ const v=I18N_PH[el.dataset.i18nPh]; if(v) el.placeholder = v[curLang] || v.zh; });
+  document.querySelectorAll("[data-i18n-aria]").forEach(el=>{ const v=I18N[el.dataset.i18nAria]; if(v) el.setAttribute("aria-label", v[curLang] || v.zh); });
+  document.querySelectorAll("[data-i18n-alt]").forEach(el=>{ const v=I18N[el.dataset.i18nAlt]; if(v) el.setAttribute("alt", v[curLang] || v.zh); });
+  if(window._meState==="guest"){ const n=document.getElementById("me-name"); if(n) n.textContent=t("notLoggedIn"); }
+  if(typeof renderHot==="function") renderHot();
+  if(typeof renderProducts==="function") renderProducts();
+  if(typeof renderDests==="function") renderDests();
+  if(typeof renderEsimPlans==="function") renderEsimPlans();
+  if(window._ordersLoaded && typeof loadOrders==="function") loadOrders();
+  if(window._rcLoaded && typeof loadRecharges==="function") loadRecharges();
   const pt=I18N.pageTitle; if(pt) document.title = pt[curLang] || pt.zh;
   document.querySelectorAll("#lang-seg button").forEach(b=>b.classList.toggle("on", b.dataset.lang === curLang));
   if(typeof PRODUCTS !== "undefined" && PRODUCTS.length) renderHot();
@@ -748,7 +862,7 @@ function contactService(){
   const url="https://t.me/eli881125";
   if(tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url,"_blank");
 }
-function refreshAll(){ loadMe(); loadProducts(); toast("已刷新"); }
+function refreshAll(){ loadMe(); loadProducts(); toast(t("refreshed")); }
 function go(t){
   ["shop","business","recharge","orders","esim","esim-page","esim-help","xiaohao","menu"].forEach(x=>{ const el=document.getElementById("tab-"+x); if(el) el.hidden = x!==t; });
   const active = (t==="orders"||t==="esim"||t==="xiaohao") ? "menu" : (t==="esim-page"||t==="esim-help") ? "business" : t;
@@ -782,21 +896,21 @@ function bizSearch(q){
     g.style.display=any?"":"none";
   });
 }
-function soonInfo(name){ toast(name+"即将上线，请联系管理员开通"); }
+function soonInfo(name){ toast(name+t("soonSuffix")); }
 function goGas(){ const gp=document.getElementById("gas-panel"); if(gp) gp.hidden=false; go("business"); setTimeout(()=>{ const el=document.getElementById("gas-panel"); if(el) el.scrollIntoView({behavior:"smooth"}); },80); }
 function setAmt(v){ document.getElementById("rc-amount").value=v; }
 function selectRcAmt(v,btn){ document.getElementById("rc-amount").value=v; document.querySelectorAll(".rc-amt").forEach(b=>b.classList.toggle("on",b===btn)); }
 function clearRcAmtSel(){ document.querySelectorAll(".rc-amt").forEach(b=>b.classList.remove("on")); }
-function continueRecharge(){ const v=parseFloat(document.getElementById("rc-amount").value); if(!v||v<=0){ toast("请先输入充值金额"); return; } const p=document.getElementById("rc-submit"); p.hidden=false; setTimeout(()=>{ p.scrollIntoView({behavior:"smooth",block:"start"}); },50); }
-function copyAddr(){ const a=document.getElementById("rc-addr").textContent; (navigator.clipboard?.writeText(a)||Promise.reject()).then(()=>toast("地址已复制")).catch(()=>toast(a)); }
+function continueRecharge(){ const v=parseFloat(document.getElementById("rc-amount").value); if(!v||v<=0){ toast(t("enterAmountFirst")); return; } const p=document.getElementById("rc-submit"); p.hidden=false; setTimeout(()=>{ p.scrollIntoView({behavior:"smooth",block:"start"}); },50); }
+function copyAddr(){ const a=document.getElementById("rc-addr").textContent; (navigator.clipboard?.writeText(a)||Promise.reject()).then(()=>toast(t("addrCopied"))).catch(()=>toast(a)); }
 async function submitRecharge(){
   const m=document.getElementById("rc-msg");
   try{ const r=await api("/api/user/recharge-request",{method:"POST",body:JSON.stringify({amount:document.getElementById("rc-amount").value,txid:document.getElementById("rc-txid").value})});
-    m.textContent="已提交，充值单 #"+r.recharge_id+"，待管理员确认。"; m.className="ok"; loadRecharges();
-  }catch(e){ m.textContent="提交失败："+e.message; m.className="err"; }
+    m.textContent=tf("rcSubmitted",{id:r.recharge_id}); m.className="ok"; loadRecharges();
+  }catch(e){ m.textContent=t("submitFail")+e.message; m.className="err"; }
 }
 async function loadRecharges(){ try{ const d=await api("/api/user/recharges");
-  document.getElementById("rc-list").innerHTML=d.items.length?d.items.map(x=>`<div class="row-item"><div><div class="t">${x.amount} USDT</div><div class="s">#${x.id} · ${x.created_at} · ${x.tx_hash||"无哈希"}</div></div>${badge(x.status)}</div>`).join(""):'<p class="empty">暂无记录</p>';
+  window._rcLoaded=true; document.getElementById("rc-list").innerHTML=d.items.length?d.items.map(x=>`<div class="row-item"><div><div class="t">${x.amount} USDT</div><div class="s">#${x.id} · ${x.created_at} · ${x.tx_hash||t("noTxHash")}</div></div>${badge(x.status)}</div>`).join(""):`<p class="empty">${t("emptyRecharges")}</p>`;
   }catch(e){} }
 function planList(it){ return Object.values(it.plans||{}); }
 function allPrices(it){
@@ -832,21 +946,21 @@ function renderHot(){
 function renderProducts(){
   const box=document.getElementById("products");
   const list=PRODUCTS.filter(it=>CAT==="all"||it.code===CAT);
-  document.getElementById("prod-count").textContent=list.length+" 个商品线";
-  if(!list.length){ box.innerHTML='<div class="panel empty">该分类暂无商品</div>'; return; }
+  document.getElementById("prod-count").textContent=tf("productLines",{n:list.length});
+  if(!list.length){ box.innerHTML='<div class="panel empty">'+t("noProductsInCat")+'</div>'; return; }
   const order=["telegram_premium","telegram_stars","esim","gas","xiaohao"];
   const groups=order.filter(c=>list.some(it=>it.code===c));
   box.innerHTML=groups.map(code=>{
     const items=list.filter(it=>it.code===code);
     const [cls,svg]=ICONS[code]||["ic-blue",""];
-    return `<div class="group-h"><span class="ic ${cls}">${svg}</span><h3>${CATNAME[code]||code}</h3><span>${items.length} 个商品线</span></div>`+
+    return `<div class="group-h"><span class="ic ${cls}">${svg}</span><h3>${catName(code)}</h3><span>${tf("productLines",{n:items.length})}</span></div>`+
     items.map(it=>{
       const mp=minPrice(it), maint=it.status==="disabled";
       return `<div class="prod">
         <div class="ic ${cls}">${svg}</div>
-        <div class="mid"><b>${it.name}</b><p>${it.description||CATNAME[it.code]||""}</p>
-        ${maint?'<div class="maint">维护中，暂不可购买</div>':`<div class="from">起售 <b>${mp!==null?fmtPrice(mp):"--"} USDT</b></div>`}</div>
-        <button class="buy-btn" ${maint?"disabled":""} onclick="openSheet('${it.code}')">购买</button>
+        <div class="mid"><b>${it.name}</b><p>${it.description||catName(it.code)}</p>
+        ${maint?'<div class="maint">${t("maintNote")}</div>':`<div class="from">${t("fromPrice")} <b>${mp!==null?fmtPrice(mp):"--"} USDT</b></div>`}</div>
+        <button class="buy-btn" ${maint?"disabled":""} onclick="openSheet('${it.code}')">${t("buyBtn")}</button>
       </div>`;
     }).join("");
   }).join("");
@@ -854,26 +968,26 @@ function renderProducts(){
 async function loadProducts(){
   const box=document.getElementById("products");
   try{ const d=await api("/api/products"); PRODUCTS=d.items||[]; renderProducts(); renderHot(); renderDests(); renderEsimPlans(); }
-  catch(e){ box.innerHTML=`<div class="panel"><p class="err">商品加载失败：${e.message}</p></div>`; }
+  catch(e){ box.innerHTML=`<div class="panel"><p class="err">${t("loadProductsFail")}${e.message}</p></div>`; }
 }
 document.querySelectorAll("#cats .chip").forEach(c=>c.onclick=()=>{
   document.querySelectorAll("#cats .chip").forEach(x=>x.classList.remove("on")); c.classList.add("on");
   CAT=c.dataset.c; renderProducts();
 });
 function openSheet(code, presetPlan){
-  const it=PRODUCTS.find(x=>x.code===code); if(!it){ toast("该商品暂未上架"); return; }
+  const it=PRODUCTS.find(x=>x.code===code); if(!it){ toast(t("notListed")); return; }
   SEL=it;
   const plans=planList(it);
   document.getElementById("sh-title").textContent=it.name;
   document.getElementById("sh-desc").textContent=it.description||"";
-  let f=`<label>套餐</label><select id="sh-plan">${plans.map(p=>`<option value="${p.code}">${p.name} — ${p.price} USDT</option>`).join("")}</select>`;
-  if(code==="telegram_premium") f+=`<label>对方 Telegram 用户名</label><input id="sh-user" placeholder="不带 @，4–32 位字母开头"><label>渠道</label><select id="sh-ch"><option value="official">官方开通</option><option value="lowprice">低价开通</option></select>`;
-  if(code==="telegram_stars") f+=`<label>对方 Telegram 用户名</label><input id="sh-user" placeholder="不带 @"><label>数量（50–50000）</label><input id="sh-qty" type="number" value="100" min="50" max="50000">`;
-  if(code==="esim") f+=`<p class="hint" style="margin-top:8px">购买后 45 天内须激活；成功后返回 lpa_code 与 ICCID。</p>`;
-  if(code==="xiaohao") f+=`<label>数量</label><input id="sh-qty" type="number" value="1" min="1" max="10">`;
+  let f=`<label>${t("sheetPlan")}</label><select id="sh-plan">${plans.map(p=>`<option value="${p.code}">${p.name} — ${p.price} USDT</option>`).join("")}</select>`;
+  if(code==="telegram_premium") f+=`<label>${t("sheetUsername")}</label><input id="sh-user" placeholder="${I18N_PH.shUserPh[curLang]||I18N_PH.shUserPh.zh}"><label>${t("sheetChannel")}</label><select id="sh-ch"><option value="official">${t("chOfficial")}</option><option value="lowprice">${t("chLowPrice")}</option></select>`;
+  if(code==="telegram_stars") f+=`<label>${t("sheetUsername")}</label><input id="sh-user" placeholder="${I18N_PH.shUserPhShort[curLang]||I18N_PH.shUserPhShort.zh}"><label>${t("sheetQty")}</label><input id="sh-qty" type="number" value="100" min="50" max="50000">`;
+  if(code==="esim") f+=`<p class="hint" style="margin-top:8px">${t("esimBuyNote")}</p>`;
+  if(code==="xiaohao") f+=`<label>${t("sheetQtyShort")}</label><input id="sh-qty" type="number" value="1" min="1" max="10">`;
   document.getElementById("sh-fields").innerHTML=f;
   if(presetPlan){ const sel=document.getElementById("sh-plan"); if(sel) sel.value=presetPlan; }
-  document.getElementById("sh-sum").innerHTML=`<div class="sum"><span>商品</span><b>${it.name}</b></div><div class="sum"><span>支付方式</span><span>内部余额（USDT）</span></div>`;
+  document.getElementById("sh-sum").innerHTML=`<div class="sum"><span>${t("sumProduct")}</span><b>${it.name}</b></div><div class="sum"><span>${t("sumPayMethod")}</span><span>${t("sumBalance")}</span></div>`;
   document.getElementById("sh-buy").onclick=confirmBuy;
   document.getElementById("sheet").classList.add("open");
 }
@@ -885,42 +999,42 @@ async function confirmBuy(){
   if(code==="telegram_stars"){ body.username=document.getElementById("sh-user").value; body.quantity=parseInt(document.getElementById("sh-qty").value||"0"); }
   if(code==="xiaohao"){ body.size=parseInt(document.getElementById("sh-qty").value||"1"); }
   try{ const r=await api("/api/user/buy",{method:"POST",body:JSON.stringify(body)});
-    closeSheet(); toast("下单成功："+r.status+"，余额 "+fmt(r.balance_after)+" USDT"); loadMe(); loadOrders();
-  }catch(e){ toast("下单失败："+e.message); }
+    closeSheet(); toast(tf("orderSuccess",{s:r.status,b:fmt(r.balance_after)})); loadMe(); loadOrders();
+  }catch(e){ toast(t("orderFail")+e.message); }
 }
 async function buyGas(){
   try{ const r=await api("/api/user/buy",{method:"POST",body:JSON.stringify({product_code:"gas",chain:document.getElementById("gas-chain").value,to_address:document.getElementById("gas-addr").value,coin_amount:document.getElementById("gas-amt").value})});
-    toast("Gas 下单："+r.status); loadMe();
-  }catch(e){ toast("失败："+e.message); }
+    toast(t("gasOrder")+r.status); loadMe();
+  }catch(e){ toast(t("failPrefix")+e.message); }
 }
 async function buyXiaohao(){
   const out=document.getElementById("xh-out"); out.hidden=false;
   try{ const r=await api("/api/user/buy",{method:"POST",body:JSON.stringify({product_code:"xiaohao",plan_code:document.getElementById("xh-plan").value,size:parseInt(document.getElementById("xh-size").value||"1")})});
     out.textContent=JSON.stringify(r,null,2);
-  }catch(e){ out.textContent="失败："+e.message; }
+  }catch(e){ out.textContent=t("failPrefix")+e.message; }
 }
 async function loadOrders(){ try{ const d=await api("/api/user/orders");
-  document.getElementById("order-list").innerHTML=d.items.length?d.items.map(o=>`<div class="row-item"><div><div class="t">${o.product_code} ${o.plan_code||""} · ${o.amount} USDT</div><div class="s">${o.external_order_no} · ${o.created_at}</div></div><div style="text-align:right">${badge(o.status)}${o.n6_order_id?`<br><button class="buy" style="width:auto;padding:6px 10px;font-size:12px;margin-top:6px" onclick="syncOrder('${o.external_order_no}')">同步状态</button>`:""}</div></div>`).join(""):'<p class="empty">暂无订单</p>';
-  }catch(e){ document.getElementById("order-list").innerHTML='<p class="err">加载失败：'+e.message+'</p>'; } }
-async function syncOrder(no){ try{ const r=await api(`/api/user/orders/${no}?sync=true`); toast("状态："+(r.n6?.status||r.local.status)); loadOrders(); }catch(e){ toast(e.message); } }
+  window._ordersLoaded=true; document.getElementById("order-list").innerHTML=d.items.length?d.items.map(o=>`<div class="row-item"><div><div class="t">${o.product_code} ${o.plan_code||""} · ${o.amount} USDT</div><div class="s">${o.external_order_no} · ${o.created_at}</div></div><div style="text-align:right">${badge(o.status)}${o.n6_order_id?`<br><button class="buy" style="width:auto;padding:6px 10px;font-size:12px;margin-top:6px" onclick="syncOrder('${o.external_order_no}')">${t("syncStatus")}</button>`:""}</div></div>`).join(""):`<p class="empty">${t("emptyOrders")}</p>`;
+  }catch(e){ document.getElementById("order-list").innerHTML='<p class="err">'+t("loadFail")+e.message+'</p>'; } }
+async function syncOrder(no){ try{ const r=await api(`/api/user/orders/${no}?sync=true`); toast(t("statusToast")+(r.n6?.status||r.local.status)); loadOrders(); }catch(e){ toast(e.message); } }
 async function esimUsage(){ const o=document.getElementById("esim-out"); o.hidden=false;
   try{ const r=await api("/api/esim/usage",{method:"POST",body:JSON.stringify({order_id:document.getElementById("esim-oid").value,iccid:document.getElementById("esim-iccid").value})}); o.textContent=JSON.stringify(r,null,2); }
-  catch(e){ o.textContent="失败："+e.message; } }
+  catch(e){ o.textContent=t("failPrefix")+e.message; } }
 async function renewOpts(){ const o=document.getElementById("rn-out"); o.hidden=false;
   try{ const r=await api("/api/esim/renewals/options",{method:"POST",body:JSON.stringify({order_id:document.getElementById("rn-oid").value})}); o.textContent=JSON.stringify(r,null,2); }
-  catch(e){ o.textContent="失败："+e.message; } }
+  catch(e){ o.textContent=t("failPrefix")+e.message; } }
 async function loadNumbers(){ const o=document.getElementById("xh-num"); o.hidden=false;
-  try{ const r=await api("/api/xiaohao/numbers"); o.textContent=JSON.stringify(r,null,2); }catch(e){ o.textContent="失败："+e.message; } }
+  try{ const r=await api("/api/xiaohao/numbers"); o.textContent=JSON.stringify(r,null,2); }catch(e){ o.textContent=t("failPrefix")+e.message; } }
 async function loadSms(){ const o=document.getElementById("xh-sms"); o.hidden=false;
-  try{ const r=await api("/api/xiaohao/sms?after="+smsAfter); smsAfter=r.next||smsAfter; o.textContent=JSON.stringify(r,null,2); }catch(e){ o.textContent="失败："+e.message; } }
+  try{ const r=await api("/api/xiaohao/sms?after="+smsAfter); smsAfter=r.next||smsAfter; o.textContent=JSON.stringify(r,null,2); }catch(e){ o.textContent=t("failPrefix")+e.message; } }
 /* ---- eSIM 专页：搜索 / 热门目的地 / 热门套餐（对照 N6Store 截图） ---- */
 const DESTS=[
-  {label:"中国大陆", flag:"🇨🇳", keys:["中国大陆","中国内地"]},
-  {label:"中国香港", flag:"🇭🇰", keys:["中国香港","香港"]},
-  {label:"日本", flag:"🇯🇵", keys:["日本"]},
-  {label:"韩国", flag:"🇰🇷", keys:["韩国"]},
-  {label:"泰国", flag:"🇹🇭", keys:["泰国"]},
-  {label:"新加坡", flag:"🇸🇬", keys:["新加坡"]}
+  {label:"中国大陆", en:"Mainland China", flag:"🇨🇳", keys:["中国大陆","中国内地"]},
+  {label:"中国香港", en:"Hong Kong", flag:"🇭🇰", keys:["中国香港","香港"]},
+  {label:"日本", en:"Japan", flag:"🇯🇵", keys:["日本"]},
+  {label:"韩国", en:"South Korea", flag:"🇰🇷", keys:["韩国"]},
+  {label:"泰国", en:"Thailand", flag:"🇹🇭", keys:["泰国"]},
+  {label:"新加坡", en:"Singapore", flag:"🇸🇬", keys:["新加坡"]}
 ];
 let ESIM_Q="", ESIM_DEST=null, ESIM_SHOW_ALL=false;
 function esimPlans(){
@@ -947,7 +1061,7 @@ function esimFiltered(){
 }
 function renderDests(){
   const row=document.getElementById("dest-row"); if(!row) return;
-  row.innerHTML=DESTS.map((d,i)=>`<button class="dest${ESIM_DEST===i?" on":""}" onclick="esimPickDest(${i})"><span class="flag">${d.flag}</span><span>${d.label}</span></button>`).join("");
+  row.innerHTML=DESTS.map((d,i)=>`<button class="dest${ESIM_DEST===i?" on":""}" onclick="esimPickDest(${i})"><span class="flag">${d.flag}</span><span>${destLabel(d)}</span></button>`).join("");
 }
 function esimPickDest(i){
   ESIM_DEST = ESIM_DEST===i ? null : i; ESIM_SHOW_ALL=false;
@@ -973,31 +1087,31 @@ function renderEsimPlans(){
   const box=document.getElementById("esim-plans"); if(!box) return;
   const all=esimPlans(), list=esimFiltered();
   const cnt=document.getElementById("esim-count");
-  if(cnt) cnt.textContent = all.length ? `共 ${all.length} 个套餐` + (list.length!==all.length ? ` · 已筛选 ${list.length} 个` : "") : "";
+  if(cnt) cnt.textContent = all.length ? tf("esimCountAll",{n:all.length}) + (list.length!==all.length ? tf("esimCountFiltered",{n:list.length}) : "") : "";
   const fb=document.getElementById("esim-filter");
   if(fb){
     const active = ESIM_DEST!==null || ESIM_Q.trim();
     fb.hidden=!active;
     if(active) document.getElementById("esim-filter-txt").textContent =
-      (ESIM_DEST!==null ? DESTS[ESIM_DEST].label+" " : "") + (ESIM_Q.trim() ? "“"+ESIM_Q.trim()+"”" : "") + ` · ${list.length} 个套餐`;
+      (ESIM_DEST!==null ? destLabel(DESTS[ESIM_DEST])+" " : "") + (ESIM_Q.trim() ? "“"+ESIM_Q.trim()+"”" : "") + " · " + tf("esimCountAll",{n:list.length});
   }
-  if(!all.length){ box.innerHTML='<div class="panel empty">套餐加载中或暂无数据</div>'; return; }
-  if(!list.length){ box.innerHTML='<div class="panel empty">没有匹配的套餐，换个关键词或目的地试试</div>'; document.getElementById("esim-more").hidden=true; return; }
+  if(!all.length){ box.innerHTML='<div class="panel empty">'+t("esimLoading")+'</div>'; return; }
+  if(!list.length){ box.innerHTML='<div class="panel empty">'+t("esimNoMatch")+'</div>'; document.getElementById("esim-more").hidden=true; return; }
   const shown = ESIM_SHOW_ALL ? list : list.slice(0,12);
   box.innerHTML=shown.map(p=>{
     const m=p.meta||{};
     const ai = m.ai_supported || (m.tags||[]).includes("AI可用");
-    const sig = m.signal_level==="fair" ? "信号良好" : "信号优秀";
+    const sig = m.signal_level==="fair" ? t("sigFair") : t("sigExcellent");
     const panda = /熊猫/.test(p.name);
-    const sub = `${m.region||"全球"}可用 · 出IP ${m.egress_ip_country||"—"}`;
-    const meta2 = [m.data_amount, m.validity_days?m.validity_days+"天":"", m.carrier].filter(Boolean).join(" · ");
+    const sub = tf("esimRegionIp",{r:m.region||t("globalRegion"),c:m.egress_ip_country||"—"});
+    const meta2 = [m.data_amount, m.validity_days?tf("daysUnit",{n:m.validity_days}):"", m.carrier].filter(Boolean).join(" · ");
     return `<div class="esim-plan">
       <div class="pic">${panda?"🐼":'<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#0d9488" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>'}</div>
-      <div class="mid"><div class="nm">${p.name}${ai?'<span class="ai">AI 可用</span>':""}</div>
+      <div class="mid"><div class="nm">${p.name}${ai?'<span class="ai">'+t("aiAvailable")+'</span>':""}</div>
         <p>${sub}</p><div class="meta">${meta2}</div></div>
       <div class="right"><div class="sig"><i></i><i></i><i></i><i></i></div><div class="sig-txt">${sig}</div>
         <div class="price">${fmtPrice(p.price)} USDT</div>
-        <button class="buy-btn" onclick="openEsimPlan('${p.code}')">购买</button></div>
+        <button class="buy-btn" onclick="openEsimPlan('${p.code}')">${t("buyBtn")}</button></div>
     </div>`;
   }).join("");
   document.getElementById("esim-more").hidden = ESIM_SHOW_ALL || list.length<=12;
