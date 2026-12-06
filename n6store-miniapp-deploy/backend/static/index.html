@@ -356,7 +356,6 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
 .fam-sub{display:block;font-size:13px;color:var(--mut);margin-top:4px;line-height:1.5}
 .fam-right{flex:0 0 auto;text-align:right;display:flex;flex-direction:row;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0}
 .fam-right .sig-txt{margin-top:0}
-.fam-chev{font-size:18px;color:var(--mut2);font-weight:700;line-height:1;flex-shrink:0}
 .fam-strip{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--field);border-radius:12px;padding:12px 14px;margin-top:12px}
 .fam-strip span{color:var(--mut);font-size:13.5px;font-weight:650}
 .fam-strip b{font-size:15px;font-weight:800;white-space:nowrap}
@@ -2155,7 +2154,7 @@ function famSubCardHtml(f,kind){
   return '<button class="fam-subcard" onclick="esimOpenFam(\''+f.id+'\',\''+kind+'\')">'
     +'<span class="fam-sub-top"><span class="dot '+(kind==="with"?"blue":"grey")+'"></span><b>'+t(kind==="with"?"famWithNum":"famWithoutNum")+'</b></span>'
     +'<span class="fam-sub-meta">'+tf("famSpecs",{n:g.length})+' · '+famDaysTextPlans(g)+'</span>'
-    +'<span class="fam-sub-pr">'+tf("famFrom",{p:fmtNum(min)})+'</span></button>';
+    +'<span class="fam-sub-pr">'+tf("famFrom",{p:fmtNum(min)})+' ›</span></button>';
 }
 function famCardHtml(f){
   const disp=f.id==="香港移动注册卡"?"香港移动":f.name;
@@ -2163,7 +2162,7 @@ function famCardHtml(f){
   const sig=f.fair?t("sigFair"):t("sigExcellent");
   const panda=/熊猫/.test(f.name);
   const pic=panda?"🐼":'<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#0d9488" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>';
-  const stripInfo='<span>'+tf("famSpecs",{n:f.plans.length})+' · '+famDaysText(f)+'</span><b>'+tf("famFrom",{p:fmtNum(f.minPrice)})+'</b>';
+  const stripInfo='<span>'+tf("famSpecs",{n:f.plans.length})+' · '+famDaysText(f)+'</span><b>'+tf("famFrom",{p:fmtNum(f.minPrice)})+' ›</b>';
   let strip="";
   if(f.id==="香港移动注册卡"){
     strip='<div class="fam-subs">'+famSubCardHtml(f,"with")+famSubCardHtml(f,"without")+'</div>'
@@ -2175,7 +2174,7 @@ function famCardHtml(f){
     +'<button class="fam-head" onclick="esimOpenFam(\''+f.id+'\')">'
     +'<span class="pic">'+pic+'</span>'
     +'<span class="fam-mid"><span class="fam-nm">'+esc(disp)+ai+'</span><span class="fam-sub">'+esc(famSubLine(f))+'</span></span>'
-    +'<span class="fam-right"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="sig-txt">'+sig+'</span><span class="fam-chev">›</span></span>'
+    +'<span class="fam-right"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="sig-txt">'+sig+'</span></span>'
     +'</button>'
     +strip
     +'</div>';
