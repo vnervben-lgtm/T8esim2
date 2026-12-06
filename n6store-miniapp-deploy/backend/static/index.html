@@ -30,8 +30,8 @@ input,select{font:inherit;color:inherit}
 .refresh svg{width:20px;height:20px;stroke:#374151;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .refresh:active{transform:rotate(40deg)}
 
-/* ---- 余额卡：熊猫横幅视频做背景（浅绿，熊猫在右），左半加白纱保证文字可读 ---- */
-.balance{background:#eef7ee;border:1px solid rgba(17,24,39,.08);border-radius:20px;box-shadow:0 8px 22px rgba(2,6,23,.18);padding:13px 16px;margin-top:12px;position:relative;overflow:hidden}
+/* ---- 余额卡：熊猫横幅静态图做背景（浅绿，熊猫在右），左半加白纱保证文字可读 ---- */
+.balance{background:#eef7ee url(/static/banner-balance.webp) right center/cover no-repeat;border:1px solid rgba(17,24,39,.08);border-radius:20px;box-shadow:0 8px 22px rgba(2,6,23,.18);padding:13px 16px;margin-top:12px;position:relative;overflow:hidden}
 .bg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center;z-index:0;pointer-events:none}
 .bg-scrim{position:absolute;inset:0;z-index:1;pointer-events:none}
 .balance .bg-scrim{background:linear-gradient(90deg,rgba(255,255,255,.78) 0%,rgba(255,255,255,.45) 55%,rgba(255,255,255,0) 82%)}
@@ -260,7 +260,6 @@ pre{white-space:pre-wrap;word-break:break-word;background:#f9fafb;border:1px sol
 
   <!-- 余额卡 -->
   <div class="balance">
-    <video class="bg-video" autoplay muted loop playsinline preload="auto" poster="/static/banner-balance.webp"><source src="/static/banner-balance.mp4" type="video/mp4"></video>
     <div class="bg-scrim"></div>
     <div class="bal-top"><span class="lbl">账户余额</span><span class="usdt-badge"><span class="dollar">$</span>USDT</span></div>
     <div class="amount"><span id="bal">0.00</span> <small>USDT</small></div>
