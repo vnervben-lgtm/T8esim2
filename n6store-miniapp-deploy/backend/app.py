@@ -3,6 +3,7 @@
 金额一律 Decimal（6 位小数字符串），绝不用 float。N6 下单用 external_order_no 幂等，超时用同一单号重发/反查。
 运行：.venv/bin/uvicorn backend.app:app --host 0.0.0.0 --port 8000
 """
+import copy
 import json
 import mimetypes
 import os
@@ -10,7 +11,7 @@ import re
 import secrets
 import time
 import uuid
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
@@ -18,8 +19,8 @@ from fastapi.staticfiles import StaticFiles
 
 from . import db
 from .auth import get_user_from_request
-from .config import (ADMIN_IDS, ALLOW_DEV_AUTH, MINI_APP_URL, N6_API_KEY,
-                     PORT, RECHARGE_TRC20_ADDRESS)
+from .config import (ADMIN_IDS, ALLOW_DEV_AUTH, MARKUP_PCT, MINI_APP_URL,
+                     N6_API_KEY, PORT, RECHARGE_TRC20_ADDRESS)
 from .n6_client import N6Client, N6Error, dec6
 
 app = FastAPI(title="N6Store Mini App Backend", version="1.0.0")
@@ -59,6 +60,108 @@ def _money(v) -> Decimal:
 def _ext_no(prefix: str = "U") -> str:
     # external_order_no：≤64 字符，仅字母/数字/._:-，全账号唯一
     return f"{prefix}-{int(time.time())}-{uuid.uuid4().hex[:12]}"
+
+
+def sell_price(cost) -> Decimal:
+    """售价 = N6 成本 x (1 + MARKUP_PCT/100)。Decimal 运算，6 位小数四舍五入。"""
+    return (Decimal(str(cost)) * (Decimal(1) + MARKUP_PCT / Decimal(100))).quantize(
+        Decimal("0.000001"), rounding=ROUND_HALF_UP)
+
+
+def _markup_price_value(v):
+    try:
+        return dec6(sell_price(v))
+    except (InvalidOperation, ValueError):
+        return v
+
+
+def _markup_products(data):
+    """商品列表售价：返回 marked-up 的深拷贝，绝不改动 _products_cache 里的 N6 原价
+    （下单 handler 读同一份缓存算成本，改了它会重复加价）。"""
+    out = copy.deepcopy(data)
+    if not isinstance(out, dict):
+        return out
+    for item in out.get("items", []) or []:
+        if not isinstance(item, dict):
+            continue
+        for plan in (item.get("plans") or {}).values():
+            if isinstance(plan, dict) and plan.get("price") is not None:
+                plan["price"] = _markup_price_value(plan["price"])
+        for ch in (item.get("channels") or {}).values():
+            if not isinstance(ch, dict):
+                continue
+            for plan in (ch.get("plans") or {}).values():
+                if isinstance(plan, dict) and plan.get("price") is not None:
+                    plan["price"] = _markup_price_value(plan["price"])
+    return out
+
+
+def _markup_gas_catalog(data):
+    """链上手续费目录：只对 fee.min（USDT 最低手续费）加利润；rate / network_fee_estimate
+    是币价和链上费用估算，不是售价，不动。"""
+    out = copy.deepcopy(data)
+    fee = out.get("fee") if isinstance(out, dict) else None
+    if isinstance(fee, dict) and fee.get("min") is not None:
+        fee["min"] = _markup_price_value(fee["min"])
+    return out
+
+
+def _markup_xiaohao_catalog(data):
+    """长期接码目录：每个套餐的 price 加利润。"""
+    out = copy.deepcopy(data)
+    if isinstance(out, dict):
+        for p in out.get("plans", []) or []:
+            if isinstance(p, dict) and p.get("price") is not None:
+                p["price"] = _markup_price_value(p["price"])
+    return out
+
+
+def _options_packages(opts):
+    """从续费选项响应（可能包在 data/result 里）中取出套餐列表。"""
+    d = opts
+    if isinstance(d, dict):
+        d = d.get("data") or d.get("result") or d
+    if not isinstance(d, dict):
+        return []
+    for key in ("packages", "options", "items", "plans"):
+        if isinstance(d.get(key), list):
+            return d[key]
+    return []
+
+
+def _markup_renewal_options(data):
+    """续费选项售价：套餐列表里每个套餐的 price/amount/total 加利润。"""
+    out = copy.deepcopy(data)
+    for p in _options_packages(out):
+        if isinstance(p, dict):
+            for k in ("price", "amount", "total"):
+                if p.get(k) is not None:
+                    p[k] = _markup_price_value(p[k])
+    if not _options_packages(out) and isinstance(out, dict):
+        inner = out.get("data") or out.get("result") or out
+        if isinstance(inner, dict) and inner.get("price") is not None:
+            inner["price"] = _markup_price_value(inner["price"])
+    return out
+
+
+def _renewal_cost_price(payload):
+    """服务端重查续费选项，返回与 payload product_code 匹配的套餐的 N6 成本价；
+    查不到（N6 异常或套餐不在列表里）返回 None。"""
+    try:
+        opts = n6.renewal_options(order_id=payload.get("order_id", "") or "",
+                                  iccid=payload.get("iccid", "") or "")
+    except N6Error:
+        return None
+    code = payload.get("product_code") or payload.get("code") or payload.get("plan_code")
+    for p in _options_packages(opts):
+        if isinstance(p, dict) and (p.get("product_code") or p.get("code") or p.get("plan_code")) == code:
+            v = p.get("price", p.get("amount", p.get("total")))
+            if v is not None:
+                try:
+                    return Decimal(str(v))
+                except InvalidOperation:
+                    return None
+    return None
 
 
 def _products_live():
@@ -111,13 +214,14 @@ def health():
 
 @app.get("/api/products")
 def products():
-    return _products_live()
+    # 返回售价（N6 成本 x 1.30）；_products_cache 里的原价不动，下单仍按成本算
+    return _markup_products(_products_live())
 
 
 @app.get("/api/gas/catalog")
 def gas_catalog():
     try:
-        return n6.gas_catalog()
+        return _markup_gas_catalog(n6.gas_catalog())
     except N6Error as e:
         raise HTTPException(e.http_status, f"{e.code}: {e.message}")
 
@@ -125,7 +229,7 @@ def gas_catalog():
 @app.get("/api/xiaohao/catalog")
 def xiaohao_catalog():
     try:
-        return n6.xiaohao_catalog()
+        return _markup_xiaohao_catalog(n6.xiaohao_catalog())
     except N6Error as e:
         raise HTTPException(e.http_status, f"{e.code}: {e.message}")
 
@@ -299,6 +403,8 @@ async def buy(request: Request):
             target = number
 
     amount = Decimal(dec6(amount))
+    # 售价 = N6 成本 x (1 + 利润率)，只加一次；N6 下单仍按成本价，利润留在内部余额系统
+    amount = sell_price(amount)
     ext_no = _ext_no("U")
     # 预扣内部余额（失败即原路退回）
     new_bal = db.adjust_balance(tid, -amount, "buy_reserve", ref=ext_no,
@@ -391,7 +497,8 @@ async def renewal_options(request: Request):
     body = await request.json()
     _auth(request, body)
     try:
-        return n6.renewal_options(order_id=body.get("order_id", ""), iccid=body.get("iccid", ""))
+        return _markup_renewal_options(
+            n6.renewal_options(order_id=body.get("order_id", ""), iccid=body.get("iccid", "")))
     except N6Error as e:
         raise HTTPException(e.http_status, f"{e.code}: {e.message}")
 
@@ -400,9 +507,14 @@ async def renewal_options(request: Request):
 async def renewal(request: Request):
     body = await request.json()
     tid, _, _ = _auth(request, body)
-    # 续费同样走内部余额预扣 + N6 下单（payload 与普通下单一致，见 n6_client.renewal）
+    # 续费金额不再信任客户端：服务端重查续费选项，按匹配套餐的 N6 成本价加利润收费；
+    # 查不到时（N6 异常）才用客户端金额兜底——前端传的已是加价后的展示价，直接用，不再二次加价。
     payload = body.get("payload") or {}
-    amount = _money(body.get("amount") or "0")
+    cost = _renewal_cost_price(payload)
+    if cost is not None:
+        amount = sell_price(cost)
+    else:
+        amount = _money(body.get("amount") or "0")
     ext_no = _ext_no("R")
     new_bal = db.adjust_balance(tid, -amount, "buy_reserve", ref=ext_no, note="eSIM 续费预扣")
     if new_bal is None:

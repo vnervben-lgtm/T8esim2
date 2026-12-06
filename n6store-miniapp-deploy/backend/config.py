@@ -1,5 +1,14 @@
 """配置：只读环境变量，Key 永不写进代码。"""
 import os
+from decimal import Decimal, InvalidOperation
+
+
+def _markup_pct() -> Decimal:
+    try:
+        v = Decimal(str(os.environ.get("MARKUP_PCT", "30") or "30"))
+    except InvalidOperation:
+        return Decimal("30")
+    return v if v >= 0 else Decimal("30")
 
 
 def _load_dotenv(path: str = ".env") -> None:
@@ -35,3 +44,5 @@ ADMIN_IDS = {int(x) for x in env("ADMIN_TELEGRAM_IDS").split(",") if x.strip().i
 ALLOW_DEV_AUTH = env("ALLOW_DEV_AUTH", "0") == "1"
 DATABASE_URL = env("DATABASE_URL", "sqlite:///./n6store.db")
 PORT = int(env("PORT", "8000") or 8000)
+# 利润率（%）：售价 = N6 成本 x (1 + MARKUP_PCT/100)，默认 30；改 .env / Railway 变量即生效
+MARKUP_PCT = _markup_pct()
