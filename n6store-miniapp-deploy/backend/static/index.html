@@ -30,27 +30,31 @@ input,select{font:inherit;color:inherit}
 .refresh svg{width:20px;height:20px;stroke:#374151;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .refresh:active{transform:rotate(40deg)}
 
-/* ---- 余额卡：熊猫横幅图做背景（浅绿，熊猫在右），左半加白纱保证文字可读 ---- */
-.balance{background:linear-gradient(90deg,rgba(255,255,255,.78) 0%,rgba(255,255,255,.45) 55%,rgba(255,255,255,0) 82%),url(/static/banner-balance.webp) right center/cover;border:1px solid rgba(17,24,39,.08);border-radius:20px;box-shadow:0 8px 22px rgba(2,6,23,.18);padding:13px 16px;margin-top:12px;position:relative;overflow:hidden}
-.bal-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+/* ---- 余额卡：熊猫横幅视频做背景（浅绿，熊猫在右），左半加白纱保证文字可读 ---- */
+.balance{background:#eef7ee;border:1px solid rgba(17,24,39,.08);border-radius:20px;box-shadow:0 8px 22px rgba(2,6,23,.18);padding:13px 16px;margin-top:12px;position:relative;overflow:hidden}
+.bg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center;z-index:0;pointer-events:none}
+.bg-scrim{position:absolute;inset:0;z-index:1;pointer-events:none}
+.balance .bg-scrim{background:linear-gradient(90deg,rgba(255,255,255,.78) 0%,rgba(255,255,255,.45) 55%,rgba(255,255,255,0) 82%)}
+.banner .bg-scrim{background:linear-gradient(90deg,rgba(20,32,90,.62) 0%,rgba(20,32,90,.30) 55%,rgba(20,32,90,0) 82%)}
+.bal-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2}
 .bal-top .lbl{font-size:13px;color:#4b5563}
 .usdt-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(17,24,39,.08);border:1px solid rgba(17,24,39,.14);border-radius:999px;padding:4px 9px;font-size:12px;font-weight:700;color:#1f2937}
 .usdt-badge .dollar{width:16px;height:16px;border-radius:50%;background:#16a34a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
-.amount{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:6px 0 10px;position:relative;z-index:1;color:#111827}
+.amount{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:6px 0 10px;position:relative;z-index:2;color:#111827}
 .amount small{font-size:14px;font-weight:700;color:#111827}
-.bal-actions{display:flex;gap:10px;position:relative;z-index:1}
+.bal-actions{display:flex;gap:10px;position:relative;z-index:2}
 .btn{flex:1;padding:9px;border-radius:11px;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
 .btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btn-blue{background:linear-gradient(180deg,#3b82f6,#2563eb);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.35)}
 .btn-grey{background:#111827;color:#fff;border:1px solid #111827}
 
-/* ---- eSIM 热门横幅：熊猫横幅图做背景（浅蓝，熊猫在右），左半加深蓝纱保证白字可读 ---- */
-.banner{margin-top:12px;border-radius:16px;background:linear-gradient(90deg,rgba(20,32,90,.62) 0%,rgba(20,32,90,.30) 55%,rgba(20,32,90,0) 82%),url(/static/banner-esim.webp) right center/cover;color:#fff;padding:12px 14px;position:relative;overflow:hidden;box-shadow:0 6px 14px rgba(43,58,158,.28)}
-.hot-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.18);border-radius:999px;padding:3px 8px;font-size:11px;font-weight:700}
+/* ---- eSIM 热门横幅：熊猫横幅视频做背景（浅蓝，熊猫在右），左半加深蓝纱保证白字可读 ---- */
+.banner{margin-top:12px;border-radius:16px;background:#1e3a8a;color:#fff;padding:12px 14px;position:relative;overflow:hidden;box-shadow:0 6px 14px rgba(43,58,158,.28)}
+.hot-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.18);border-radius:999px;padding:3px 8px;font-size:11px;font-weight:700;position:relative;z-index:2}
 .hot-badge svg{width:11px;height:11px;fill:#fbbf24}
-.banner h2{font-size:20px;font-weight:800;margin:8px 0 3px;position:relative;z-index:1}
-.banner p{font-size:12px;line-height:1.5;opacity:.88;position:relative;z-index:1}
-.banner .pill{display:inline-flex;align-items:center;gap:5px;background:#fff;color:#1e3a8a;border-radius:999px;padding:7px 13px;font-weight:800;font-size:12.5px;margin-top:9px;position:relative;z-index:1}
+.banner h2{font-size:20px;font-weight:800;margin:8px 0 3px;position:relative;z-index:2}
+.banner p{font-size:12px;line-height:1.5;opacity:.88;position:relative;z-index:2}
+.banner .pill{display:inline-flex;align-items:center;gap:5px;background:#fff;color:#1e3a8a;border-radius:999px;padding:7px 13px;font-weight:800;font-size:12.5px;margin-top:9px;position:relative;z-index:2}
 .banner .pill svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---- 分类 3 卡 ---- */
@@ -256,6 +260,8 @@ pre{white-space:pre-wrap;word-break:break-word;background:#f9fafb;border:1px sol
 
   <!-- 余额卡 -->
   <div class="balance">
+    <video class="bg-video" autoplay muted loop playsinline preload="auto" poster="/static/banner-balance.webp"><source src="/static/banner-balance.mp4" type="video/mp4"></video>
+    <div class="bg-scrim"></div>
     <div class="bal-top"><span class="lbl">账户余额</span><span class="usdt-badge"><span class="dollar">$</span>USDT</span></div>
     <div class="amount"><span id="bal">0.00</span> <small>USDT</small></div>
     <div class="bal-actions">
@@ -268,6 +274,8 @@ pre{white-space:pre-wrap;word-break:break-word;background:#f9fafb;border:1px sol
   <section id="tab-shop">
     <!-- eSIM 热门横幅 -->
     <div class="banner">
+      <video class="bg-video" autoplay muted loop playsinline preload="auto" poster="/static/banner-esim.webp"><source src="/static/banner-esim.mp4" type="video/mp4"></video>
+      <div class="bg-scrim"></div>
       <span class="hot-badge"><svg viewBox="0 0 24 24"><path d="M12 2c1 3-2 4-2 7 0 1.5 1 2.5 2 2.5S14 10.5 14 9c2 1.5 3 3.5 3 5.5A5 5 0 017 14.5C7 9 12 7 12 2z"/></svg>热门</span>
       <h2>eSIM 卡</h2>
       <p>全球流量卡 · 带号码卡<br>扫码即用 · 余额支付</p>
@@ -770,6 +778,8 @@ function renderEsimPlans(){
 }
 
 loadMe(); loadProducts();
+function playBanners(){ document.querySelectorAll("video.bg-video").forEach(v=>{ v.play().catch(()=>{}); }); }
+playBanners(); document.addEventListener("pointerdown", playBanners, {once:true});
 </script>
 </body>
 </html>
