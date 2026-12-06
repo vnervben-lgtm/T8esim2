@@ -332,7 +332,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
 .quick3 .ic{width:46px;height:46px;border-radius:13px;background:#e7f6ec;margin:0 auto 10px;display:flex;align-items:center;justify-content:center}
 .quick3 .ic svg{width:24px;height:24px;stroke:#16a34a;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .quick3 span{font-size:14.5px;font-weight:700}
-.esim-plan{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:16px;display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+.esim-plan{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:16px;display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;cursor:pointer}
 .esim-plan .pic{flex:0 0 52px;width:52px;height:52px;border-radius:14px;background:#fdf3e3;display:flex;align-items:center;justify-content:center;font-size:30px}
 .esim-plan .mid{flex:1;min-width:0}
 .esim-plan .mid .nm{font-size:16px;font-weight:750;line-height:1.3}
@@ -370,7 +370,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
 .fam-sub-meta{font-size:12.5px;color:var(--mut)}
 .fam-sub-pr{font-size:15px;font-weight:800}
 .fam-specs{margin-top:12px;border-top:1px solid var(--bd);padding-top:4px}
-.spec-row{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--bd)}
+.spec-row{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--bd);cursor:pointer}
 .spec-row:last-child{border-bottom:0}
 .spec-nm{flex:1;font-weight:650;font-size:14.5px;min-width:0}
 .spec-pr{font-weight:800;font-size:14.5px;white-space:nowrap}
@@ -440,12 +440,22 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
 .dt-picker .box{background:var(--card);border-radius:24px 24px 0 0;width:100%;max-width:520px;margin:0 auto;padding:18px 18px calc(20px + env(safe-area-inset-bottom));max-height:82vh;overflow:auto}
 .dt-picker h3{font-size:17px;font-weight:800;margin-bottom:4px}
 .dt-picker .sub{font-size:13px;color:var(--mut);margin-bottom:10px}
-.dt-spec{display:flex;align-items:center;gap:10px;width:100%;padding:14px 4px;border-bottom:1px solid var(--bd);text-align:left}
-.dt-spec.on .nm{color:var(--blue)}
-.dt-spec .nm{flex:1;font-weight:700;font-size:14.5px}
-.dt-spec .pr{font-weight:800;font-size:14.5px;white-space:nowrap}
-.dt-spec .ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--bd);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:800;flex:0 0 22px}
-.dt-spec.on .ck{background:var(--blue);border-color:var(--blue)}
+.dt-pk-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.dt-pk-head h3{font-size:17px;font-weight:800;margin:0}
+.dt-pk-x{width:32px;height:32px;border-radius:50%;background:var(--field);font-size:14px;color:var(--mut);display:flex;align-items:center;justify-content:center;flex:0 0 32px}
+.dt-pk-top{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.dt-pk-top .pic{flex:0 0 52px;width:52px;height:52px;border-radius:14px;background:#fdf3e3;display:flex;align-items:center;justify-content:center;font-size:30px}
+.dt-pk-sel b{display:block;font-size:22px;font-weight:850;color:#dc2626}
+.dt-pk-sel span{font-size:13px;color:var(--mut)}
+.dt-pk-note{background:var(--field);color:var(--mut);font-size:12.5px;line-height:1.5;border-radius:12px;padding:9px 12px;margin-bottom:12px}
+.dt-pk-sec{display:flex;justify-content:space-between;align-items:center;margin:2px 0 10px}
+.dt-pk-sec b{font-size:14.5px;font-weight:800}
+.dt-pk-sec span{font-size:13px;color:var(--mut)}
+.dt-pk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dt-pk-card{background:var(--field);border:1.5px solid transparent;border-radius:12px;padding:12px 6px;text-align:center}
+.dt-pk-card .nm{display:block;font-size:13.5px;font-weight:700}
+.dt-pk-card .pr{display:block;font-size:13px;font-weight:800;color:#dc2626;margin-top:4px;white-space:nowrap}
+.dt-pk-card.on{border-color:var(--blue);background:rgba(37,99,235,.08)}
 .dt-confirm{width:100%;background:linear-gradient(180deg,#3b82f6,#2563eb);color:#fff;font-weight:800;font-size:16px;border-radius:999px;padding:14px;margin-top:14px}
 .help-steps{display:flex;flex-direction:column;gap:0}
 .help-step{display:flex;gap:13px;padding:15px 0;border-top:1px solid var(--bd)}
@@ -729,10 +739,12 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
     <div id="esim-detail-body"></div>
     <div class="dt-picker" id="dt-picker" onclick="if(event.target===this) dtClosePicker()">
       <div class="box"><div class="grab" style="width:42px;height:4px;border-radius:99px;background:var(--bd);margin:0 auto 14px"></div>
-        <h3 data-i18n="dtPickSpec">选择规格</h3>
-        <p class="sub" id="dt-picker-sub"></p>
-        <div id="dt-picker-list"></div>
-        <button class="dt-confirm" onclick="dtConfirmBuy()"><span data-i18n="pmConfirm">确认开通</span></button>
+        <div class="dt-pk-head"><h3 id="dt-picker-title"></h3><button class="dt-pk-x" aria-label="close" onclick="dtClosePicker()">✕</button></div>
+        <div class="dt-pk-top"><span class="pic" id="dt-picker-pic"></span><div class="dt-pk-sel"><b id="dt-picker-price"></b><span id="dt-picker-sel"></span></div></div>
+        <div class="dt-pk-note" id="dt-picker-note" hidden></div>
+        <div class="dt-pk-sec"><b data-i18n="dtSpecsLabel">规格</b><span id="dt-picker-count"></span></div>
+        <div class="dt-pk-grid" id="dt-picker-list"></div>
+        <button class="dt-confirm" onclick="dtConfirmBuy()"><span data-i18n="dtBuyNow">立即购买</span></button>
       </div>
     </div>
   </section>
@@ -1328,6 +1340,8 @@ const I18N = {
   "dtNotice3": {zh: "请按你要去 / 使用的国家选购，下单前先确认目的地在「可用国家」列表内；「出口IP」指上网时你的 IP 归属地，只影响 IP 显示为哪个国家，不影响实际使用地点。", en: "Buy for the country you will use it in, and confirm your destination is in the “Available countries” list before ordering. “Egress IP” is where your IP appears to be when online — it only affects the IP shown, not where you can actually use the card."},
   "dtPickSpec": {zh: "选择规格", en: "Choose a plan"},
   "dtSelected": {zh: "已选：", en: "Selected: "},
+  "dtSpecsLabel": {zh: "规格", en: "Plan"},
+  "dtBuyNow": {zh: "立即购买", en: "Buy now"},
   "dtHasNumber": {zh: "有号码", en: "With number"},
   "dtNoNumber": {zh: "无号码", en: "No number"},
   "dtSmsNone": {zh: "不支持", en: "Not supported"},
@@ -1972,9 +1986,21 @@ function dtOpenPicker(){
   const p=dtPlan(_dtCode); if(!p) return;
   const fam=esimFamName(p.name);
   const list=dtFamPlans(p);
-  document.getElementById("dt-picker-sub").textContent=fam;
+  const m=p.meta||{};
+  const panda=/熊猫/.test(fam);
+  document.getElementById("dt-picker-title").textContent=fam;
+  document.getElementById("dt-picker-pic").innerHTML=panda?"🐼":'<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#0d9488" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>';
+  document.getElementById("dt-picker-price").textContent=fmtPrice(p.price)+" USDT";
+  const selLabel=[m.validity_days?tf("daysUnit",{n:m.validity_days}):"", m.data_amount||""].filter(Boolean).join(" ");
+  document.getElementById("dt-picker-sel").textContent=t("dtSelected")+selLabel;
+  const note=document.getElementById("dt-picker-note");
+  if(m.speed_note){ note.hidden=false; note.textContent=m.speed_note; }
+  else{ note.hidden=true; note.textContent=""; }
+  document.getElementById("dt-picker-count").textContent=tf("famSpecs",{n:list.length});
   document.getElementById("dt-picker-list").innerHTML=list.map(x=>{
-    return '<button class="dt-spec'+(x.code===_dtCode?" on":"")+'" onclick="dtPickSpec(\''+x.code+'\')"><span class="nm">'+esc(dtSpecLabel(x,fam))+'</span><span class="pr">'+fmtPrice(x.price)+' USDT</span><span class="ck">'+(x.code===_dtCode?"✓":"")+'</span></button>';
+    const xm=x.meta||{};
+    const lbl=[xm.validity_days?tf("daysUnit",{n:xm.validity_days}):"", xm.data_amount||""].filter(Boolean).join(" ") || dtSpecLabel(x,fam);
+    return '<button class="dt-pk-card'+(x.code===_dtCode?" on":"")+'" onclick="dtPickSpec(\''+x.code+'\')"><span class="nm">'+esc(lbl)+'</span><span class="pr">'+fmtPrice(x.price)+' USDT</span></button>';
   }).join("");
   document.getElementById("dt-picker").classList.add("open");
 }
@@ -2129,7 +2155,7 @@ function famSpecsHtml(f){
     plans=sub==="without"?f.withoutNum:f.withNum;
   }
   return '<div class="fam-specs">'+plans.map(p=>{
-    return '<div class="spec-row"><span class="spec-nm">'+esc(esimSpecLabel(p,f))+'</span><span class="spec-pr">'+fmtPrice(p.price)+' USDT</span><button class="buy-btn" onclick="openEsimPlan(\''+p.code+'\')">'+t("buyBtn")+'</button></div>';
+    return '<div class="spec-row" onclick="openEsimPlan(\''+p.code+'\')"><span class="spec-nm">'+esc(esimSpecLabel(p,f))+'</span><span class="spec-pr">'+fmtPrice(p.price)+' USDT</span><button class="buy-btn" onclick="event.stopPropagation();openEsimPlan(\''+p.code+'\')">'+t("buyBtn")+'</button></div>';
   }).join("")+'</div>';
 }
 function famSubCardHtml(f,kind){
@@ -2137,7 +2163,7 @@ function famSubCardHtml(f,kind){
   if(!g||!g.length) return "";
   const open=!!ESIM_FAM_OPEN[f.id]&&ESIM_FAM_SUB_OPEN[f.id]===kind;
   const min=Math.min.apply(null,g.map(p=>p.price));
-  return '<button class="fam-subcard'+(open?" on":"")+'" onclick="esimToggleFamSub(\''+f.id+'\',\''+kind+'\')">'
+  return '<button class="fam-subcard'+(open?" on":"")+'" onclick="esimOpenFam(\''+f.id+'\',\''+kind+'\')">'
     +'<span class="fam-sub-top"><span class="dot '+(kind==="with"?"blue":"grey")+'"></span><b>'+t(kind==="with"?"famWithNum":"famWithoutNum")+'</b></span>'
     +'<span class="fam-sub-meta">'+tf("famSpecs",{n:g.length})+' · '+famDaysTextPlans(g)+'</span>'
     +'<span class="fam-sub-pr">'+tf("famFrom",{p:fmtNum(min)})+' ›</span></button>';
@@ -2151,19 +2177,32 @@ function famCardHtml(f){
   const pic=panda?"🐼":'<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#0d9488" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>';
   let strip="";
   if(f.id==="香港移动注册卡"){
-    strip='<div class="fam-subs">'+famSubCardHtml(f,"with")+famSubCardHtml(f,"without")+'</div>';
+    strip='<div class="fam-subs">'+famSubCardHtml(f,"with")+famSubCardHtml(f,"without")+'</div>'
+      +'<button class="fam-strip" onclick="esimToggleFam(\''+f.id+'\')"><span>'+tf("famSpecs",{n:f.plans.length})+' · '+famDaysText(f)+'</span><b>'+tf("famFrom",{p:fmtNum(f.minPrice)})+' '+(open?"⌄":"›")+'</b></button>';
   }else{
     strip='<button class="fam-strip" onclick="esimToggleFam(\''+f.id+'\')"><span>'+tf("famSpecs",{n:f.plans.length})+' · '+famDaysText(f)+'</span><b>'+tf("famFrom",{p:fmtNum(f.minPrice)})+' '+(open?"⌄":"›")+'</b></button>';
   }
   return '<div class="fam-card">'
-    +'<button class="fam-head" onclick="esimToggleFam(\''+f.id+'\')">'
+    +'<button class="fam-head" onclick="esimOpenFam(\''+f.id+'\')">'
     +'<span class="pic">'+pic+'</span>'
     +'<span class="fam-mid"><span class="fam-nm">'+esc(disp)+ai+'</span><span class="fam-sub">'+esc(famSubLine(f))+'</span></span>'
-    +'<span class="fam-right"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="sig-txt">'+sig+'</span><span class="fam-chev">'+(open?"⌄":"›")+'</span></span>'
+    +'<span class="fam-right"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="sig-txt">'+sig+'</span><span class="fam-chev">›</span></span>'
     +'</button>'
     +strip
     +(open?famSpecsHtml(f):"")
     +'</div>';
+}
+function famCheapest(f,kind){
+  let plans=f.plans;
+  if(f.id==="香港移动注册卡") plans=kind==="without"?f.withoutNum:f.withNum;
+  if(!plans||!plans.length) plans=f.plans;
+  const s=plans.slice().sort((a,b)=>a.price-b.price);
+  return s.length?s[0]:null;
+}
+function esimOpenFam(fid,kind){
+  const g=esimFamilies();
+  const f=g.fams.find(x=>x.id===fid); if(!f) return;
+  const p=famCheapest(f,kind); if(p) goEsimDetail(p.code);
 }
 function esimToggleFam(fid){ ESIM_FAM_OPEN[fid]=!ESIM_FAM_OPEN[fid]; renderEsimPlans(); }
 function esimToggleFamSub(fid,kind){
@@ -2182,13 +2221,13 @@ function esimPlanRow(p){
   const panda = /熊猫/.test(p.name);
   const sub = tf("esimRegionIp",{r:m.region||t("globalRegion"),c:m.egress_ip_country||"—"});
   const meta2 = [m.data_amount, m.validity_days?tf("daysUnit",{n:m.validity_days}):"", m.carrier].filter(Boolean).join(" · ");
-  return `<div class="esim-plan">
+  return `<div class="esim-plan" onclick="openEsimPlan('${p.code}')">
       <div class="pic">${panda?"🐼":'<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#0d9488" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>'}</div>
       <div class="mid"><div class="nm">${p.name}${ai?'<span class="ai">'+t("aiAvailable")+'</span>':""}</div>
         <p>${sub}</p><div class="meta">${meta2}</div></div>
       <div class="right"><div class="sig"><i></i><i></i><i></i><i></i></div><div class="sig-txt">${sig}</div>
         <div class="price">${fmtPrice(p.price)} USDT</div>
-        <button class="buy-btn" onclick="openEsimPlan('${p.code}')">${t("buyBtn")}</button></div>
+        <button class="buy-btn" onclick="event.stopPropagation();openEsimPlan('${p.code}')">${t("buyBtn")}</button></div>
     </div>`;
 }
 function renderEsimPlans(){
