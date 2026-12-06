@@ -262,7 +262,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#f9fafb;border:1px sol
   <!-- 余额卡 -->
   <div class="balance">
     <div class="bal-top"><span class="lbl">账户余额</span><span class="usdt-badge"><span class="dollar">$</span>USDT</span></div>
-    <div class="amount"><span id="bal">--</span> <small>USDT</small></div>
+    <div class="amount"><span id="bal">0.00</span> <small>USDT</small></div>
     <div class="bal-actions">
       <button class="btn btn-blue" onclick="go('recharge')"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>充值</button>
       <button class="btn btn-grey" onclick="go('orders')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>订单记录</button>
@@ -522,7 +522,7 @@ async function loadMe(){
   try{ const me=await api("/api/user/me");
     document.getElementById("bal").textContent=fmt(me.balance);
     document.getElementById("rc-addr").textContent=me.recharge_address||"店主未配置收款地址";
-  }catch(e){ document.getElementById("bal").textContent="--"; }
+  }catch(e){ document.getElementById("bal").textContent="0.00"; }
 }
 function refreshAll(){ loadMe(); loadProducts(); toast("已刷新"); }
 function go(t){
