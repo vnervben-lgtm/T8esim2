@@ -167,7 +167,7 @@ input,select{font:inherit;color:inherit}
 .rc-continue span{font-size:19px}
 
 /* ---- Premium 专页（对照 N6Store Telegram Premium 截图，浅色） ---- */
-.pm-head{display:flex;align-items:center;gap:12px;padding:16px 0 12px}
+.pm-head{display:flex;align-items:center;gap:12px;padding:16px 0 12px;position:sticky;top:0;z-index:20;background:var(--bg)}
 .pm-head .back{flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center}
 .pm-head .back svg{width:20px;height:20px;stroke:var(--tx);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .pm-head .pm-crown{flex:0 0 52px;width:52px;height:52px;border-radius:14px;background:#7c3aed;display:flex;align-items:center;justify-content:center}
@@ -292,7 +292,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
 .empty{text-align:center;color:var(--mut);padding:26px 10px;font-size:13.5px}
 
 /* ---- eSIM 专页（对照 N6Store 截图） ---- */
-.esim-head{display:flex;align-items:center;gap:12px;padding:16px 0 12px}
+.esim-head{display:flex;align-items:center;gap:12px;padding:16px 0 12px;position:sticky;top:0;z-index:20;background:var(--bg)}
 .esim-head .back{flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center}
 .esim-head .back svg{width:20px;height:20px;stroke:var(--tx);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .esim-head h2{font-size:22px;font-weight:800;flex:1}
@@ -380,7 +380,9 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
 .filter-bar .clear{flex:0 0 auto;font-size:13px;font-weight:700;color:var(--blue);background:#eff6ff;border-radius:999px;padding:7px 13px}
 .more-btn{width:100%;padding:13px;border-radius:14px;background:var(--card);box-shadow:var(--shadow);font-weight:700;font-size:14.5px;color:var(--blue);margin-top:2px}
 /* ---- eSIM 套餐详情页 ---- */
-.dt-head{display:flex;align-items:center;gap:10px;padding:14px 2px 6px}
+.dt-head{display:flex;align-items:center;gap:10px;padding:14px 2px 6px;position:sticky;top:0;z-index:20;background:var(--bg)}
+.dt-head .back{flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center}
+.dt-head .back svg{width:20px;height:20px;stroke:var(--tx);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .dt-head h2{flex:1;font-size:18px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dt-share{flex:0 0 auto;width:38px;height:38px;border-radius:12px;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center}
 .dt-share svg{width:19px;height:19px;stroke:var(--blue);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -1426,6 +1428,7 @@ function contactService(){
 }
 function refreshAll(){ loadMe(); loadProducts(); toast(t("refreshed")); }
 function go(t){
+  CUR_TAB=t; syncBackButton(t);
   ["shop","business","recharge","orders","esim","esim-page","esim-help","esim-detail","xiaohao","menu","premium","stars"].forEach(x=>{ const el=document.getElementById("tab-"+x); if(el) el.hidden = x!==t; });
   const active = (t==="orders"||t==="esim"||t==="xiaohao") ? "menu" : (t==="esim-page"||t==="esim-help"||t==="esim-detail"||t==="premium"||t==="stars") ? "business" : t;
   document.querySelectorAll(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t===active));
@@ -1433,6 +1436,17 @@ function go(t){
   if(t==="menu") loadMe();
   if(t==="xiaohao") loadNumbers(); window.scrollTo({top:0});
 }
+/* ---- Telegram 原生返回键：子页面显示，主 Tab 隐藏；先关弹窗再返回 ---- */
+let CUR_TAB="shop";
+const MAIN_TABS=["shop","business","recharge","menu"];
+/* 返回目标与各页内返回键一致：详情/帮助→eSIM 页，Premium/Stars→业务，订单/接码/查流量→菜单，eSIM 页→首页 */
+const BACK_TO={"esim-page":()=>go("shop"),"esim-detail":()=>goEsimPage(),"esim-help":()=>goEsimPage(),"premium":()=>go("business"),"stars":()=>go("business"),"orders":()=>go("menu"),"xiaohao":()=>go("menu"),"esim":()=>go("menu")};
+function sheetOpen(){ return !!((document.getElementById("sheet")&&document.getElementById("sheet").classList.contains("open"))||(document.getElementById("dt-picker")&&document.getElementById("dt-picker").classList.contains("open"))); }
+function closeSheets(){ closeSheet(); dtClosePicker(); }
+function syncBackButton(t){ const bb=tg&&tg.BackButton; if(!bb) return; if(MAIN_TABS.indexOf(t)>=0) bb.hide(); else bb.show(); }
+let _bbBound=false;
+function bindBackButton(){ if(_bbBound||!(tg&&tg.BackButton)) return; _bbBound=true; tg.BackButton.onClick(()=>{ if(sheetOpen()){ closeSheets(); return; } const f=BACK_TO[CUR_TAB]; if(f) f(); }); }
+bindBackButton();
 function goBusiness(){
   goBusinessCat("all");
 }
