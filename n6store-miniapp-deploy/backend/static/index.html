@@ -333,6 +333,43 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
 .help-step .n{flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:var(--blue-soft);color:var(--blue);font-weight:800;font-size:13.5px;display:flex;align-items:center;justify-content:center}
 .help-step b{display:block;font-size:15px;font-weight:750}
 .help-step span{font-size:13.5px;color:var(--mut);line-height:1.6;display:block;margin-top:2px}
+.help-sub{font-size:13.5px;color:var(--mut);line-height:1.6;padding:0 2px 12px}
+.help-search{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:12px 14px;margin-bottom:12px}
+.help-search svg{width:18px;height:18px;stroke:var(--mut2);fill:none;stroke-width:2;flex:0 0 18px}
+.help-search input{flex:1;border:0;outline:0;background:transparent;font-size:14.5px;color:var(--tx)}
+.help-quick{padding:6px 14px}
+.help-quick .menu-row:first-of-type{border-top:0}
+.help-quick .menu-row b{display:block;font-size:15px;font-weight:700}
+.help-quick .menu-row .sub{display:block;font-size:13px;color:var(--mut);margin-top:2px;line-height:1.5}
+.help-sec{padding:14px 2px 8px}
+.help-sec h2{font-size:17px;font-weight:800}
+.help-sec h2 .cnt{font-size:13px;color:var(--mut2);font-weight:600;margin-left:4px}
+.help-art{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:10px;overflow:hidden}
+.help-art-head{display:flex;align-items:center;gap:12px;width:100%;padding:16px;text-align:left}
+.help-art-head .ic{flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:var(--blue-soft);display:flex;align-items:center;justify-content:center}
+.help-art-head .ic svg{width:22px;height:22px;stroke:var(--blue);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.help-art-head .tx{flex:1;min-width:0}
+.help-art-head b{display:block;font-size:15px;font-weight:750;line-height:1.4}
+.help-art-head .sub{display:block;font-size:13px;color:var(--mut);line-height:1.55;margin-top:3px}
+.help-art-head .chev{flex:0 0 18px;color:var(--mut2);transition:transform .2s}
+.help-art-head .chev svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.help-art.open .chev{transform:rotate(90deg)}
+.help-art-body{padding:0 16px 16px;font-size:14px;color:var(--tx);line-height:1.75}
+.help-art-body p{margin:8px 0}
+.help-art-body ol,.help-art-body ul{margin:8px 0 8px 18px}
+.help-art-body li{margin:5px 0}
+.help-art-body b{font-weight:750}
+.help-art-body .tip{background:var(--blue-soft);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:13.5px}
+.help-faq{padding:6px 14px}
+.help-qa{border-top:1px solid var(--bd)}
+.help-qa:first-of-type{border-top:0}
+.help-qa-q{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:15px 2px;text-align:left;font-size:15px;font-weight:650;color:var(--tx)}
+.help-qa-q .plus{flex:0 0 20px;font-size:20px;font-weight:400;color:var(--mut);transition:transform .2s;text-align:center}
+.help-qa.open .plus{transform:rotate(45deg)}
+.help-qa-a{padding:0 2px 15px;font-size:14px;color:var(--mut);line-height:1.75}
+.help-still p{font-size:13.5px;color:var(--mut);line-height:1.7;margin-top:6px}
+.help-empty{text-align:center;color:var(--mut);font-size:14px;padding:22px}
+
 
 /* ---- 底部导航（白底，蓝色激活） ---- */
 .tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:8px 10px calc(10px + env(safe-area-inset-bottom));z-index:10;box-shadow:0 -2px 12px rgba(16,24,40,.05)}
@@ -571,19 +608,126 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
   <section id="tab-esim-help" hidden>
     <div class="esim-head">
       <button class="back" aria-label="返回" data-i18n-aria="back" onclick="goEsimPage()"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <h2 data-i18n="esimHelp">eSIM 帮助</h2>
+      <h2 data-i18n="esimHelp">eSIM 使用帮助</h2>
     </div>
-    <div class="panel">
-      <h3 data-i18n="helpTitle">怎么用 eSIM？</h3>
-      <div class="help-steps">
-        <div class="help-step"><span class="n">1</span><span><b data-i18n="helpStep1T">先充值，再下单</b><span data-i18n="helpStep1S">用内部余额支付，余额不足请先在「充值」页用 USDT-TRC20 充值。</span></span></div>
-        <div class="help-step"><span class="n">2</span><span><b data-i18n="helpStep2T">扫码安装</b><span data-i18n="helpStep2S">下单成功后会返回 lpa_code 与 ICCID，用手机相机扫码或在设置里手动添加 eSIM 即可安装。</span></span></div>
-        <div class="help-step"><span class="n">3</span><span><b data-i18n="helpStep3T">45 天内激活</b><span data-i18n="helpStep3S">购买后 45 天内必须激活使用，过期失效；部分套餐装上才开始算有效期。</span></span></div>
-        <div class="help-step"><span class="n">4</span><span><b data-i18n="helpStep4T">查流量 / 续费</b><span data-i18n="helpStep4S">在「快速前往」里点「查流量」看剩余流量，可续费的套餐在「eSIM 续费」里查询办理。</span></span></div>
-      </div>
-      <button class="buy" onclick="goEsimPage()" data-i18n="goPlansBtn">去选套餐</button>
-      <button class="buy ghost" onclick="go('esim')" data-i18n="helpCheckRenew">查流量 / 续费</button>
+    <p class="help-sub" data-i18n="helpSub">从买卡前检查、安装、开通上网，到查用量和排查问题，一步一步来。</p>
+    <div class="help-search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="help-q" data-i18n-ph="helpSearchPh" placeholder="搜索教程和常见问题，如：安装、续费" oninput="helpSearch(this.value)">
     </div>
+    <div class="panel help-quick">
+      <button class="menu-row" onclick="helpOpenInstall()"><span class="ic ic-blue"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><span><b data-i18n="helpInstallT">安装教程</b><span class="sub" data-i18n="helpInstallS">按你的手机打开 iPhone 或安卓步骤</span></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      <button class="menu-row" onclick="go('esim')"><span class="ic ic-blue"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span><span><b data-i18n="helpUsageT">查流量</b><span class="sub" data-i18n="helpUsageS">用订单号或 ICCID 查剩余流量</span></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      <button class="menu-row" onclick="contactService()"><span class="ic ic-blue"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></span><span><b data-i18n="helpSupportT">联系客服</b><span class="sub" data-i18n="helpSupportS">附上订单号，处理更快</span></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    </div>
+    <div class="help-sec" id="help-tutorials-anchor"><h2><span data-i18n="helpTutorials">使用教程</span><span class="cnt" data-i18n="helpTutorialsCount">9 篇</span></h2></div>
+    <div id="help-articles">
+    <article class="help-art" data-hid="1">
+      <button class="help-art-head" onclick="helpToggleArt('1')">
+        <span class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span>
+        <span class="tx"><b data-i18n="helpA1T"></b><span class="sub" data-i18n="helpA1S"></span></span>
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+      </button>
+      <div class="help-art-body" id="help-art-1" hidden></div>
+    </article>
+    <article class="help-art" data-hid="2">
+      <button class="help-art-head" onclick="helpToggleArt('2')">
+        <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <span class="tx"><b data-i18n="helpA2T"></b><span class="sub" data-i18n="helpA2S"></span></span>
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+      </button>
+      <div class="help-art-body" id="help-art-2" hidden></div>
+    </article>
+    <article class="help-art" data-hid="3">
+      <button class="help-art-head" onclick="helpToggleArt('3')">
+        <span class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M9 12l2 2 4-4"/></svg></span>
+        <span class="tx"><b data-i18n="helpA3T"></b><span class="sub" data-i18n="helpA3S"></span></span>
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+      </button>
+      <div class="help-art-body" id="help-art-3" hidden></div>
+    </article>
+    <article class="help-art" data-hid="4">
+      <button class="help-art-head" onclick="helpToggleArt('4')">
+        <span class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="8" width="10" height="11" rx="2"/><path d="M12 8V4M8 4l1 3M16 4l-1 3M9.5 13v.01M14.5 13v.01"/></svg></span>
+        <span class="tx"><b data-i18n="helpA4T"></b><span class="sub" data-i18n="helpA4S"></span></span>
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+      </button>
+      <div class="help-art-body" id="help-art-4" hidden></div>
+    </article>
+    <article class="help-art" data-hid="5">
+      <button class="help-art-head" onclick="helpToggleArt('5')">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M5 20v-6M10 20v-10M15 20V7M20 20V4"/></svg></span>
+        <span class="tx"><b data-i18n="helpA5T"></b><span class="sub" data-i18n="helpA5S"></span></span>
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+      </button>
+      <div class="help-art-body" id="help-art-5" hidden></div>
+    </article>
+    <article class="help-art" data-hid="6">
+      <button class="help-art-head" onclick="helpToggleArt('6')">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></span>
+        <span class="tx"><b data-i18n="helpA6T"></b><span class="sub" data-i18n="helpA6S"></span></span>
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+      </button>
+      <div class="help-art-body" id="help-art-6" hidden></div>
+    </article>
+    <article class="help-art" data-hid="7">
+      <button class="help-art-head" onclick="helpToggleArt('7')">
+        <span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
+        <span class="tx"><b data-i18n="helpA7T"></b><span class="sub" data-i18n="helpA7S"></span></span>
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+      </button>
+      <div class="help-art-body" id="help-art-7" hidden></div>
+    </article>
+    <article class="help-art" data-hid="8">
+      <button class="help-art-head" onclick="helpToggleArt('8')">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-2.64-6.36M21 3v6h-6"/></svg></span>
+        <span class="tx"><b data-i18n="helpA8T"></b><span class="sub" data-i18n="helpA8S"></span></span>
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+      </button>
+      <div class="help-art-body" id="help-art-8" hidden></div>
+    </article>
+    <article class="help-art" data-hid="9">
+      <button class="help-art-head" onclick="helpToggleArt('9')">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17v.01"/></svg></span>
+        <span class="tx"><b data-i18n="helpA9T"></b><span class="sub" data-i18n="helpA9S"></span></span>
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+      </button>
+      <div class="help-art-body" id="help-art-9" hidden></div>
+    </article>
+    </div>
+    <div class="help-sec"><h2 data-i18n="helpFaq">常见问题</h2></div>
+    <div class="panel help-faq" id="help-faq">
+    <div class="help-qa" data-hid="q1">
+      <button class="help-qa-q" onclick="helpToggleFaq('q1')"><span data-i18n="helpQ1"></span><span class="plus">+</span></button>
+      <div class="help-qa-a" id="help-faq-q1" hidden></div>
+    </div>
+    <div class="help-qa" data-hid="q2">
+      <button class="help-qa-q" onclick="helpToggleFaq('q2')"><span data-i18n="helpQ2"></span><span class="plus">+</span></button>
+      <div class="help-qa-a" id="help-faq-q2" hidden></div>
+    </div>
+    <div class="help-qa" data-hid="q3">
+      <button class="help-qa-q" onclick="helpToggleFaq('q3')"><span data-i18n="helpQ3"></span><span class="plus">+</span></button>
+      <div class="help-qa-a" id="help-faq-q3" hidden></div>
+    </div>
+    <div class="help-qa" data-hid="q4">
+      <button class="help-qa-q" onclick="helpToggleFaq('q4')"><span data-i18n="helpQ4"></span><span class="plus">+</span></button>
+      <div class="help-qa-a" id="help-faq-q4" hidden></div>
+    </div>
+    <div class="help-qa" data-hid="q5">
+      <button class="help-qa-q" onclick="helpToggleFaq('q5')"><span data-i18n="helpQ5"></span><span class="plus">+</span></button>
+      <div class="help-qa-a" id="help-faq-q5" hidden></div>
+    </div>
+    <div class="help-qa" data-hid="q6">
+      <button class="help-qa-q" onclick="helpToggleFaq('q6')"><span data-i18n="helpQ6"></span><span class="plus">+</span></button>
+      <div class="help-qa-a" id="help-faq-q6" hidden></div>
+    </div>
+    </div>
+    <div class="panel help-still">
+      <h3 data-i18n="helpStillT">还是需要帮助？</h3>
+      <p data-i18n="helpStillS">把订单号和遇到的问题发给客服，我们会尽快回复。请不要把二维码或激活码发到公开群里。</p>
+      <button class="buy" onclick="contactService()" data-i18n="support">联系客服</button>
+    </div>
+    <div class="panel help-empty" id="help-empty" hidden><span data-i18n="helpNoResult">没有找到相关内容，换个关键词试试，或直接联系客服。</span></div>
   </section>
 
   <!-- 充值：对照 N6Store 余额充值截图，浅色，只显示 TRC 通道 -->
@@ -846,17 +990,43 @@ const I18N = {
   "gasHint": {zh: "先报价再下单，quoted_total 涨价需重新报价。币会直接发到你填的地址，请反复核对地址。", en: "Get a quote first; if the quoted total rises, re-quote. Coins go straight to your address — double-check it."},
   "clearFilter": {zh: "清除筛选 ×", en: "Clear filter ×"},
   "loadingPlans": {zh: "加载套餐中…", en: "Loading plans…"},
-  "helpTitle": {zh: "怎么用 eSIM？", en: "How to use eSIM?"},
-  "helpStep1T": {zh: "先充值，再下单", en: "Top up first, then order"},
-  "helpStep1S": {zh: "用内部余额支付，余额不足请先在「充值」页用 USDT-TRC20 充值。", en: "Pay with your balance. If it's too low, top up on the Top up page with USDT-TRC20 first."},
-  "helpStep2T": {zh: "扫码安装", en: "Scan to install"},
-  "helpStep2S": {zh: "下单成功后会返回 lpa_code 与 ICCID，用手机相机扫码或在设置里手动添加 eSIM 即可安装。", en: "After a successful order you'll get an lpa_code and ICCID — scan with your phone camera or add the eSIM manually in Settings."},
-  "helpStep3T": {zh: "45 天内激活", en: "Activate within 45 days"},
-  "helpStep3S": {zh: "购买后 45 天内必须激活使用，过期失效；部分套餐装上才开始算有效期。", en: "Activate within 45 days of purchase or it expires; some plans start counting only after installation."},
-  "helpStep4T": {zh: "查流量 / 续费", en: "Check data / Renew"},
-  "helpStep4S": {zh: "在「快速前往」里点「查流量」看剩余流量，可续费的套餐在「eSIM 续费」里查询办理。", en: "Tap “Check data” in Quick links to see remaining data; renewable plans are handled under “Renew eSIM”."},
-  "goPlansBtn": {zh: "去选套餐", en: "Browse plans"},
-  "helpCheckRenew": {zh: "查流量 / 续费", en: "Check data / Renew"},
+  "helpSub": {zh: "从买卡前检查、安装、开通上网，到查用量和排查问题，一步一步来。", en: "From checking your phone, installing and getting online, to checking data and fixing problems — step by step."},
+  "helpInstallT": {zh: "安装教程", en: "Install guide"},
+  "helpInstallS": {zh: "按你的手机打开 iPhone 或安卓步骤", en: "iPhone or Android steps for your phone"},
+  "helpUsageT": {zh: "查流量", en: "Check data"},
+  "helpUsageS": {zh: "用订单号或 ICCID 查剩余流量", en: "Check remaining data by order no. or ICCID"},
+  "helpSupportT": {zh: "联系客服", en: "Contact support"},
+  "helpSupportS": {zh: "附上订单号，处理更快", en: "Include your order no. for faster help"},
+  "helpTutorials": {zh: "使用教程", en: "Tutorials"},
+  "helpTutorialsCount": {zh: "9 篇", en: "9 guides"},
+  "helpFaq": {zh: "常见问题", en: "FAQ"},
+  "helpStillT": {zh: "还是需要帮助？", en: "Still need help?"},
+  "helpStillS": {zh: "把订单号和遇到的问题发给客服，我们会尽快回复。请不要把二维码或激活码发到公开群里。", en: "Send your order no. and the problem to support and we'll reply soon. Never share your QR code or activation code in public groups."},
+  "helpNoResult": {zh: "没有找到相关内容，换个关键词试试，或直接联系客服。", en: "Nothing found — try another keyword, or contact support."},
+  "helpA1T": {zh: "买之前：确认手机支持 eSIM", en: "Before buying: check your phone supports eSIM"},
+  "helpA1S": {zh: "下单前花一分钟确认：手机有没有 eSIM 功能、有没有网络锁，以及大陆版 iPhone 的限制。", en: "Spend one minute before ordering: does your phone have eSIM, is it carrier-locked, and what are the limits on mainland-China iPhones?"},
+  "helpA2T": {zh: "什么时候装？45 天激活期限", en: "When to install? 45-day activation window"},
+  "helpA2S": {zh: "购买后 45 天内要激活；建议出发前在 Wi-Fi 下装好，激活码只能成功安装一次。", en: "Activate within 45 days of purchase; install on Wi-Fi before you travel. One code installs successfully only once."},
+  "helpA3T": {zh: "iPhone 安装步骤", en: "iPhone install steps"},
+  "helpA3S": {zh: "扫二维码或手动输入激活码，几步装好；装好后给线路起个好认的名字。", en: "Scan the QR code or enter the code manually — done in a few steps. Give the line a clear name afterwards."},
+  "helpA4T": {zh: "Android 安装步骤", en: "Android install steps"},
+  "helpA4S": {zh: "三星、Pixel、小米等安卓手机的安装入口和步骤。", en: "Where to find the eSIM setup on Samsung, Pixel, Xiaomi and other Android phones."},
+  "helpA5T": {zh: "到达后：打开上网", en: "On arrival: get online"},
+  "helpA5S": {zh: "落地后把 eSIM 设为上网线路、打开数据漫游，避免原来的卡产生漫游费。", en: "After landing, set the eSIM as your data line and turn on data roaming — and keep your old SIM from racking up roaming charges."},
+  "helpA6T": {zh: "可续费卡：收短信与续费", en: "Renewable cards: SMS & renewal"},
+  "helpA6S": {zh: "带号码的卡怎么收短信、什么时候续费、续费要注意的同运营商规则。", en: "How to receive SMS on a numbered card, when to renew, and the same-carrier rules to watch."},
+  "helpA7T": {zh: "查流量用量、找 ICCID", en: "Check data usage & find your ICCID"},
+  "helpA7S": {zh: "用订单号或 ICCID 查剩余流量；ICCID 在哪里找，续费和联系客服都会用到。", en: "Check remaining data by order no. or ICCID; where to find the ICCID — you'll need it for renewal and support."},
+  "helpA8T": {zh: "换手机、删除 eSIM 前必读", en: "Read before switching phones or deleting an eSIM"},
+  "helpA8S": {zh: "换新手机、刷机或送修之前必读：eSIM 一般不能自己转移，删了就恢复不了。", en: "Before a new phone, a reset or a repair: eSIMs usually can't be moved by yourself, and a deleted eSIM can't be restored."},
+  "helpA9T": {zh: "上不了网？按顺序排查", en: "No internet? Troubleshoot in order"},
+  "helpA9S": {zh: "装不上、没信号、有信号上不了网、网速慢：按情况逐项检查，大部分问题几分钟能解决。", en: "Can't install, no signal, signal but no internet, slow speed: check each case in order — most issues take minutes to fix."},
+  "helpQ1": {zh: "付款后多久拿到卡？", en: "How soon do I get the card after paying?"},
+  "helpQ2": {zh: "可以开热点给电脑用吗？", en: "Can I share a hotspot with my computer?"},
+  "helpQ3": {zh: "原来的号码还能打电话、收短信吗？", en: "Can my old number still call and receive SMS?"},
+  "helpQ4": {zh: "流量用完了怎么办？", en: "What if my data runs out?"},
+  "helpQ5": {zh: "能提前装吗？", en: "Can I install it in advance?"},
+  "helpQ6": {zh: "一个激活码能装两台手机吗？", en: "Can one activation code be used on two phones?"},
   "rcContinueHint": {zh: "点击继续充值后，复制收款地址转账，再提交交易哈希。", en: "After continuing, copy the receiving address, transfer, then submit the transaction hash."},
   "rcStep1": {zh: "复制地址转账", en: "Copy address & transfer"},
   "rcStep2": {zh: "提交金额+哈希", en: "Submit amount + hash"},
@@ -962,7 +1132,8 @@ const I18N_PH = {
   "xhPlanPh": {zh: "例如 hk-6m", en: "e.g. hk-6m"},
   "shUserPh": {zh: "不带 @，4–32 位字母开头", en: "Without @, 4–32 chars, starts with a letter"},
   "pmUsersPh": {zh: "@username", en: "@username"},
-  "shUserPhShort": {zh: "不带 @", en: "Without @"}
+  "shUserPhShort": {zh: "不带 @", en: "Without @"},
+  "helpSearchPh": {zh: "搜索教程和常见问题，如：安装、续费", en: "Search guides & FAQ, e.g. install, renewal"}
 };
 let curLang = "zh";
 try{ curLang = localStorage.getItem("t8-lang") || "zh"; }catch(e){}
@@ -987,6 +1158,7 @@ function applyLang(lang){
   if(typeof pmParse==="function") pmParse();
   if(typeof stRender==="function") stRender();
   if(typeof stParse==="function") stParse();
+  if(typeof helpRefreshOpen==="function") helpRefreshOpen();
   if(window._ordersLoaded && typeof loadOrders==="function") loadOrders();
   if(window._rcLoaded && typeof loadRecharges==="function") loadRecharges();
   const pt=I18N.pageTitle; if(pt) document.title = pt[curLang] || pt.zh;
@@ -1339,6 +1511,74 @@ function esimSeg(which){
   else window.scrollTo({top:0, behavior:"smooth"});
 }
 function goEsimPage(){ renderDests(); renderEsimPlans(); go("esim-page"); }
+/* ---- eSIM 帮助中心：文章正文（zh 全文 / en 简版） ---- */
+const HELP_ARTICLES = {
+"1": {zh: `<p>下单前先花一分钟确认，装不上一般不退款。</p><ol><li><b>确认手机支持 eSIM：</b>iPhone XS / XR 及更新机型支持 eSIM；三星 S20 及更新、Pixel 3 及更新、小米 12T Pro 等部分安卓机型支持。具体型号请在手机官网或设置里确认。</li><li><b>确认没有网络锁：</b>有网络锁（运营商锁定）的手机只能用指定运营商的卡。iPhone：设置 → 通用 → 关于本机 → 运营商锁定，应显示“无 SIM 卡限制”。</li><li><b>大陆版 iPhone 注意：</b>大陆版 iPhone 不支持 eSIM（实体双卡机型）；港版、美版、日版等支持 eSIM 的机型可以使用。买前请先确认自己的型号。</li></ol><div class="tip">不确定能不能用？先确认型号和网络锁再下单，或发型号给客服帮你确认。</div>`,
+en: `<p>Check before you order — a card that can't be installed is usually not refundable.</p><ol><li><b>Does your phone support eSIM?</b> iPhone XS / XR and newer; Samsung S20 and newer, Pixel 3 and newer, and some Xiaomi models.</li><li><b>Carrier lock:</b> a locked phone only works with its carrier's SIMs. On iPhone: Settings → General → About → Carrier Lock should say “No SIM restrictions”.</li><li><b>Mainland-China iPhones</b> don't support eSIM (they use physical dual SIM). Hong Kong / US / Japan models that support eSIM are fine.</li></ol>`},
+"2": {zh: `<p>购买后 <b>45 天内必须完成激活</b>，过期失效，不能退款。</p><ol><li>建议<b>出发前 1–2 天</b>，在稳定的 Wi-Fi 下提前装好。</li><li>一个激活码<b>只能成功安装一次</b>：装到一台手机上就失效了，不要在多台手机上试，也不要分享给别人。</li><li>装好后不用急着切换上网线路，到达目的地后再把 eSIM 设为上网线路。</li><li>部分套餐的有效期从首次上网才开始算，装好不等于开始计费，具体以套餐说明为准。</li></ol><div class="tip">快到 45 天还没出发？先装上再说，装好后不切换线路就不会产生流量。</div>`,
+en: `<p>You must activate <b>within 45 days of purchase</b> — after that it expires and can't be refunded.</p><ol><li>Install <b>1–2 days before departure</b> on stable Wi-Fi.</li><li>One code installs successfully <b>only once</b> — on one phone only. Don't try it on multiple phones or share it.</li><li>After installing, switch the data line only when you arrive.</li></ol>`},
+"3": {zh: `<ol><li>连上 Wi-Fi，打开手机相机，对准订单里的二维码扫码，点弹出的“添加 eSIM”。</li><li>也可以手动添加：设置 → 蜂窝网络 → 添加 eSIM → 使用二维码 → 手动输入详细信息，输入 SM-DP+ 地址和激活码。</li><li>按提示完成安装，看到新的蜂窝号码出现就是装好了。</li><li>给线路起个好认的名字：设置 → 蜂窝网络 → 点新线路 → 蜂窝号码标签，改成如“日本上网”；并设置默认语音线路和蜂窝数据线路。</li><li>到目的地后再打开这条线路的数据漫游。</li></ol><div class="tip">扫码没反应？先确认二维码没过期（45 天内），再试手动输入激活码。</div>`,
+en: `<ol><li>Connect to Wi-Fi and scan the QR code from your order with the Camera app, then tap “Add eSIM”.</li><li>Or add it manually: Settings → Cellular → Add eSIM → Use QR Code → Enter Details Manually, and type the SM-DP+ address and activation code.</li><li>When the new cellular number appears, it's installed.</li><li>Rename the line (Settings → Cellular → the new line → Cellular Plan Label), e.g. “Japan data”.</li><li>Turn on data roaming for this line only when you arrive.</li></ol>`},
+"4": {zh: `<p>不同品牌入口略有不同，找不到时直接在设置里搜索“eSIM”。</p><ol><li><b>三星：</b>设置 → 连接 → SIM 卡管理器 → 添加 eSIM → 扫二维码或手动输入。</li><li><b>Pixel：</b>设置 → 网络和互联网 → SIM 卡 → 添加 eSIM（或“下载 SIM 卡”）。</li><li><b>小米：</b>设置 → 双卡与移动网络 → 添加 eSIM；部分机型需要在设置搜索框里搜“eSIM”。</li><li>扫码或输入激活码后按提示完成，完成后给线路改个好认的名字。</li></ol><div class="tip">设置里找不到 eSIM 入口？大概率是该机型不支持 eSIM，先按第 1 篇确认型号。</div>`,
+en: `<p>The menu differs by brand — if you can't find it, search “eSIM” in Settings.</p><ol><li><b>Samsung:</b> Settings → Connections → SIM manager → Add eSIM.</li><li><b>Pixel:</b> Settings → Network & internet → SIMs → Add eSIM.</li><li><b>Xiaomi:</b> Settings → Dual SIM & mobile network → Add eSIM.</li><li>Scan the QR code or enter the activation code, then rename the line.</li></ol>`},
+"5": {zh: `<ol><li>落地后打开设置 → 蜂窝网络（安卓：移动网络），把 <b>eSIM 设为蜂窝数据 / 上网线路</b>。</li><li>打开这条 eSIM 线路的<b>数据漫游</b>开关。</li><li>原来的实体卡：<b>关闭它的数据漫游</b>，只保留通话和短信，这样不会产生漫游上网费。</li><li>等 1–3 分钟让手机搜网；如果一直没信号，开关一次飞行模式。</li></ol><div class="tip">上网用 eSIM、打电话收短信用原来的卡，两者可以同时开着，互不影响。</div>`,
+en: `<ol><li>After landing, set the <b>eSIM as your cellular data line</b> (Settings → Cellular / Mobile network).</li><li>Turn on <b>data roaming</b> for the eSIM line.</li><li>Turn <b>off data roaming on your old physical SIM</b> so it can't rack up roaming charges — it can still call and text.</li><li>Give it 1–3 minutes to find the network; toggle Airplane Mode once if there's no signal.</li></ol>`},
+"6": {zh: `<p>带号码的卡（可续费卡）除了上网，还能收短信。</p><ol><li><b>收短信：</b>短信会发到 eSIM 的号码上，手机正常收短信即可，一般不需要流量。注意：部分卡只收短信不能打电话。</li><li><b>什么时候续费：</b>在流量或有效期用完之前续，到期后再续可能失败。</li><li><b>怎么续：</b>在「eSIM 续费」里输入订单号或 ICCID，查到可续套餐后下单。</li><li><b>同运营商规则：</b>续费要在同一运营商的套餐内续，不同运营商的卡不能互相续；续费后流量叠加，有效期按新套餐算。</li></ol><div class="tip">不确定能不能续？先在续费入口查一下，能查到可续套餐就是能续。</div>`,
+en: `<p>Numbered (renewable) cards can also receive SMS.</p><ol><li><b>SMS:</b> messages go to the eSIM number; receiving SMS usually needs no data.</li><li><b>When to renew:</b> before the data or validity runs out — renewing after expiry may fail.</li><li><b>How:</b> enter your order no. or ICCID under “Renew eSIM” and pick a renewable plan.</li><li><b>Same-carrier rule:</b> renew within the same carrier's plans; data stacks and validity follows the new plan.</li></ol>`},
+"7": {zh: `<ol><li><b>查流量：</b>菜单 → 查询 eSIM 流量，输入订单号或 ICCID，就能看到剩余流量和到期时间。</li><li><b>ICCID 在哪里找：</b>订单详情里有；手机上：iPhone 设置 → 通用 → 关于本机 → ICCID；安卓设置 → 关于手机 → SIM 卡状态 → ICCID。</li><li><b>续费和联系客服都要用到 ICCID</b>，建议截图保存。</li><li><b>查不到：</b>先确认订单号没输错、卡已经安装并激活；刚装好的卡等几分钟再查。</li></ol>`,
+en: `<ol><li><b>Check data:</b> Menu → Check eSIM data, enter your order no. or ICCID to see remaining data and expiry.</li><li><b>Where's the ICCID?</b> In your order details; on iPhone: Settings → General → About → ICCID; on Android: Settings → About phone → SIM status → ICCID.</li><li>You'll need the ICCID for renewal and for support — save a screenshot.</li><li><b>Nothing shows?</b> Double-check the order no., make sure the eSIM is installed and activated, and wait a few minutes.</li></ol>`},
+"8": {zh: `<p>先记住一条：<b>eSIM 一般不能自己转移到另一台手机，删除后也恢复不了。</b></p><ol><li><b>换新手机：</b>先确认新手机支持 eSIM，再买一张新卡；旧手机上的卡不会自动过去。</li><li><b>刷机 / 恢复出厂：</b>刷机前不要删 eSIM，部分手机恢复出厂会保留 eSIM，刷机后可能丢失，只能重新购买。</li><li><b>送修：</b>送修前问清楚维修方会不会清除数据；修完如果卡没了，只能重新购买。</li><li><b>不要删除 eSIM：</b>除非确定这张卡已经没用了；删了就恢复不了，激活码也已经失效。</li></ol><div class="tip">换手机前先买好新卡、装好新卡，再处理旧手机，最稳妥。</div>`,
+en: `<p>Remember: <b>an eSIM usually can't be moved to another phone by yourself, and a deleted eSIM can't be restored.</b></p><ol><li><b>New phone:</b> check it supports eSIM, then buy a new card — the old one doesn't move over.</li><li><b>Factory reset / repair:</b> don't delete the eSIM first; a reset or repair may wipe it, and then only a new purchase helps.</li><li><b>Don't delete an eSIM</b> unless you're sure the card is finished — once deleted, it's gone for good.</li></ol>`},
+"9": {zh: `<p>按下面顺序一项一项查，大部分问题几分钟能解决。</p><ol><li><b>装不上：</b>确认在 45 天激活期内、Wi-Fi 正常、手机支持 eSIM；扫码不行就手动输入激活码。</li><li><b>没信号：</b>确认 eSIM 已安装、已开启这条线路；重启手机；开关一次飞行模式。</li><li><b>有信号但上不了网：</b>确认 eSIM 已设为上网线路、数据漫游已打开；检查 APN 是否需要手动设置（套餐说明里有）；确认流量没用完。</li><li><b>网速慢：</b>换个位置再试，确认套餐没有限速说明，重启手机。</li><li>还不行：把订单号 + ICCID + 报错截图发给客服。</li></ol>`,
+en: `<p>Work through these in order — most problems take minutes to fix.</p><ol><li><b>Can't install:</b> within the 45-day window? Wi-Fi OK? Phone supports eSIM? Try manual code entry if the QR scan fails.</li><li><b>No signal:</b> eSIM installed and enabled? Restart the phone; toggle Airplane Mode.</li><li><b>Signal but no internet:</b> eSIM set as the data line? Data roaming on? Check the APN in the plan details; check data isn't used up.</li><li><b>Slow speed:</b> try another location, restart the phone.</li><li>Still stuck: send your order no., ICCID and a screenshot to support.</li></ol>`}
+};
+const HELP_FAQ = {
+"q1": {zh: "付款后一般几分钟内出卡，订单里能看到二维码和激活码；如果超过 10 分钟还没出卡，联系客服并附上订单号。", en: "Usually within a few minutes of payment — the QR code and activation code appear in your order. If nothing shows after 10 minutes, contact support with your order no."},
+"q2": {zh: "可以，大部分套餐支持开热点共享给电脑或平板，热点流量同样计入套餐用量。", en: "Yes, most plans support sharing a hotspot with a computer or tablet, and hotspot data counts toward your plan."},
+"q3": {zh: "可以，eSIM 只负责上网，原来的实体卡保留通话和短信功能；出国时注意把原来的卡设为不漫游上网，避免漫游费。", en: "Yes — the eSIM only handles data, your old physical SIM keeps calls and SMS. Abroad, set the old SIM to not roam for data to avoid roaming charges."},
+"q4": {zh: "流量用完即停网，可以在 eSIM 续费里给可续费的套餐续费，或再买一张新卡；注意不要等到完全断网才续。", en: "When data runs out, internet stops. Renew a renewable plan under “Renew eSIM”, or buy a new card — don't wait until you're fully offline."},
+"q5": {zh: "能，建议出发前在 Wi-Fi 下提前装好，但注意 45 天激活期限，装好后到目的地再把 eSIM 设为上网线路。", en: "Yes — install early on Wi-Fi before you travel, but mind the 45-day activation window, and switch the eSIM to your data line only when you arrive."},
+"q6": {zh: "不能，一个激活码只能成功安装一次，装到一台手机上，删了也恢复不了，不要分享给别人。", en: "No — one code installs successfully only once, on one phone. Deleted eSIMs can't be restored, so don't share the code."}
+};
+function helpBody(id){ const d=HELP_ARTICLES[id]; return d ? (d[curLang] || d.zh) : ""; }
+function helpFaqBody(id){ const d=HELP_FAQ[id]; return d ? (d[curLang] || d.zh) : ""; }
+function helpToggleArt(id){
+  const el=document.getElementById("help-art-"+id); if(!el) return;
+  const wasOpen = !el.hidden;
+  document.querySelectorAll(".help-art-body").forEach(b=>{ b.hidden=true; });
+  document.querySelectorAll(".help-art").forEach(a=>a.classList.remove("open"));
+  if(!wasOpen){ el.innerHTML=helpBody(id); el.hidden=false; const card=document.querySelector('.help-art[data-hid="'+id+'"]'); if(card) card.classList.add("open"); }
+}
+function helpToggleFaq(id){
+  const el=document.getElementById("help-faq-"+id); if(!el) return;
+  const wasOpen = !el.hidden;
+  document.querySelectorAll(".help-qa-a").forEach(b=>{ b.hidden=true; });
+  document.querySelectorAll(".help-qa").forEach(a=>a.classList.remove("open"));
+  if(!wasOpen){ el.innerHTML=helpFaqBody(id); el.hidden=false; const row=document.querySelector('.help-qa[data-hid="'+id+'"]'); if(row) row.classList.add("open"); }
+}
+function helpOpenInstall(){
+  const a=document.getElementById("help-tutorials-anchor"); if(a) a.scrollIntoView({behavior:"smooth"});
+  helpToggleArt("3");
+}
+function helpSearch(q){
+  q=(q||"").trim().toLowerCase(); let vis=0;
+  document.querySelectorAll(".help-art").forEach(a=>{
+    const id=a.dataset.hid;
+    const hay=((I18N["helpA"+id+"T"]||{}).zh||"")+" "+((I18N["helpA"+id+"T"]||{}).en||"")+" "+((I18N["helpA"+id+"S"]||{}).zh||"")+" "+((I18N["helpA"+id+"S"]||{}).en||"")+" "+(HELP_ARTICLES[id]?HELP_ARTICLES[id].zh:"")+" "+(HELP_ARTICLES[id]?HELP_ARTICLES[id].en:"");
+    const show=!q||hay.toLowerCase().includes(q); a.hidden=!show; if(show) vis++;
+  });
+  document.querySelectorAll(".help-qa").forEach(r=>{
+    const id=r.dataset.hid; const key="help"+id.charAt(0).toUpperCase()+id.slice(1);
+    const hay=((I18N[key]||{}).zh||"")+" "+((I18N[key]||{}).en||"")+" "+(HELP_FAQ[id]?HELP_FAQ[id].zh:"")+" "+(HELP_FAQ[id]?HELP_FAQ[id].en:"");
+    const show=!q||hay.toLowerCase().includes(q); r.hidden=!show; if(show) vis++;
+  });
+  const e=document.getElementById("help-empty"); if(e) e.hidden = vis>0;
+}
+function helpRefreshOpen(){
+  document.querySelectorAll(".help-art.open").forEach(a=>{ const el=document.getElementById("help-art-"+a.dataset.hid); if(el) el.innerHTML=helpBody(a.dataset.hid); });
+  document.querySelectorAll(".help-qa.open").forEach(r=>{ const el=document.getElementById("help-faq-"+r.dataset.hid); if(el) el.innerHTML=helpFaqBody(r.dataset.hid); });
+}
+
 function goEsimRenew(){ go("esim"); setTimeout(()=>{ const el=document.getElementById("rn-oid"); if(el) el.scrollIntoView({behavior:"smooth"}); },80); }
 function openEsimPlan(planCode){ openSheet("esim", planCode); }
 function renderEsimPlans(){
