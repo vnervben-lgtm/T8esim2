@@ -356,7 +356,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1p
 .fam-sub{display:block;font-size:13px;color:var(--mut);margin-top:4px;line-height:1.5}
 .fam-right{flex:0 0 auto;text-align:right;display:flex;flex-direction:row;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0}
 .fam-right .sig-txt{margin-top:0}
-.fam-strip{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--field);border-radius:12px;padding:12px 14px;margin-top:12px}
+.fam-strip{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--field);border-radius:12px;padding:12px 14px;margin-top:12px;text-align:left;cursor:pointer}
 .fam-strip span{color:var(--mut);font-size:13.5px;font-weight:650}
 .fam-strip b{font-size:15px;font-weight:800;white-space:nowrap}
 .fam-subs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
@@ -2166,9 +2166,9 @@ function famCardHtml(f){
   let strip="";
   if(f.id==="香港移动注册卡"){
     strip='<div class="fam-subs">'+famSubCardHtml(f,"with")+famSubCardHtml(f,"without")+'</div>'
-      +'<div class="fam-strip">'+stripInfo+'</div>';
+      +'<button class="fam-strip" onclick="esimOpenFam(\''+f.id+'\')">'+stripInfo+'</button>';
   }else{
-    strip='<div class="fam-strip">'+stripInfo+'</div>';
+    strip='<button class="fam-strip" onclick="esimOpenFam(\''+f.id+'\')">'+stripInfo+'</button>';
   }
   return '<div class="fam-card">'
     +'<button class="fam-head" onclick="esimOpenFam(\''+f.id+'\')">'
