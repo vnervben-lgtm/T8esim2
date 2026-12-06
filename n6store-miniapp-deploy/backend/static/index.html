@@ -258,19 +258,19 @@ pre{white-space:pre-wrap;word-break:break-word;background:#f9fafb;border:1px sol
     <button class="refresh" aria-label="刷新" onclick="refreshAll()"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-2.64-6.36M21 3v6h-6"/></svg></button>
   </header>
 
-  <!-- 余额卡 -->
-  <div class="balance">
-    <div class="bg-scrim"></div>
-    <div class="bal-top"><span class="lbl">账户余额</span><span class="usdt-badge"><span class="dollar">$</span>USDT</span></div>
-    <div class="amount"><span id="bal">0.00</span> <small>USDT</small></div>
-    <div class="bal-actions">
-      <button class="btn btn-blue" onclick="go('recharge')"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>充值</button>
-      <button class="btn btn-grey" onclick="go('orders')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>订单记录</button>
-    </div>
-  </div>
-
   <!-- 首页 -->
   <section id="tab-shop">
+    <!-- 余额卡（仅首页显示） -->
+    <div class="balance">
+      <div class="bg-scrim"></div>
+      <div class="bal-top"><span class="lbl">账户余额</span><span class="usdt-badge"><span class="dollar">$</span>USDT</span></div>
+      <div class="amount"><span id="bal">0.00</span> <small>USDT</small></div>
+      <div class="bal-actions">
+        <button class="btn btn-blue" onclick="go('recharge')"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>充值</button>
+        <button class="btn btn-grey" onclick="go('orders')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>订单记录</button>
+      </div>
+    </div>
+
     <!-- eSIM 热门横幅 -->
     <div class="banner">
       <video class="bg-video" autoplay muted loop playsinline preload="auto" poster="/static/banner-esim.webp"><source src="/static/banner-esim.mp4" type="video/mp4"></video>
