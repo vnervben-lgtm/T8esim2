@@ -30,21 +30,21 @@ input,select{font:inherit;color:inherit}
 .refresh svg{width:20px;height:20px;stroke:#374151;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .refresh:active{transform:rotate(40deg)}
 
-/* ---- 余额卡（白卡） ---- */
-.balance{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;margin-top:12px;position:relative;overflow:hidden}
-.balance::after{content:"";position:absolute;right:-70px;top:-70px;width:190px;height:190px;border-radius:50%;border:1px solid #f0f1f4}
-.balance::before{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;border:1px solid #f3f4f6}
+/* ---- 余额卡（深色卡，照 N6Store 截图；已压小约 35%） ---- */
+.balance{background:linear-gradient(160deg,#141c26 0%,#0f1720 60%,#0c1118 100%);border:1px solid rgba(255,255,255,.09);border-radius:20px;box-shadow:0 8px 22px rgba(2,6,23,.35);padding:13px 16px;margin-top:12px;position:relative;overflow:hidden}
+.balance::after{content:"";position:absolute;right:-46px;top:-46px;width:130px;height:130px;border-radius:50%;border:1px solid rgba(255,255,255,.10)}
+.balance::before{content:"";position:absolute;right:-18px;top:-18px;width:88px;height:88px;border-radius:50%;border:1px solid rgba(255,255,255,.08)}
 .bal-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
-.bal-top .lbl{font-size:14px;color:var(--mut)}
-.usdt-badge{display:inline-flex;align-items:center;gap:5px;background:#f2f4f7;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;color:#374151}
-.usdt-badge .dollar{width:18px;height:18px;border-radius:50%;background:#16a34a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
-.amount{font-size:38px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:10px 0 16px;position:relative;z-index:1}
-.amount small{font-size:17px;font-weight:700;color:var(--tx)}
+.bal-top .lbl{font-size:13px;color:#9ca3af}
+.usdt-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px 9px;font-size:12px;font-weight:700;color:#e5e7eb}
+.usdt-badge .dollar{width:16px;height:16px;border-radius:50%;background:#16a34a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.amount{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:6px 0 10px;position:relative;z-index:1;color:#fff}
+.amount small{font-size:14px;font-weight:700;color:#fff}
 .bal-actions{display:flex;gap:10px;position:relative;z-index:1}
-.btn{flex:1;padding:13px;border-radius:13px;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px}
-.btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.btn-blue{background:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.25)}
-.btn-grey{background:#f2f4f7;color:#111827}
+.btn{flex:1;padding:9px;border-radius:11px;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn-blue{background:linear-gradient(180deg,#3b82f6,#2563eb);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.35)}
+.btn-grey{background:rgba(255,255,255,.08);color:#f3f4f6;border:1px solid rgba(255,255,255,.14)}
 
 /* ---- eSIM 热门横幅 ---- */
 .banner{margin-top:12px;border-radius:16px;background:linear-gradient(135deg,#1d2a6e 0%,#2b3a9e 48%,#6d28a8 100%);color:#fff;padding:12px 14px;position:relative;overflow:hidden;box-shadow:0 6px 14px rgba(43,58,158,.28)}
