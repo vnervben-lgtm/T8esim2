@@ -36,6 +36,7 @@ input,select{font:inherit;color:inherit}
 .balance::before{content:"";position:absolute;right:-18px;top:-18px;width:88px;height:88px;border-radius:50%;border:1px solid rgba(255,255,255,.08)}
 .bal-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
 .bal-top .lbl{font-size:13px;color:#9ca3af}
+.bal-panda{position:absolute;right:14px;top:36px;width:58px;height:58px;border-radius:50%;object-fit:cover;object-position:center 20%;border:2px solid rgba(255,255,255,.28);box-shadow:0 4px 12px rgba(0,0,0,.35);z-index:2}
 .usdt-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px 9px;font-size:12px;font-weight:700;color:#e5e7eb}
 .usdt-badge .dollar{width:16px;height:16px;border-radius:50%;background:#16a34a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
 .amount{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:6px 0 10px;position:relative;z-index:1;color:#fff}
@@ -55,8 +56,7 @@ input,select{font:inherit;color:inherit}
 .banner p{font-size:12px;line-height:1.5;opacity:.88;position:relative;z-index:1}
 .banner .pill{display:inline-flex;align-items:center;gap:5px;background:#fff;color:#1e3a8a;border-radius:999px;padding:7px 13px;font-weight:800;font-size:12.5px;margin-top:9px;position:relative;z-index:1}
 .banner .pill svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.sim-ico{position:absolute;right:12px;top:30px;width:40px;height:30px;background:#fde68a;border-radius:7px;transform:rotate(8deg);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.25);z-index:1}
-.sim-ico svg{width:22px;height:22px;stroke:#92400e;fill:none;stroke-width:1.8}
+.sim-ico{position:absolute;right:14px;top:16px;width:60px;height:60px;border-radius:50%;object-fit:cover;object-position:center 20%;transform:rotate(8deg);box-shadow:0 4px 12px rgba(0,0,0,.30);border:2px solid rgba(255,255,255,.35);z-index:1}
 
 /* ---- 分类 3 卡 ---- */
 .cats3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px}
@@ -262,6 +262,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#f9fafb;border:1px sol
   <!-- 余额卡 -->
   <div class="balance">
     <div class="bal-top"><span class="lbl">账户余额</span><span class="usdt-badge"><span class="dollar">$</span>USDT</span></div>
+    <img class="bal-panda" src="/static/panda-logo.webp" alt="熊猫">
     <div class="amount"><span id="bal">0.00</span> <small>USDT</small></div>
     <div class="bal-actions">
       <button class="btn btn-blue" onclick="go('recharge')"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>充值</button>
@@ -274,7 +275,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#f9fafb;border:1px sol
     <!-- eSIM 热门横幅 -->
     <div class="banner">
       <span class="hot-badge"><svg viewBox="0 0 24 24"><path d="M12 2c1 3-2 4-2 7 0 1.5 1 2.5 2 2.5S14 10.5 14 9c2 1.5 3 3.5 3 5.5A5 5 0 017 14.5C7 9 12 7 12 2z"/></svg>热门</span>
-      <div class="sim-ico"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M7 10h4v5H7zM14 10h3M14 14h3M7 17h10"/></svg></div>
+      <img class="sim-ico" src="/static/panda-logo.webp" alt="熊猫">
       <h2>eSIM 卡</h2>
       <p>全球流量卡 · 带号码卡<br>扫码即用 · 余额支付</p>
       <button class="pill" onclick="goEsimPage()">立即选购 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
