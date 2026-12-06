@@ -341,7 +341,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#f9fafb;border:1px sol
     <div class="panel" id="gas-panel" style="margin-top:14px" hidden>
       <h3>链上手续费 Gas</h3>
       <p class="hint">先报价再下单，quoted_total 涨价需重新报价。币会直接发到你填的地址，请反复核对地址。</p>
-      <label>链</label><select id="gas-chain"><option value="tron">TRON（TRX）</option><option value="ton">TON</option><option value="solana">Solana（SOL）</option></select>
+      <label>链</label><select id="gas-chain"><option value="tron">TRON（TRX）</option><option value="ton">TON</option><option value="solana">Solana（SOL）</option><option value="ethereum">Ethereum（ETH）</option><option value="bsc">BSC（BNB）</option><option value="polygon">Polygon（MATIC）</option><option value="arbitrum">Arbitrum（ETH）</option><option value="base">Base（ETH）</option></select>
       <label>收款地址</label><input id="gas-addr" placeholder="例如 T…（TRON 地址）">
       <label>币数量</label><input id="gas-amt" placeholder="例如 10">
       <button class="buy" onclick="buyGas()">购买 Gas（扣内部余额）</button>
