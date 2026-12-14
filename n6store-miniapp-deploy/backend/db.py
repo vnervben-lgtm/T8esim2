@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from .config import DATABASE_URL
 
-_lock = threading.Lock()
+_lock = threading.RLock()  # 可重入：TRX 直付单选唯一金额+落库要在同一临界区完成
 _path = DATABASE_URL.replace("sqlite:///", "").replace("sqlite://", "") or "n6store.db"
 
 SCHEMA = """
@@ -36,6 +36,18 @@ CREATE TABLE IF NOT EXISTS recharges(
   chain TEXT, address TEXT, tx_hash TEXT,
   status TEXT NOT NULL DEFAULT 'pending',
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+-- TRX 币直付订单（机器人 USDT-TRC20 按单付款）：pay_amount 带唯一尾数靠金额认单；
+-- created_at/expires_at 为 epoch 秒（整数），方便过期与链上时间戳比对。
+-- status: pending -> paid -> processing -> success / failed_paid（已收款但发货失败，人工退款）/ expired
+CREATE TABLE IF NOT EXISTS trx_orders(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  telegram_id INTEGER NOT NULL,
+  coin_amount TEXT NOT NULL, to_address TEXT NOT NULL,
+  sell_amount TEXT NOT NULL, pay_amount TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  tx_hash TEXT, external_order_no TEXT, n6_order_id TEXT, note TEXT,
+  created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL
 );
 """
 
@@ -126,3 +138,75 @@ def list_transactions(tid: int, limit: int = 50):
         "SELECT * FROM transactions WHERE telegram_id=? ORDER BY id DESC LIMIT ?",
         (tid, limit)).fetchall()
     return [dict(r) for r in rows]
+
+
+# ---------- TRX 直付订单（trx_orders）----------
+def create_trx_order(tid: int, coin_amount: Decimal, to_address: str,
+                     sell_amount: Decimal, pay_amount: Decimal,
+                     ext_no: str, created_at: int, expires_at: int) -> int:
+    with _lock:
+        cur = DB.execute(
+            """INSERT INTO trx_orders
+               (telegram_id,coin_amount,to_address,sell_amount,pay_amount,status,
+                external_order_no,created_at,expires_at)
+               VALUES(?,?,?,?,?,'pending',?,?,?)""",
+            (tid, q6(coin_amount), to_address, q6(sell_amount), q6(pay_amount),
+             ext_no, created_at, expires_at))
+        DB.commit()
+        return cur.lastrowid
+
+
+def get_trx_order(order_id: int):
+    row = DB.execute("SELECT * FROM trx_orders WHERE id=?", (order_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def pending_trx_orders():
+    rows = DB.execute(
+        "SELECT * FROM trx_orders WHERE status='pending' ORDER BY id").fetchall()
+    return [dict(r) for r in rows]
+
+
+def processing_trx_orders():
+    rows = DB.execute(
+        "SELECT * FROM trx_orders WHERE status='processing' ORDER BY id").fetchall()
+    return [dict(r) for r in rows]
+
+
+def pending_pay_amounts() -> set:
+    rows = DB.execute(
+        "SELECT pay_amount FROM trx_orders WHERE status='pending'").fetchall()
+    return {r["pay_amount"] for r in rows}
+
+
+def known_tx_hashes() -> set:
+    rows = DB.execute(
+        "SELECT tx_hash FROM trx_orders WHERE tx_hash IS NOT NULL AND tx_hash<>''").fetchall()
+    return {r["tx_hash"] for r in rows}
+
+
+def expire_trx_orders(now: int) -> int:
+    with _lock:
+        cur = DB.execute(
+            "UPDATE trx_orders SET status='expired' WHERE status='pending' AND expires_at<?",
+            (now,))
+        DB.commit()
+        return cur.rowcount
+
+
+def claim_trx_order(order_id: int, tx_hash: str) -> bool:
+    """pending -> paid 原子抢占（防轮询重复处理同一单）；抢到返回 True。"""
+    with _lock:
+        cur = DB.execute(
+            "UPDATE trx_orders SET status='paid', tx_hash=? WHERE id=? AND status='pending'",
+            (tx_hash, order_id))
+        DB.commit()
+        return cur.rowcount == 1
+
+
+def update_trx_order(order_id: int, status: str, n6_id: str = "", note: str = "") -> None:
+    with _lock:
+        DB.execute(
+            "UPDATE trx_orders SET status=?, n6_order_id=?, note=? WHERE id=?",
+            (status, n6_id or None, note or None, order_id))
+        DB.commit()

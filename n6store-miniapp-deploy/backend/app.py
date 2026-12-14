@@ -9,10 +9,13 @@ import mimetypes
 import os
 import re
 import secrets
+import threading
 import time
 import uuid
+from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
+import httpx
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -20,8 +23,10 @@ from fastapi.staticfiles import StaticFiles
 from . import db
 from .auth import get_user_from_request
 from .config import (ADMIN_IDS, ALLOW_DEV_AUTH, MARKUP_PCT, MINI_APP_URL,
-                     N6_API_KEY, PORT, RECHARGE_TRC20_ADDRESS)
+                     N6_API_KEY, PORT, RECHARGE_TRC20_ADDRESS, TRONGRID_API_KEY,
+                     TRX_MARKUP_PCT)
 from .n6_client import N6Client, N6Error, dec6
+from .tron import valid_tron_address
 
 app = FastAPI(title="N6Store Mini App Backend", version="1.0.0")
 n6 = N6Client()
@@ -62,9 +67,11 @@ def _ext_no(prefix: str = "U") -> str:
     return f"{prefix}-{int(time.time())}-{uuid.uuid4().hex[:12]}"
 
 
-def sell_price(cost) -> Decimal:
-    """售价 = N6 成本 x (1 + MARKUP_PCT/100)。Decimal 运算，6 位小数四舍五入。"""
-    return (Decimal(str(cost)) * (Decimal(1) + MARKUP_PCT / Decimal(100))).quantize(
+def sell_price(cost, pct: Decimal | None = None) -> Decimal:
+    """售价 = N6 成本 x (1 + pct/100)，pct 缺省为全店 MARKUP_PCT（TRX 币传 TRX_MARKUP_PCT）。
+    Decimal 运算，6 位小数四舍五入。"""
+    p = MARKUP_PCT if pct is None else pct
+    return (Decimal(str(cost)) * (Decimal(1) + p / Decimal(100))).quantize(
         Decimal("0.000001"), rounding=ROUND_HALF_UP)
 
 
@@ -315,6 +322,7 @@ async def buy(request: Request):
     products = _products_live()
     amount = None
     params: dict = {}
+    markup_pct = None  # 缺省全店 MARKUP_PCT；gas tron（TRX 币）用 TRX_MARKUP_PCT
 
     if product == "telegram_premium":
         months = int(body.get("months") or 0)
@@ -378,6 +386,8 @@ async def buy(request: Request):
         params = {"chain": chain, "package": package, "amount": coin_amount,
                   "to_address": address, "quoted_total": str(quoted)}
         target = address
+        if str(chain).lower() == "tron":
+            markup_pct = TRX_MARKUP_PCT
     elif product in ("xiaohao", "xiaohao_renew"):
         try:
             catalog = n6.xiaohao_catalog()
@@ -404,7 +414,8 @@ async def buy(request: Request):
 
     amount = Decimal(dec6(amount))
     # 售价 = N6 成本 x (1 + 利润率)，只加一次；N6 下单仍按成本价，利润留在内部余额系统
-    amount = sell_price(amount)
+    # （gas tron 是 TRX 币，走 TRX_MARKUP_PCT，其余全店 MARKUP_PCT）
+    amount = sell_price(amount, markup_pct)
     ext_no = _ext_no("U")
     # 预扣内部余额（失败即原路退回）
     new_bal = db.adjust_balance(tid, -amount, "buy_reserve", ref=ext_no,
@@ -479,6 +490,292 @@ def order_detail(request: Request, ext_no: str, sync: bool = False):
         except N6Error as e:
             result["n6_error"] = f"{e.code}: {e.message}"
     return result
+
+
+# ---------- TRX 币（机器人卖币，N6 gas tron 供货）----------
+# 售价 = N6 gas 成本 x (1 + TRX_MARKUP_PCT/100)，与全店 MARKUP_PCT 分开。
+# 两种付款：balance 扣内部余额；usdt 按单直付 USDT-TRC20，金额带唯一尾数，
+# 后台轮询 TronGrid 按金额认单，匹配后自动向 N6 下单发货，30 分钟未付过期。
+
+TRX_MIN_AMOUNT = Decimal("1")
+TRX_MAX_AMOUNT = Decimal("1600")
+TRX_ORDER_TTL_SECONDS = 30 * 60
+USDT_TRC20_CONTRACT = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"
+TRONGRID_BASE = "https://api.trongrid.io"
+
+
+def _coin_str(coin_amount: Decimal) -> str:
+    s = dec6(coin_amount)
+    return s.rstrip("0").rstrip(".") if "." in s else s
+
+
+def _trx_validate(body: dict):
+    """校验 coin_amount（1-1600 TRX）与 to_address（波场地址+校验和）。"""
+    try:
+        coin_amount = Decimal(str(body.get("coin_amount")))
+    except (InvalidOperation, ValueError):
+        raise HTTPException(400, "invalid_amount：coin_amount 应为数字（TRX 数量）")
+    if not coin_amount.is_finite() or coin_amount != coin_amount.quantize(Decimal("0.000001")):
+        raise HTTPException(400, "invalid_amount：coin_amount 最多 6 位小数")
+    if coin_amount < TRX_MIN_AMOUNT or coin_amount > TRX_MAX_AMOUNT:
+        raise HTTPException(400, "invalid_amount：TRX 数量须在 1-1600 之间")
+    to_address = (body.get("to_address") or "").strip()
+    if not valid_tron_address(to_address):
+        raise HTTPException(400, "invalid_address：波场地址无效（T 开头 34 位，校验和不对）")
+    return coin_amount, to_address
+
+
+def _trx_quote(coin_amount: Decimal, to_address: str):
+    """向 N6 实时报价，返回 (成本总额, 售价, quoted_total 原样字符串)。"""
+    try:
+        quote = n6.gas_quote("tron", to_address, package_id="custom",
+                             coin_amount=_coin_str(coin_amount))
+    except N6Error as e:
+        raise HTTPException(e.http_status, f"{e.code}: {e.message}")
+    quoted = quote.get("total") or quote.get("quoted_total") or quote.get("price")
+    if quoted is None:
+        raise HTTPException(502, "gas 报价返回异常，请重试")
+    cost = Decimal(dec6(quoted))
+    return cost, sell_price(cost, TRX_MARKUP_PCT), str(quoted)
+
+
+def _trx_create_n6_order(coin_amount: Decimal, to_address: str,
+                         quoted_total: str, ext_no: str):
+    """向 N6 下 gas 订单（try_again 同单号重试一次），processing 时轮询到终态。
+    返回 (status, n6_order_id, result)；N6 明确报错时抛 N6Error。"""
+    payload = {"product_code": "gas",
+               "params": {"chain": "tron", "package": "custom",
+                          "amount": _coin_str(coin_amount),
+                          "to_address": to_address, "quoted_total": quoted_total},
+               "external_order_no": ext_no}
+    try:
+        result = n6.create_order(payload)
+    except N6Error as e:
+        if e.code != "try_again":
+            raise
+        result = n6.create_order(payload)  # 同一单号原样重试（幂等）
+    n6_id = result.get("order_id") or result.get("id") or ""
+    status = result.get("status", "processing")
+    if status == "processing" and n6_id:
+        try:
+            final = _poll_n6_order(n6_id, tries=3)
+            if final.get("status"):
+                status, result = final["status"], final
+        except N6Error:
+            pass  # 查单失败不等于下单失败，保持 processing 后续再查
+    return status, n6_id, result
+
+
+@app.post("/api/trx/quote")
+async def trx_quote(request: Request):
+    body = await request.json()
+    _auth(request, body)
+    coin_amount, to_address = _trx_validate(body)
+    cost, price, _ = _trx_quote(coin_amount, to_address)
+    return {"coin_amount": _coin_str(coin_amount), "to_address": to_address,
+            "cost_total": dec6(cost), "sell_price": dec6(price),
+            "markup_pct": str(TRX_MARKUP_PCT)}
+
+
+def _trx_order_balance(tid: int, coin_amount: Decimal, to_address: str,
+                       price: Decimal, quoted_total: str):
+    """内部余额付款：预扣 -> N6 下单 -> 失败原路退款（与 /api/user/buy 同一安全模式）。"""
+    ext_no = _ext_no("TRX")
+    new_bal = db.adjust_balance(tid, -price, "buy_reserve", ref=ext_no,
+                                note=f"买 TRX 预扣 {_coin_str(coin_amount)} TRX")
+    if new_bal is None:
+        raise HTTPException(402, "内部余额不足，请先充值（USDT-TRC20）")
+    db.save_order(tid, ext_no, "gas", "custom", to_address, None, price, status="created")
+    try:
+        status, n6_id, result = _trx_create_n6_order(coin_amount, to_address,
+                                                     quoted_total, ext_no)
+    except N6Error as e:
+        db.adjust_balance(tid, price, "buy_refund", ref=ext_no,
+                          note=f"TRX 下单失败退款：{e.code}")
+        db.update_order_status(ext_no, "failed",
+                               raw=json.dumps({"error": e.code}, ensure_ascii=False))
+        return {"status": "failed", "error": e.code, "message": e.message,
+                "external_order_no": ext_no, "amount": dec6(price),
+                "coin_amount": _coin_str(coin_amount), "to_address": to_address,
+                "balance_after": dec6(db.balance(tid))}
+    db.update_order_status(ext_no, status, n6_id=n6_id,
+                           raw=json.dumps(result, ensure_ascii=False))
+    if status in ("failed", "refunded"):
+        db.adjust_balance(tid, price, "buy_refund", ref=ext_no, note="TRX 订单失败/退款")
+    return {"status": status, "external_order_no": ext_no, "n6_order_id": n6_id,
+            "amount": dec6(price), "coin_amount": _coin_str(coin_amount),
+            "to_address": to_address, "balance_after": dec6(db.balance(tid))}
+
+
+def _trx_unique_pay_amount(sell: Decimal) -> Decimal:
+    """售价 + 第 6 位小数唯一尾数（0.000100-0.000999），与所有 pending 单不撞金额。
+    调用方须持有 db._lock 并在同一临界区落库，避免并发选到同一金额。"""
+    taken = db.pending_pay_amounts()
+    base, tail = sell, secrets.randbelow(900) + 100
+    for _ in range(9000):
+        candidate = (base + Decimal(tail) * Decimal("0.000001")).quantize(Decimal("0.000001"))
+        if dec6(candidate) not in taken:
+            return candidate
+        tail += 1
+        if tail > 999:
+            tail, base = 100, base + Decimal("0.001")
+    raise HTTPException(503, "当前待付订单过多，请稍后再试")
+
+
+def _trx_order_usdt(tid: int, coin_amount: Decimal, to_address: str, price: Decimal):
+    """USDT 直付：落 pending 单（售价在下单时按实时报价固定），等链上到账认单发货。"""
+    now = int(time.time())
+    expires_at = now + TRX_ORDER_TTL_SECONDS
+    ext_no = _ext_no("TRX")
+    with db._lock:
+        pay_amount = _trx_unique_pay_amount(price)
+        order_id = db.create_trx_order(tid, coin_amount, to_address, price, pay_amount,
+                                       ext_no, now, expires_at)
+    return {"order_id": order_id, "status": "pending", "pay_method": "usdt",
+            "coin_amount": _coin_str(coin_amount), "to_address": to_address,
+            "sell_price": dec6(price), "pay_amount": dec6(pay_amount),
+            "pay_address": RECHARGE_TRC20_ADDRESS,
+            "expires_at": expires_at, "expires_in_seconds": TRX_ORDER_TTL_SECONDS}
+
+
+@app.post("/api/trx/order")
+async def trx_order(request: Request):
+    body = await request.json()
+    tid, username, first = _auth(request, body)
+    db.get_user(tid, username, first)
+    coin_amount, to_address = _trx_validate(body)
+    pay_method = (body.get("pay_method") or "").strip()
+    if pay_method not in ("balance", "usdt"):
+        raise HTTPException(400, "pay_method 须为 balance 或 usdt")
+    if pay_method == "usdt" and not RECHARGE_TRC20_ADDRESS:
+        raise HTTPException(500, "店主未配置 TRC20 收款地址（RECHARGE_TRC20_ADDRESS）")
+    _, price, quoted_total = _trx_quote(coin_amount, to_address)  # 下单时实时报价固定售价
+    if pay_method == "balance":
+        return _trx_order_balance(tid, coin_amount, to_address, price, quoted_total)
+    return _trx_order_usdt(tid, coin_amount, to_address, price)
+
+
+@app.get("/api/trx/order/{order_id}")
+def trx_order_detail(request: Request, order_id: int):
+    tid, _, _ = _auth(request)
+    row = db.get_trx_order(order_id)
+    if not row or row["telegram_id"] != tid:
+        raise HTTPException(404, "order_not_found")
+    row["pay_address"] = RECHARGE_TRC20_ADDRESS
+    row["expires_at_iso"] = datetime.fromtimestamp(
+        row["expires_at"], timezone.utc).isoformat()
+    return row
+
+
+# ---- TRX 直付认单轮询（TronGrid）----
+def _trongrid_transfers():
+    """拉收款地址最近 50 笔 USDT-TRC20 入账。"""
+    headers = {"TRON-API-KEY": TRONGRID_API_KEY} if TRONGRID_API_KEY else {}
+    r = httpx.get(
+        f"{TRONGRID_BASE}/v1/accounts/{RECHARGE_TRC20_ADDRESS}/transactions/trc20",
+        params={"only_to": "true", "limit": 50,
+                "contract_address": USDT_TRC20_CONTRACT},
+        headers=headers, timeout=20)
+    r.raise_for_status()
+    return r.json().get("data", []) or []
+
+
+def _trx_fulfill(order: dict):
+    """已收款订单向 N6 下单发货；任何失败置 failed_paid，等管理员人工退款。"""
+    coin_amount = Decimal(order["coin_amount"])
+    try:
+        # 发货前重新报价；价格小幅波动也照常发货（售价已含利润缓冲）
+        _, _, quoted_total = _trx_quote(coin_amount, order["to_address"])
+        status, n6_id, result = _trx_create_n6_order(
+            coin_amount, order["to_address"], quoted_total, order["external_order_no"])
+    except HTTPException as e:
+        db.update_trx_order(order["id"], "failed_paid", note=f"发货报价失败：{e.detail}")
+        return
+    except N6Error as e:
+        db.update_trx_order(order["id"], "failed_paid",
+                            note=f"N6 下单失败：{e.code} {e.message}")
+        return
+    if status in ("failed", "refunded"):
+        db.update_trx_order(order["id"], "failed_paid", n6_id=n6_id,
+                            note=f"N6 订单 {status}，需人工退款")
+        return
+    final = "success" if status in ("success", "partial_success") else "processing"
+    db.update_trx_order(order["id"], final, n6_id=n6_id,
+                        note="partial_success" if status == "partial_success" else "")
+    db.save_order(order["telegram_id"], order["external_order_no"], "gas", "custom",
+                  order["to_address"], None, Decimal(order["sell_amount"]),
+                  status=status, n6_id=n6_id,
+                  raw=json.dumps(result, ensure_ascii=False))
+
+
+def _trx_recheck_processing(order: dict):
+    """processing 单复查 N6 终态：成功置 success，失败置 failed_paid。"""
+    if not order.get("n6_order_id"):
+        return
+    try:
+        result = n6.get_order(order["n6_order_id"], sync=True)
+    except N6Error:
+        return
+    status = result.get("status")
+    if status in ("success", "partial_success"):
+        db.update_trx_order(order["id"], "success", n6_id=order["n6_order_id"])
+        db.update_order_status(order["external_order_no"], status,
+                               n6_id=order["n6_order_id"],
+                               raw=json.dumps(result, ensure_ascii=False))
+    elif status in ("failed", "refunded"):
+        db.update_trx_order(order["id"], "failed_paid", n6_id=order["n6_order_id"],
+                            note=f"N6 订单 {status}，需人工退款")
+        db.update_order_status(order["external_order_no"], status,
+                               n6_id=order["n6_order_id"],
+                               raw=json.dumps(result, ensure_ascii=False))
+
+
+def _trx_poll_once(now: int | None = None):
+    """轮询一轮：过期清理 -> processing 复查 -> TronGrid 按金额认单发货。永不抛异常。"""
+    now = int(time.time()) if now is None else now
+    try:
+        db.expire_trx_orders(now)
+        for order in db.processing_trx_orders():
+            _trx_recheck_processing(order)
+        pending = db.pending_trx_orders()
+        if not pending or not RECHARGE_TRC20_ADDRESS:
+            return
+        transfers = _trongrid_transfers()
+        known = db.known_tx_hashes()
+        for order in pending:
+            want = int((Decimal(order["pay_amount"]) * Decimal(10) ** 6)
+                       .to_integral_value())
+            earliest_ms = (order["created_at"] - 120) * 1000  # 容忍时钟/出块偏差
+            for t in transfers:
+                tx_id = t.get("transaction_id") or ""
+                if not tx_id or tx_id in known:
+                    continue
+                if t.get("to") and t["to"] != RECHARGE_TRC20_ADDRESS:
+                    continue
+                try:
+                    value, ts_ms = int(t.get("value")), int(t.get("block_timestamp"))
+                except (TypeError, ValueError):
+                    continue
+                if value != want or ts_ms < earliest_ms:
+                    continue
+                if db.claim_trx_order(order["id"], tx_id):  # pending->paid 原子抢占
+                    known.add(tx_id)
+                    print(f"[trx-poller] order {order['id']} paid tx={tx_id}, fulfilling")
+                    _trx_fulfill(db.get_trx_order(order["id"]))
+                break
+    except Exception as e:  # 轮询绝不能拖垮主服务
+        print(f"[trx-poller] error: {e!r}")
+
+
+def _trx_poller_loop():
+    while True:
+        _trx_poll_once()
+        time.sleep(20)
+
+
+# 直付认单后台线程（TRX_POLLER=0 可关，测试时关掉手动调 _trx_poll_once）
+if os.environ.get("TRX_POLLER", "1") != "0":
+    threading.Thread(target=_trx_poller_loop, name="trx-poller", daemon=True).start()
 
 
 # ---------- eSIM 用量 / 续费 ----------

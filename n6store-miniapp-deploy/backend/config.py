@@ -3,12 +3,12 @@ import os
 from decimal import Decimal, InvalidOperation
 
 
-def _markup_pct() -> Decimal:
+def _markup_pct(name: str = "MARKUP_PCT", default: str = "30") -> Decimal:
     try:
-        v = Decimal(str(os.environ.get("MARKUP_PCT", "30") or "30"))
+        v = Decimal(str(os.environ.get(name, default) or default))
     except InvalidOperation:
-        return Decimal("30")
-    return v if v >= 0 else Decimal("30")
+        return Decimal(default)
+    return v if v >= 0 else Decimal(default)
 
 
 def _load_dotenv(path: str = ".env") -> None:
@@ -46,3 +46,6 @@ DATABASE_URL = env("DATABASE_URL", "sqlite:///./n6store.db")
 PORT = int(env("PORT", "8000") or 8000)
 # 利润率（%）：售价 = N6 成本 x (1 + MARKUP_PCT/100)，默认 30；改 .env / Railway 变量即生效
 MARKUP_PCT = _markup_pct()
+# TRX 币单独利润率（%）：机器人卖 TRX（N6 gas tron）用，默认 10，不走全店 30%
+# （TRX 是明码标价的币，30% 加价没人买；靠小额便利费走量）
+TRX_MARKUP_PCT = _markup_pct("TRX_MARKUP_PCT", "10")
