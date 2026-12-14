@@ -62,7 +62,22 @@ CREATE TABLE IF NOT EXISTS energy_orders(
   status TEXT NOT NULL DEFAULT 'pending',
   tx_hash TEXT, out_trade_no TEXT, trxx_serial TEXT,
   cost_sun INTEGER, note TEXT,
-  created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL
+  created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL,
+  source TEXT NOT NULL DEFAULT 'bot'  -- bot=机器人下单 / flash=闪租转账认单（telegram_id=0）
+);
+-- 能量闪租认单去重：tx_hash 主键，同一笔转账绝不重复发能量
+CREATE TABLE IF NOT EXISTS flash_rent_txs(
+  tx_hash TEXT PRIMARY KEY,
+  sender_address TEXT NOT NULL, amount_sun INTEGER NOT NULL,
+  product TEXT NOT NULL, order_id INTEGER,
+  created_at INTEGER NOT NULL
+);
+-- 地址簿：用户常用波场地址，label 为 a/b/c… 短标签（机器人里快速下单）
+CREATE TABLE IF NOT EXISTS address_book(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  telegram_id INTEGER NOT NULL, label TEXT NOT NULL, address TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(telegram_id, label), UNIQUE(telegram_id, address)
 );
 """
 
@@ -71,6 +86,11 @@ def conn() -> sqlite3.Connection:
     c = sqlite3.connect(_path, check_same_thread=False)
     c.row_factory = sqlite3.Row
     c.executescript(SCHEMA)
+    # 存量库增量迁移（只加列，不动已有数据）：energy_orders.source
+    cols = {r[1] for r in c.execute("PRAGMA table_info(energy_orders)")}
+    if "source" not in cols:
+        c.execute("ALTER TABLE energy_orders ADD COLUMN source TEXT NOT NULL DEFAULT 'bot'")
+        c.commit()
     return c
 
 
@@ -232,18 +252,21 @@ def create_energy_order(tid: int, product: str, receive_address: str,
                         price_trx: Decimal, price_usdt, pay_method: str,
                         pay_amount, out_trade_no: str,
                         created_at: int, expires_at: int,
-                        status: str = "pending") -> int:
+                        status: str = "pending", source: str = "bot",
+                        tx_hash: str = "") -> int:
     with _lock:
         cur = DB.execute(
             """INSERT INTO energy_orders
                (telegram_id,product,receive_address,price_trx,price_usdt,
-                pay_method,pay_amount,status,out_trade_no,created_at,expires_at)
-               VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+                pay_method,pay_amount,status,out_trade_no,created_at,expires_at,
+                source,tx_hash)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (tid, product, receive_address, q6(price_trx),
              q6(price_usdt) if price_usdt is not None else None,
              pay_method,
              q6(pay_amount) if pay_amount is not None else None,
-             status, out_trade_no, created_at, expires_at))
+             status, out_trade_no, created_at, expires_at, source,
+             tx_hash or None))
         DB.commit()
         return cur.lastrowid
 
@@ -310,3 +333,89 @@ def update_energy_order(order_id: int, status: str, trxx_serial: str = "",
                WHERE id=?""",
             (status, trxx_serial or None, cost_sun, note or None, order_id))
         DB.commit()
+
+
+# ---------- 能量闪租（flash_rent_txs 去重 + energy_orders source='flash'）----------
+def create_flash_order(tx_hash: str, sender_address: str, amount_sun: int,
+                       product: str, price_trx: Decimal, price_usdt,
+                       out_trade_no: str, now: int):
+    """闪租认单原子落库：flash_rent_txs 主键去重 + 建 paid 能量单（telegram_id=0，
+    能量发给付款钱包 sender_address）。同一 tx 已处理返回 None，绝不重复发货。"""
+    with _lock:
+        try:
+            DB.execute(
+                "INSERT INTO flash_rent_txs(tx_hash,sender_address,amount_sun,"
+                "product,created_at) VALUES(?,?,?,?,?)",
+                (tx_hash, sender_address, amount_sun, product, now))
+        except sqlite3.IntegrityError:
+            DB.rollback()
+            return None
+        cur = DB.execute(
+            """INSERT INTO energy_orders
+               (telegram_id,product,receive_address,price_trx,price_usdt,
+                pay_method,pay_amount,status,tx_hash,out_trade_no,
+                created_at,expires_at,source)
+               VALUES(0,?,?,?,?, 'flash',?, 'paid',?,?,?,?, 'flash')""",
+            (product, sender_address, q6(price_trx),
+             q6(price_usdt) if price_usdt is not None else None,
+             q6(price_trx), tx_hash, out_trade_no, now, now))
+        order_id = cur.lastrowid
+        DB.execute("UPDATE flash_rent_txs SET order_id=? WHERE tx_hash=?",
+                   (order_id, tx_hash))
+        DB.commit()
+        return order_id
+
+
+# ---------- 地址簿（address_book）----------
+ADDRESS_BOOK_CAP = 20
+
+
+def list_address_book(tid: int):
+    rows = DB.execute(
+        "SELECT * FROM address_book WHERE telegram_id=? ORDER BY id",
+        (tid,)).fetchall()
+    return [dict(r) for r in rows]
+
+
+def _next_label(taken: set) -> str:
+    """自动标签：a-z 用完后 a1-z1、a2-z2…"""
+    suffix = 0
+    while True:
+        for c in "abcdefghijklmnopqrstuvwxyz":
+            label = c if suffix == 0 else f"{c}{suffix}"
+            if label not in taken:
+                return label
+        suffix += 1
+
+
+def add_address_book(tid: int, address: str, label: str = ""):
+    """新增地址簿条目。成功返回 dict；失败返回错误码字符串：
+    'full'（超上限）/ 'duplicate_address' / 'duplicate_label'。"""
+    with _lock:
+        rows = list_address_book(tid)
+        if any(r["address"] == address for r in rows):
+            return "duplicate_address"
+        if len(rows) >= ADDRESS_BOOK_CAP:
+            return "full"
+        taken = {r["label"] for r in rows}
+        if label:
+            if label in taken:
+                return "duplicate_label"
+        else:
+            label = _next_label(taken)
+        cur = DB.execute(
+            "INSERT INTO address_book(telegram_id,label,address) VALUES(?,?,?)",
+            (tid, label, address))
+        DB.commit()
+        return {"id": cur.lastrowid, "telegram_id": tid,
+                "label": label, "address": address}
+
+
+def delete_address_book(tid: int, entry_id: int) -> bool:
+    """仅删自己的条目；删到返回 True。"""
+    with _lock:
+        cur = DB.execute(
+            "DELETE FROM address_book WHERE id=? AND telegram_id=?",
+            (entry_id, tid))
+        DB.commit()
+        return cur.rowcount == 1

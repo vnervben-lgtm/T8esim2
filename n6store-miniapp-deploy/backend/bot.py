@@ -15,6 +15,7 @@ TRX 直付）-> 确认。TRXX 未配置时后端返回 503，机器人显示即�
 import asyncio
 import html
 import os
+import re
 from decimal import Decimal, InvalidOperation
 
 import httpx
@@ -103,10 +104,10 @@ I18N = {
         "energy_failed_paid": "⚠️ <b>发货失败</b>\n已收到你的付款，但发货失败。款项不会丢失，请联系客服 @eli881125 处理退款（订单号 <code>{order_id}</code>）。",
         "energy_expired": "⌛ <b>订单已过期</b>（30 分钟未收到付款）\n如需租能量请重新 /energy，<b>不要</b>再向旧订单金额转账。\n已转账但未到账？联系客服 @eli881125。",
         "energy_timeout": "⏳ 订单仍在处理中，请稍后用 /orders 查看，或联系客服 @eli881125（订单号 <code>{order_id}</code>）。",
-        "help": "❓ <b>帮助</b>\n━━━━━━━━━━━━━━\n/start 打开商店\n/trx 购买 TRX 币\n/energy 租波场能量\n/balance 查内部余额\n/orders 查最近订单\n/help 帮助\n━━━━━━━━━━━━━━\n💰 充值：USDT-TRC20 转到 Mini App 显示的地址，提交金额+交易哈希，等管理员确认。\n🆘 客服：@eli881125",
+        "help": "❓ <b>帮助</b>\n━━━━━━━━━━━━━━\n/start 打开商店\n/trx 购买 TRX 币\n/energy 租波场能量\n/balance 查内部余额\n/orders 查最近订单\n/flash 能量闪租\n/price 价格表\n/book 地址簿\n/help 帮助\n━━━━━━━━━━━━━━\n💰 充值：USDT-TRC20 转到 Mini App 显示的地址，提交金额+交易哈希，等管理员确认。\n🆘 客服：@eli881125",
         # 独立 TRX/能量专用机器人（mode="trx"）文案
         "welcome_trx": "⚡️ <b>TRX Energy — 租波场能量更便宜</b>\n转 USDT-TRC20 更省，别再烧 TRX！\n\n💸 直接烧 TRX：约 6.5 TRX/次\n🔋 在这里租能量：只要 <b>2.5 TRX</b> 起 — 省 60% 以上！\n━━━━━━━━━━━━━━\n🔋 <b>能量价格表</b>\n• 单笔转账（自动给 131,000，用得少退一部分）：<b>2.5 TRX</b>\n• 65,000 能量 / 1 小时：<b>2.5 TRX</b>\n• 131,000 能量 / 1 小时：<b>4.5 TRX</b>\n📌 对方已有 USDT → 65,000 就够\n📌 对方没有 USDT → 需要 131,000\n━━━━━━━━━━━━━━\n🪙 <b>买 TRX</b>：付 USDT-TRC20，自动发 TRX，价格按实时行情。\n✅ 24/7 自动发货，能量几秒到账\n✅ 无需 KYC、不连钱包、绝不索要助记词\n✅ TRX/USDT 直付，不用先充值\n👇 选择下面的服务\n🆘 客服：@eli881125",
-        "help_trx": "❓ <b>常见问题</b>\n━━━━━━━━━━━━━━\n<b>转一次 USDT 需要多少能量？</b>\n对方已有 USDT：65,000 就够。对方没有 USDT：需要 131,000。不确定就选「单笔转账」，自动给 131,000。\n\n<b>能量租到哪个钱包？</b>\n租到你自己发送 USDT 的钱包，不是对方的。填地址时填发送方地址。\n\n<b>能量多久有效？</b>\n1 小时套餐：1 小时内用。单笔转账套餐：当天内有效，用掉后回收。\n\n<b>怎么付款？</b>\n租能量可 TRX 直付或内部余额；买 TRX 可 USDT-TRC20 直付或内部余额。直付请按含全部小数的精确金额在 30 分钟内转账，系统靠金额认单、自动发货。\n\n<b>一点 TRX 都没有怎么办？</b>\n先点「购买 TRX」用 USDT 买一点 TRX，再回来租能量。\n━━━━━━━━━━━━━━\n/start 主菜单 · /trx 买 TRX · /energy 租能量\n/balance 余额 · /orders 订单\n🆘 客服：@eli881125",
+        "help_trx": "❓ <b>常见问题</b>\n━━━━━━━━━━━━━━\n<b>转一次 USDT 需要多少能量？</b>\n对方已有 USDT：65,000 就够。对方没有 USDT：需要 131,000。不确定就选「单笔转账」，自动给 131,000。\n\n<b>能量租到哪个钱包？</b>\n租到你自己发送 USDT 的钱包，不是对方的。填地址时填发送方地址。\n\n<b>能量多久有效？</b>\n1 小时套餐：1 小时内用。单笔转账套餐：当天内有效，用掉后回收。\n\n<b>怎么付款？</b>\n租能量可 TRX 直付或内部余额；买 TRX 可 USDT-TRC20 直付或内部余额。直付请按含全部小数的精确金额在 30 分钟内转账，系统靠金额认单、自动发货。\n\n<b>一点 TRX 都没有怎么办？</b>\n先点「购买 TRX」用 USDT 买一点 TRX，再回来租能量。\n━━━━━━━━━━━━━━\n/start 主菜单 · /trx 买 TRX · /energy 租能量\n/balance 余额 · /orders 订单\n/flash 闪租 · /price 价格 · /book 地址簿\n🆘 客服：@eli881125",
         "btn_balance": "💰 余额",
         "btn_orders": "🧾 订单",
         "btn_help": "❓ 帮助",
@@ -178,10 +179,10 @@ I18N = {
         "energy_failed_paid": "⚠️ <b>Delivery failed</b>\nWe received your payment but delivery failed. Your funds are safe — please contact support @eli881125 for a refund (order <code>{order_id}</code>).",
         "energy_expired": "⌛ <b>Order expired</b> (no payment within 30 minutes)\nStart again with /energy and do <b>not</b> pay the old amount.\nAlready paid but nothing arrived? Contact support @eli881125.",
         "energy_timeout": "⏳ Order still processing. Check /orders later or contact support @eli881125 (order <code>{order_id}</code>).",
-        "help": "❓ <b>Help</b>\n━━━━━━━━━━━━━━\n/start open shop\n/trx buy TRX\n/energy rent TRON energy\n/balance check balance\n/orders recent orders\n/help help\n━━━━━━━━━━━━━━\n💰 Top up: USDT-TRC20 to the address shown in the Mini App, submit amount + tx hash, wait for admin confirmation.\n🆘 Support: @eli881125",
+        "help": "❓ <b>Help</b>\n━━━━━━━━━━━━━━\n/start open shop\n/trx buy TRX\n/energy rent TRON energy\n/balance check balance\n/orders recent orders\n/flash flash rent energy\n/price price list\n/book address book\n/help help\n━━━━━━━━━━━━━━\n💰 Top up: USDT-TRC20 to the address shown in the Mini App, submit amount + tx hash, wait for admin confirmation.\n🆘 Support: @eli881125",
         # Dedicated TRX/energy bot (mode="trx") strings
         "welcome_trx": "⚡️ <b>TRX Energy — Cheap TRON Energy Rental</b>\nSend USDT-TRC20 cheaper, stop burning TRX!\n\n💸 Burning TRX directly: ~6.5 TRX per transfer\n🔋 Renting energy here: from only <b>2.5 TRX</b> — save over 60%!\n━━━━━━━━━━━━━━\n🔋 <b>ENERGY PRICE LIST</b>\n• 1 transfer (auto 131,000, partial refund if you use less): <b>2.5 TRX</b>\n• 65,000 Energy / 1 hour: <b>2.5 TRX</b>\n• 131,000 Energy / 1 hour: <b>4.5 TRX</b>\n📌 Recipient already holds USDT → 65,000 is enough\n📌 Recipient has no USDT → you need 131,000\n━━━━━━━━━━━━━━\n🪙 <b>BUY TRX</b>: pay USDT-TRC20, TRX delivered automatically, live market price.\n✅ Automatic 24/7, energy arrives in seconds\n✅ No KYC, no wallet connect, never asks for seed phrase\n✅ Pay direct with TRX/USDT, no top-up needed\n👇 Choose a service below\n🆘 Support: @eli881125",
-        "help_trx": "❓ <b>FAQ</b>\n━━━━━━━━━━━━━━\n<b>How much energy for one USDT transfer?</b>\nRecipient already holds USDT: 65,000 is enough. Recipient has no USDT: you need 131,000. Not sure? Choose \"1 transfer\" — it auto-gives 131,000.\n\n<b>Which wallet receives the energy?</b>\nYour own wallet that sends the USDT, not the recipient. Enter the sender address.\n\n<b>How long is energy valid?</b>\n1-hour packages: use within 1 hour. 1-transfer package: valid today, reclaimed after use.\n\n<b>How do I pay?</b>\nRent energy: TRX direct or internal balance. Buy TRX: USDT-TRC20 direct or internal balance. For direct payment, send the EXACT amount with all decimals within 30 minutes — we match by amount and deliver automatically.\n\n<b>I have no TRX at all?</b>\nTap \"Buy TRX\" first and buy some TRX with USDT, then come back to rent energy.\n━━━━━━━━━━━━━━\n/start main menu · /trx buy TRX · /energy rent energy\n/balance · /orders\n🆘 Support: @eli881125",
+        "help_trx": "❓ <b>FAQ</b>\n━━━━━━━━━━━━━━\n<b>How much energy for one USDT transfer?</b>\nRecipient already holds USDT: 65,000 is enough. Recipient has no USDT: you need 131,000. Not sure? Choose \"1 transfer\" — it auto-gives 131,000.\n\n<b>Which wallet receives the energy?</b>\nYour own wallet that sends the USDT, not the recipient. Enter the sender address.\n\n<b>How long is energy valid?</b>\n1-hour packages: use within 1 hour. 1-transfer package: valid today, reclaimed after use.\n\n<b>How do I pay?</b>\nRent energy: TRX direct or internal balance. Buy TRX: USDT-TRC20 direct or internal balance. For direct payment, send the EXACT amount with all decimals within 30 minutes — we match by amount and deliver automatically.\n\n<b>I have no TRX at all?</b>\nTap \"Buy TRX\" first and buy some TRX with USDT, then come back to rent energy.\n━━━━━━━━━━━━━━\n/start main menu · /trx buy TRX · /energy rent energy\n/balance · /orders\n/flash · /price · /book address book\n🆘 Support: @eli881125",
         "btn_balance": "💰 Balance",
         "btn_orders": "🧾 Orders",
         "btn_help": "❓ Help",
@@ -253,10 +254,10 @@ I18N = {
         "energy_failed_paid": "⚠️ <b>Giao thất bại</b>\nĐã nhận thanh toán nhưng giao thất bại. Tiền của bạn an toàn — vui lòng liên hệ hỗ trợ @eli881125 để hoàn tiền (đơn <code>{order_id}</code>).",
         "energy_expired": "⌛ <b>Đơn đã hết hạn</b> (không thanh toán trong 30 phút)\nHãy /energy lại và <b>đừng</b> chuyển theo số tiền cũ.\nĐã chuyển mà chưa nhận được? Liên hệ hỗ trợ @eli881125.",
         "energy_timeout": "⏳ Đơn vẫn đang xử lý. Kiểm tra /orders sau hoặc liên hệ hỗ trợ @eli881125 (đơn <code>{order_id}</code>).",
-        "help": "❓ <b>Trợ giúp</b>\n━━━━━━━━━━━━━━\n/start mở cửa hàng\n/trx mua TRX\n/energy thuê năng lượng TRON\n/balance xem số dư\n/orders đơn gần đây\n/help trợ giúp\n━━━━━━━━━━━━━━\n💰 Nạp tiền: USDT-TRC20 đến địa chỉ trong Mini App, gửi số tiền + mã giao dịch, chờ quản trị viên xác nhận.\n🆘 Hỗ trợ: @eli881125",
+        "help": "❓ <b>Trợ giúp</b>\n━━━━━━━━━━━━━━\n/start mở cửa hàng\n/trx mua TRX\n/energy thuê năng lượng TRON\n/balance xem số dư\n/orders đơn gần đây\n/flash thuê nhanh\n/price bảng giá\n/book sổ địa chỉ\n/help trợ giúp\n━━━━━━━━━━━━━━\n💰 Nạp tiền: USDT-TRC20 đến địa chỉ trong Mini App, gửi số tiền + mã giao dịch, chờ quản trị viên xác nhận.\n🆘 Hỗ trợ: @eli881125",
         # Bot TRX/năng lượng riêng (mode="trx")
         "welcome_trx": "⚡️ <b>TRX Energy — Thuê Năng Lượng Giá Rẻ</b>\nChuyển USDT-TRC20 rẻ hơn, không đốt TRX!\n\n💸 Đốt TRX trực tiếp: ~6.5 TRX/lần chuyển\n🔋 Thuê năng lượng tại đây: chỉ từ <b>2.5 TRX</b> — tiết kiệm hơn 60%!\n━━━━━━━━━━━━━━\n🔋 <b>BẢNG GIÁ NĂNG LƯỢNG</b>\n• 1 lần chuyển (tự động cấp 131.000, dùng ít hoàn một phần): <b>2.5 TRX</b>\n• 65.000 Energy / 1 giờ: <b>2.5 TRX</b>\n• 131.000 Energy / 1 giờ: <b>4.5 TRX</b>\n📌 Người nhận đã có USDT → 65.000 là đủ\n📌 Người nhận chưa có USDT → cần 131.000\n━━━━━━━━━━━━━━\n🪙 <b>MUA TRX</b>: trả USDT-TRC20, nhận TRX tự động, giá cập nhật theo thị trường.\n✅ Tự động 24/7, năng lượng về trong vài giây\n✅ Không KYC, không kết nối ví, không bao giờ hỏi seed phrase\n✅ Trả trực tiếp bằng TRX/USDT, không cần nạp trước\n👇 Chọn dịch vụ bên dưới\n🆘 Hỗ trợ: @eli881125",
-        "help_trx": "❓ <b>Câu hỏi thường gặp</b>\n━━━━━━━━━━━━━━\n<b>Chuyển 1 lần USDT cần bao nhiêu năng lượng?</b>\nNgười nhận đã có USDT: 65.000 là đủ. Người nhận chưa có USDT: cần 131.000. Không chắc thì chọn \"1 lần chuyển\" — tự động cấp 131.000.\n\n<b>Năng lượng về ví nào?</b>\nVề ví của bạn dùng để gửi USDT, không phải ví người nhận. Khi điền địa chỉ hãy điền địa chỉ ví gửi.\n\n<b>Năng lượng có hiệu lực bao lâu?</b>\nGói 1 giờ: dùng trong 1 giờ. Gói 1 lần chuyển: hiệu lực trong hôm nay, dùng xong sẽ thu hồi.\n\n<b>Thanh toán thế nào?</b>\nThuê năng lượng: trả TRX trực tiếp hoặc số dư nội bộ. Mua TRX: trả USDT-TRC20 trực tiếp hoặc số dư nội bộ. Khi trả trực tiếp, hãy chuyển ĐÚNG số tiền gồm mọi số thập phân trong 30 phút — hệ thống nhận đơn theo số tiền và giao tự động.\n\n<b>Chưa có TRX nào thì sao?</b>\nNhấn \"Mua TRX\" trước, dùng USDT mua ít TRX rồi quay lại thuê năng lượng.\n━━━━━━━━━━━━━━\n/start menu chính · /trx mua TRX · /energy thuê năng lượng\n/balance số dư · /orders đơn hàng\n🆘 Hỗ trợ: @eli881125",
+        "help_trx": "❓ <b>Câu hỏi thường gặp</b>\n━━━━━━━━━━━━━━\n<b>Chuyển 1 lần USDT cần bao nhiêu năng lượng?</b>\nNgười nhận đã có USDT: 65.000 là đủ. Người nhận chưa có USDT: cần 131.000. Không chắc thì chọn \"1 lần chuyển\" — tự động cấp 131.000.\n\n<b>Năng lượng về ví nào?</b>\nVề ví của bạn dùng để gửi USDT, không phải ví người nhận. Khi điền địa chỉ hãy điền địa chỉ ví gửi.\n\n<b>Năng lượng có hiệu lực bao lâu?</b>\nGói 1 giờ: dùng trong 1 giờ. Gói 1 lần chuyển: hiệu lực trong hôm nay, dùng xong sẽ thu hồi.\n\n<b>Thanh toán thế nào?</b>\nThuê năng lượng: trả TRX trực tiếp hoặc số dư nội bộ. Mua TRX: trả USDT-TRC20 trực tiếp hoặc số dư nội bộ. Khi trả trực tiếp, hãy chuyển ĐÚNG số tiền gồm mọi số thập phân trong 30 phút — hệ thống nhận đơn theo số tiền và giao tự động.\n\n<b>Chưa có TRX nào thì sao?</b>\nNhấn \"Mua TRX\" trước, dùng USDT mua ít TRX rồi quay lại thuê năng lượng.\n━━━━━━━━━━━━━━\n/start menu chính · /trx mua TRX · /energy thuê năng lượng\n/balance số dư · /orders đơn hàng\n/flash thuê nhanh · /price bảng giá · /book sổ địa chỉ\n🆘 Hỗ trợ: @eli881125",
         "btn_balance": "💰 Số dư",
         "btn_orders": "🧾 Đơn hàng",
         "btn_help": "❓ Hướng dẫn",
@@ -272,6 +273,89 @@ I18N = {
         "query_failed": "⚠️ Truy vấn thất bại: {error}\nVui lòng thử lại sau, hoặc liên hệ hỗ trợ @eli881125.",
     },
 }
+
+# ---------- Batch 1 新功能文案（闪租/价格/地址簿/发地址下单）----------
+I18N["zh"].update({
+    "btn_flash": "🚀 能量闪租",
+    "btn_price": "📈 价格",
+    "btn_book": "📒 地址簿",
+    "flash_page": "🚀 <b>能量闪租 — 不用点按钮，转账就发能量</b>\n━━━━━━━━━━━━━━\n1️⃣ 用你<b>自己的钱包</b>转精确金额 TRX 到闪租地址\n2️⃣ 系统自动认单，几秒内委托能量\n3️⃣ 能量发到<b>付款的钱包</b>，直接转 USDT\n━━━━━━━━━━━━━━\n💰 <b>档位（金额必须精确）</b>\n• 转 <b>{tier1} TRX</b> → 单笔转账能量（131,000，对方无 U 也够）\n• 转 <b>{tier2} TRX</b> → 131,000 能量 / 1 小时\n\n📥 闪租地址（点按复制）：\n<code>{address}</code>\n━━━━━━━━━━━━━━\n⚠️ 必须用自己的钱包付（TronLink/Trust Wallet 等），<b>不要从交易所转</b>——能量会发到付款地址，交易所转的能量归交易所。\n⚠️ 金额不对不会自动发货，请按档位精确转账。\n🆘 客服：@eli881125",
+    "flash_disabled": "🚀 <b>能量闪租暂未开通</b>，请先用 /energy 租能量。\n🆘 客服：@eli881125",
+    "price_page": "📈 <b>当前价格</b>\n━━━━━━━━━━━━━━\n🔋 <b>租能量</b>（直接烧 TRX 约 6.5 TRX/次，租只要）：\n• ⚡️ 单笔转账：<b>{transfer} TRX</b>\n• 🔋 65,000 能量/1小时：<b>{p65} TRX</b>\n• 🔋 131,000 能量/1小时：<b>{p131} TRX</b>\n🚀 闪租同价：转 {transfer} / {p131} TRX 到闪租地址自动发能量（/flash 看地址）\n━━━━━━━━━━━━━━\n🪙 <b>买 TRX</b>：付 USDT-TRC20，价格按实时行情，下单确认页显示最终报价。{rate_part}\n👇 /energy 租能量 · /trx 买 TRX · /flash 闪租",
+    "price_rate_part": "\n💱 当前汇率：1 TRX ≈ <b>{rate} USDT</b>",
+    "book_title": "📒 <b>地址簿</b>（{count}/{cap}）\n━━━━━━━━━━━━━━\n点一个地址快速下单 👇\n💡 也可以直接把波场地址发给我下单。",
+    "book_empty": "📒 <b>地址簿是空的</b>（0/{cap}）\n━━━━━━━━━━━━━━\n存下常用钱包地址，下次点一下就能租能量/买 TRX，不用再粘贴。\n💡 也可以直接把波场地址发给我下单。",
+    "book_add_btn": "➕ 添加地址",
+    "book_add_prompt": "➕ <b>添加地址</b>\n请输入波场地址（T 开头 34 位），可带标签，例：\n<code>Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code>\n<code>Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx wallet1</code>\n不带标签自动编 a/b/c…",
+    "book_added": "✅ <b>已存入地址簿</b>\n📒 标签：<b>{label}</b>\n<code>{address}</code>\n发 /book 随时快速下单。",
+    "book_deleted": "🗑 已删除地址簿条目 <b>{label}</b>。",
+    "book_full": "⚠️ 地址簿已满（上限 {cap} 个），先删掉不用的再添加。",
+    "book_dup": "⚠️ 这个地址已经在地址簿里了。",
+    "book_label_dup": "⚠️ 标签已被占用，换一个标签或不带标签自动编号。",
+    "book_invalid_label": "⚠️ 标签须为 1-16 位字母/数字/_/-，请重新输入地址（可不带标签）：",
+    "book_not_found": "⚠️ 这个地址簿条目不存在了，发 /book 刷新。",
+    "book_action": "📒 <b>{label}</b>\n<code>{address}</code>\n━━━━━━━━━━━━━━\n要对这个地址做什么？👇",
+    "book_rent": "🔋 给它租能量",
+    "book_buy": "🪙 给它买 TRX",
+    "book_delete": "🗑 删除",
+    "book_save": "📒 存入地址簿",
+    "addr_action": "📍 <b>{address}</b>\n━━━━━━━━━━━━━━\n要对这个地址做什么？👇\n🔋 租能量：能量发到这个钱包（发送 USDT 的钱包）\n🪙 买 TRX：TRX 发到这个钱包",
+    "addr_invalid": "⚠️ 这个地址看起来像波场地址，但校验和不对，可能是复制少了字符。请核对后重新发送完整地址（T 开头 34 位）。",
+})
+I18N["en"].update({
+    "btn_flash": "🚀 Flash Rent",
+    "btn_price": "📈 Prices",
+    "btn_book": "📒 Address Book",
+    "flash_page": "🚀 <b>Flash Rent — no buttons, just transfer TRX</b>\n━━━━━━━━━━━━━━\n1️⃣ Send the exact TRX amount from <b>your own wallet</b> to the flash address\n2️⃣ We match it automatically and delegate energy in seconds\n3️⃣ Energy goes to <b>the paying wallet</b> — send your USDT right away\n━━━━━━━━━━━━━━\n💰 <b>Tiers (exact amount required)</b>\n• Send <b>{tier1} TRX</b> → 1-transfer energy (131,000, enough even if recipient has no USDT)\n• Send <b>{tier2} TRX</b> → 131,000 Energy / 1 hour\n\n📥 Flash address (tap to copy):\n<code>{address}</code>\n━━━━━━━━━━━━━━\n⚠️ Pay from your OWN wallet (TronLink/Trust Wallet etc.), <b>NOT from an exchange</b> — energy goes to the paying address, so exchange payments give energy to the exchange.\n⚠️ Wrong amount cannot be delivered automatically. Send the exact tier amount.\n🆘 Support: @eli881125",
+    "flash_disabled": "🚀 <b>Flash rent is not available yet.</b> Please use /energy meanwhile.\n🆘 Support: @eli881125",
+    "price_page": "📈 <b>Current prices</b>\n━━━━━━━━━━━━━━\n🔋 <b>Rent energy</b> (burning TRX costs ~6.5 TRX/transfer, renting costs):\n• ⚡️ 1 transfer: <b>{transfer} TRX</b>\n• 🔋 65,000 Energy/1h: <b>{p65} TRX</b>\n• 🔋 131,000 Energy/1h: <b>{p131} TRX</b>\n🚀 Flash rent, same price: send {transfer} / {p131} TRX to the flash address (see /flash)\n━━━━━━━━━━━━━━\n🪙 <b>Buy TRX</b>: pay USDT-TRC20, live market price, final quote on the confirm screen.{rate_part}\n👇 /energy rent · /trx buy · /flash flash rent",
+    "price_rate_part": "\n💱 Rate now: 1 TRX ≈ <b>{rate} USDT</b>",
+    "book_title": "📒 <b>Address book</b> ({count}/{cap})\n━━━━━━━━━━━━━━\nTap an address to order fast 👇\n💡 You can also just send me a Tron address to order.",
+    "book_empty": "📒 <b>Your address book is empty</b> (0/{cap})\n━━━━━━━━━━━━━━\nSave your usual wallets and order in one tap next time — no pasting.\n💡 You can also just send me a Tron address to order.",
+    "book_add_btn": "➕ Add address",
+    "book_add_prompt": "➕ <b>Add address</b>\nSend a Tron address (starts with T, 34 chars), optional label, e.g.:\n<code>Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code>\n<code>Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx wallet1</code>\nNo label = auto a/b/c…",
+    "book_added": "✅ <b>Saved to address book</b>\n📒 Label: <b>{label}</b>\n<code>{address}</code>\nSend /book anytime to order fast.",
+    "book_deleted": "🗑 Deleted address book entry <b>{label}</b>.",
+    "book_full": "⚠️ Address book is full (max {cap}). Delete unused ones first.",
+    "book_dup": "⚠️ This address is already in your address book.",
+    "book_label_dup": "⚠️ That label is taken. Use another label, or none for auto-numbering.",
+    "book_invalid_label": "⚠️ Label must be 1-16 chars of letters/digits/_/-. Send the address again (label optional):",
+    "book_not_found": "⚠️ That entry no longer exists. Send /book to refresh.",
+    "book_action": "📒 <b>{label}</b>\n<code>{address}</code>\n━━━━━━━━━━━━━━\nWhat do you want to do with this address? 👇",
+    "book_rent": "🔋 Rent energy here",
+    "book_buy": "🪙 Buy TRX here",
+    "book_delete": "🗑 Delete",
+    "book_save": "📒 Save to address book",
+    "addr_action": "📍 <b>{address}</b>\n━━━━━━━━━━━━━━\nWhat do you want to do with this address? 👇\n🔋 Rent energy: energy goes to this wallet (your USDT-sending wallet)\n🪙 Buy TRX: TRX is sent to this wallet",
+    "addr_invalid": "⚠️ That looks like a Tron address but the checksum is wrong — maybe a character is missing. Please check and send the full address again (starts with T, 34 chars).",
+})
+I18N["vi"].update({
+    "btn_flash": "🚀 Thuê Nhanh",
+    "btn_price": "📈 Bảng Giá",
+    "btn_book": "📒 Sổ Địa Chỉ",
+    "flash_page": "🚀 <b>Thuê Nhanh — không cần bấm nút, chuyển TRX là có năng lượng</b>\n━━━━━━━━━━━━━━\n1️⃣ Chuyển đúng số TRX từ <b>ví của bạn</b> đến địa chỉ thuê nhanh\n2️⃣ Hệ thống tự nhận đơn, ủy quyền năng lượng trong vài giây\n3️⃣ Năng lượng về <b>ví đã thanh toán</b> — chuyển USDT ngay\n━━━━━━━━━━━━━━\n💰 <b>Mức giá (phải chuyển đúng số)</b>\n• Chuyển <b>{tier1} TRX</b> → năng lượng 1 lần chuyển (131.000, người nhận chưa có USDT vẫn đủ)\n• Chuyển <b>{tier2} TRX</b> → 131.000 Energy / 1 giờ\n\n📥 Địa chỉ thuê nhanh (nhấn để copy):\n<code>{address}</code>\n━━━━━━━━━━━━━━\n⚠️ Trả từ ví CỦA BẠN (TronLink/Trust Wallet...), <b>KHÔNG chuyển từ sàn</b> — năng lượng về địa chỉ thanh toán, chuyển từ sàn thì năng lượng thuộc về sàn.\n⚠️ Sai số tiền sẽ không giao tự động được. Hãy chuyển đúng mức giá.\n🆘 Hỗ trợ: @eli881125",
+    "flash_disabled": "🚀 <b>Thuê nhanh chưa mở.</b> Bạn dùng /energy trước nhé.\n🆘 Hỗ trợ: @eli881125",
+    "price_page": "📈 <b>Bảng giá hiện tại</b>\n━━━━━━━━━━━━━━\n🔋 <b>Thuê năng lượng</b> (đốt TRX tốn ~6.5 TRX/lần, thuê chỉ):\n• ⚡️ 1 lần chuyển: <b>{transfer} TRX</b>\n• 🔋 65.000 Energy/1h: <b>{p65} TRX</b>\n• 🔋 131.000 Energy/1h: <b>{p131} TRX</b>\n🚀 Thuê nhanh cùng giá: chuyển {transfer} / {p131} TRX đến địa chỉ thuê nhanh (xem /flash)\n━━━━━━━━━━━━━━\n🪙 <b>Mua TRX</b>: trả USDT-TRC20, giá theo thị trường, báo giá cuối ở màn hình xác nhận.{rate_part}\n👇 /energy thuê · /trx mua · /flash thuê nhanh",
+    "price_rate_part": "\n💱 Tỷ giá hiện tại: 1 TRX ≈ <b>{rate} USDT</b>",
+    "book_title": "📒 <b>Sổ địa chỉ</b> ({count}/{cap})\n━━━━━━━━━━━━━━\nNhấn một địa chỉ để đặt nhanh 👇\n💡 Bạn cũng có thể gửi thẳng địa chỉ Tron cho tôi để đặt hàng.",
+    "book_empty": "📒 <b>Sổ địa chỉ đang trống</b> (0/{cap})\n━━━━━━━━━━━━━━\nLưu ví thường dùng để lần sau đặt hàng một chạm, không cần dán lại.\n💡 Bạn cũng có thể gửi thẳng địa chỉ Tron cho tôi để đặt hàng.",
+    "book_add_btn": "➕ Thêm địa chỉ",
+    "book_add_prompt": "➕ <b>Thêm địa chỉ</b>\nGửi địa chỉ Tron (bắt đầu bằng T, 34 ký tự), có thể kèm nhãn, ví dụ:\n<code>Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code>\n<code>Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx wallet1</code>\nKhông nhãn = tự đánh a/b/c…",
+    "book_added": "✅ <b>Đã lưu vào sổ địa chỉ</b>\n📒 Nhãn: <b>{label}</b>\n<code>{address}</code>\nGửi /book bất cứ lúc nào để đặt nhanh.",
+    "book_deleted": "🗑 Đã xóa mục sổ địa chỉ <b>{label}</b>.",
+    "book_full": "⚠️ Sổ địa chỉ đã đầy (tối đa {cap}). Hãy xóa bớt mục không dùng trước.",
+    "book_dup": "⚠️ Địa chỉ này đã có trong sổ địa chỉ rồi.",
+    "book_label_dup": "⚠️ Nhãn này đã được dùng. Hãy dùng nhãn khác, hoặc không nhãn để tự đánh số.",
+    "book_invalid_label": "⚠️ Nhãn phải gồm 1-16 ký tự chữ/số/_/-. Gửi lại địa chỉ (nhãn tùy chọn):",
+    "book_not_found": "⚠️ Mục này không còn tồn tại. Gửi /book để làm mới.",
+    "book_action": "📒 <b>{label}</b>\n<code>{address}</code>\n━━━━━━━━━━━━━━\nBạn muốn làm gì với địa chỉ này? 👇",
+    "book_rent": "🔋 Thuê năng lượng cho ví này",
+    "book_buy": "🪙 Mua TRX cho ví này",
+    "book_delete": "🗑 Xóa",
+    "book_save": "📒 Lưu vào sổ địa chỉ",
+    "addr_action": "📍 <b>{address}</b>\n━━━━━━━━━━━━━━\nBạn muốn làm gì với địa chỉ này? 👇\n🔋 Thuê năng lượng: năng lượng về ví này (ví gửi USDT của bạn)\n🪙 Mua TRX: TRX gửi đến ví này",
+    "addr_invalid": "⚠️ Địa chỉ này trông giống địa chỉ Tron nhưng sai checksum — có thể thiếu ký tự. Vui lòng kiểm tra và gửi lại địa chỉ đầy đủ (bắt đầu bằng T, 34 ký tự).",
+})
 
 
 def _lang(update: Update) -> str:
@@ -336,14 +420,20 @@ def _start_keyboard(update: Update, mode: str) -> InlineKeyboardMarkup:
     if mode == "trx":
         # 独立 TRX/能量机器人：无商店 Mini App 按钮
         return InlineKeyboardMarkup([
-            [InlineKeyboardButton(t(update, "rent_energy"),
-                                  callback_data="energy_start"),
-             InlineKeyboardButton(t(update, "buy_trx"), callback_data="trx_start")],
-            [InlineKeyboardButton(t(update, "btn_balance"),
+            [InlineKeyboardButton(t(update, "btn_flash"),
+                                  callback_data="menu_flash"),
+             InlineKeyboardButton(t(update, "rent_energy"),
+                                  callback_data="energy_start")],
+            [InlineKeyboardButton(t(update, "buy_trx"), callback_data="trx_start"),
+             InlineKeyboardButton(t(update, "btn_price"),
+                                  callback_data="menu_price")],
+            [InlineKeyboardButton(t(update, "btn_book"),
+                                  callback_data="menu_book"),
+             InlineKeyboardButton(t(update, "btn_balance"),
                                   callback_data="menu_balance"),
              InlineKeyboardButton(t(update, "btn_orders"),
-                                  callback_data="menu_orders"),
-             InlineKeyboardButton(t(update, "btn_help"),
+                                  callback_data="menu_orders")],
+            [InlineKeyboardButton(t(update, "btn_help"),
                                   callback_data="menu_help")],
         ])
     return InlineKeyboardMarkup([
@@ -416,8 +506,11 @@ def _cancel_kb(update: Update, prefix: str = "trx"):
                                callback_data=f"{prefix}_cancel")]])
 
 
-async def trx_start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+async def trx_start(update: Update, ctx: ContextTypes.DEFAULT_TYPE,
+                    keep_preset: bool = False):
     ctx.user_data.pop("trx", None)
+    if not keep_preset:  # 普通入口清掉旧预填；地址簿/发地址入口保留
+        ctx.user_data.pop("preset_address", None)
     rows = [[InlineKeyboardButton(f"🪙 {n} TRX", callback_data=f"trx_pkg_{n}")
              for n in TRX_PACKAGES[:2]],
             [InlineKeyboardButton(f"🪙 {n} TRX", callback_data=f"trx_pkg_{n}")
@@ -443,6 +536,10 @@ async def trx_package(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
                                    reply_markup=_cancel_kb(update))
         return CUSTOM
     ctx.user_data["trx"] = {"coin_amount": choice}
+    preset = ctx.user_data.pop("preset_address", None)
+    if preset:  # 地址簿/发地址预填：跳过地址输入直接报价
+        ctx.user_data["trx"]["to_address"] = preset
+        return await _trx_quote_and_show(update, ctx, q.message)
     await q.message.reply_text(t(update, "enter_address"),
                                reply_markup=_cancel_kb(update))
     return ADDRESS
@@ -460,6 +557,10 @@ async def trx_custom_amount(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
                                         reply_markup=_cancel_kb(update))
         return CUSTOM
     ctx.user_data["trx"] = {"coin_amount": format(amount.normalize(), "f")}
+    preset = ctx.user_data.pop("preset_address", None)
+    if preset:
+        ctx.user_data["trx"]["to_address"] = preset
+        return await _trx_quote_and_show(update, ctx, update.message)
     await update.message.reply_text(t(update, "enter_address"),
                                     reply_markup=_cancel_kb(update))
     return ADDRESS
@@ -487,19 +588,26 @@ async def trx_address(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         return ADDRESS
     d = ctx.user_data.setdefault("trx", {})
     d["to_address"] = address
+    return await _trx_quote_and_show(update, ctx, update.message)
+
+
+async def _trx_quote_and_show(update: Update, ctx: ContextTypes.DEFAULT_TYPE,
+                              message):
+    d = ctx.user_data["trx"]
+    address = d["to_address"]
     try:
         status, data = await _api(update, "POST", "/api/trx/quote",
                                   {"coin_amount": d["coin_amount"],
                                    "to_address": address})
     except Exception as e:
-        await update.message.reply_text(t(update, "quote_failed", error=str(e)))
+        await message.reply_text(t(update, "quote_failed", error=str(e)))
         return ConversationHandler.END
     if status != 200:
-        await update.message.reply_text(
+        await message.reply_text(
             t(update, "quote_failed", error=_err_text(data)))
         return ConversationHandler.END
     d["sell_price"] = data["sell_price"]
-    return await _show_quote(update, ctx, update.message)
+    return await _show_quote(update, ctx, message)
 
 
 async def trx_pay_method(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
@@ -617,6 +725,7 @@ async def trx_confirm(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 async def trx_cancel(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     ctx.user_data.pop("trx", None)
+    ctx.user_data.pop("preset_address", None)
     if update.callback_query:
         await update.callback_query.answer()
         await update.callback_query.message.reply_text(t(update, "cancelled"))
@@ -630,8 +739,11 @@ def _trim_price(s: str) -> str:
     return s.rstrip("0").rstrip(".") if "." in s else s
 
 
-async def energy_start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+async def energy_start(update: Update, ctx: ContextTypes.DEFAULT_TYPE,
+                       keep_preset: bool = False):
     ctx.user_data.pop("energy", None)
+    if not keep_preset:
+        ctx.user_data.pop("preset_address", None)
     message = (update.callback_query.message if update.callback_query
                else update.message)
     if update.callback_query:
@@ -665,6 +777,10 @@ async def energy_package(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     q = update.callback_query
     await q.answer()
     ctx.user_data["energy"]["product"] = q.data.removeprefix("energy_pkg_")
+    preset = ctx.user_data.pop("preset_address", None)
+    if preset:  # 地址簿/发地址预填：跳过地址输入直接报价
+        ctx.user_data["energy"]["receive_address"] = preset
+        return await _energy_show_quote(update, ctx, q.message)
     await q.message.reply_text(t(update, "energy_enter_address"),
                                reply_markup=_cancel_kb(update, "energy"))
     return E_ADDRESS
@@ -835,6 +951,7 @@ async def energy_confirm(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 async def energy_cancel(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     ctx.user_data.pop("energy", None)
+    ctx.user_data.pop("preset_address", None)
     if update.callback_query:
         await update.callback_query.answer()
         await update.callback_query.message.reply_text(t(update, "cancelled"))
@@ -843,36 +960,323 @@ async def energy_cancel(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     return ConversationHandler.END
 
 
+# ---------- Batch 1：闪租 / 价格 / 地址簿 / 发地址下单 ----------
+BOOK_ADD = 10  # 地址簿添加对话状态
+
+
+def _short_addr(address: str) -> str:
+    return f"{address[:6]}…{address[-4:]}" if len(address) > 12 else address
+
+
+async def flash_page(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    if update.callback_query:
+        await update.callback_query.answer()
+    try:
+        status, data = await _api(update, "GET", "/api/flash/info")
+    except Exception as e:
+        await update.effective_message.reply_text(
+            t(update, "query_failed", error=str(e)))
+        return
+    if status != 200 or not data.get("enabled"):
+        await update.effective_message.reply_text(t(update, "flash_disabled"))
+        return
+    tiers = {x["product"]: x["amount_trx"] for x in data.get("tiers", [])}
+    await update.effective_message.reply_text(t(
+        update, "flash_page",
+        tier1=_trim_price(tiers.get("transfer", "2.5")),
+        tier2=_trim_price(tiers.get("131k", "4.5")),
+        address=data.get("address", "")))
+
+
+async def price_page(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    if update.callback_query:
+        await update.callback_query.answer()
+    try:
+        status, data = await _api(update, "GET", "/api/energy/products")
+    except Exception as e:
+        await update.effective_message.reply_text(
+            t(update, "query_failed", error=str(e)))
+        return
+    if status == 503:
+        await update.effective_message.reply_text(t(update, "energy_coming_soon"))
+        return
+    if status != 200:
+        await update.effective_message.reply_text(
+            t(update, "query_failed", error=_err_text(data)))
+        return
+    items = {i["product"]: i for i in data.get("items", [])}
+    rate = data.get("trx_usdt_rate")
+    rate_part = (t(update, "price_rate_part", rate=_trim_price(rate))
+                 if rate else "")
+    await update.effective_message.reply_text(t(
+        update, "price_page",
+        transfer=_trim_price(items.get("transfer", {}).get("price_trx", "2.5")),
+        p65=_trim_price(items.get("65k", {}).get("price_trx", "2.5")),
+        p131=_trim_price(items.get("131k", {}).get("price_trx", "4.5")),
+        rate_part=rate_part))
+
+
+async def _book_items(update: Update):
+    status, data = await _api(update, "GET", "/api/address-book")
+    if status != 200:
+        return None, data
+    return data.get("items", []), data
+
+
+async def book_list(update: Update, ctx: ContextTypes.DEFAULT_TYPE,
+                    answer: bool = True):
+    if update.callback_query and answer:
+        await update.callback_query.answer()
+    try:
+        items, data = await _book_items(update)
+    except Exception as e:
+        await update.effective_message.reply_text(
+            t(update, "query_failed", error=str(e)))
+        return
+    if items is None:
+        await update.effective_message.reply_text(
+            t(update, "query_failed", error=_err_text(data)))
+        return
+    cap = data.get("cap", 20)
+    rows = [[InlineKeyboardButton(
+        f"📒 {i['label']} · {_short_addr(i['address'])}",
+        callback_data=f"book_open_{i['id']}")] for i in items]
+    rows.append([InlineKeyboardButton(t(update, "book_add_btn"),
+                                      callback_data="book_add")])
+    text = (t(update, "book_title", count=len(items), cap=cap) if items
+            else t(update, "book_empty", cap=cap))
+    await update.effective_message.reply_text(
+        text, reply_markup=InlineKeyboardMarkup(rows))
+
+
+async def book_open(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    q = update.callback_query
+    await q.answer()
+    entry_id = int(q.data.removeprefix("book_open_"))
+    try:
+        items, _ = await _book_items(update)
+    except Exception as e:
+        await q.message.reply_text(t(update, "query_failed", error=str(e)))
+        return
+    entry = next((i for i in (items or []) if i["id"] == entry_id), None)
+    if not entry:
+        await q.message.reply_text(t(update, "book_not_found"))
+        return
+    kb = InlineKeyboardMarkup([
+        [InlineKeyboardButton(t(update, "book_rent"),
+                              callback_data=f"book_rent_{entry_id}"),
+         InlineKeyboardButton(t(update, "book_buy"),
+                              callback_data=f"book_buy_{entry_id}")],
+        [InlineKeyboardButton(t(update, "book_delete"),
+                              callback_data=f"book_del_{entry_id}"),
+         InlineKeyboardButton(t(update, "btn_book"),
+                              callback_data="menu_book")],
+    ])
+    await q.message.reply_text(
+        t(update, "book_action", label=entry["label"],
+          address=entry["address"]), reply_markup=kb)
+
+
+async def book_delete(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    q = update.callback_query
+    await q.answer()
+    entry_id = int(q.data.removeprefix("book_del_"))
+    try:
+        items, _ = await _book_items(update)
+        entry = next((i for i in (items or []) if i["id"] == entry_id), None)
+        status, data = await _api(update, "DELETE",
+                                  f"/api/address-book/{entry_id}")
+    except Exception as e:
+        await q.message.reply_text(t(update, "query_failed", error=str(e)))
+        return
+    if status != 200:
+        await q.message.reply_text(t(update, "book_not_found"))
+        return
+    await q.message.reply_text(t(
+        update, "book_deleted",
+        label=entry["label"] if entry else str(entry_id)))
+    await book_list(update, ctx, answer=False)
+
+
+async def _book_save(update: Update, address: str, label: str = ""):
+    """存地址簿并回复结果。返回 True=已存，False=失败（已回复原因）。"""
+    try:
+        status, data = await _api(update, "POST", "/api/address-book",
+                                  {"address": address, "label": label})
+    except Exception as e:
+        await update.effective_message.reply_text(
+            t(update, "query_failed", error=str(e)))
+        return False
+    if status == 200:
+        await update.effective_message.reply_text(t(
+            update, "book_added", label=data["label"], address=data["address"]))
+        return True
+    err = _err_text(data)
+    if "duplicate_address" in err:
+        key, kw = "book_dup", {}
+    elif "duplicate_label" in err:
+        key, kw = "book_label_dup", {}
+    elif "invalid_label" in err:
+        key, kw = "book_invalid_label", {}
+    elif "full" in err:
+        key, kw = "book_full", {"cap": 20}
+    elif "invalid_address" in err:
+        key, kw = "addr_invalid", {}
+    else:
+        await update.effective_message.reply_text(
+            t(update, "query_failed", error=err))
+        return False
+    await update.effective_message.reply_text(t(update, key, **kw))
+    return False
+
+
+async def act_save(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    q = update.callback_query
+    await q.answer()
+    address = q.data.removeprefix("act_save_")
+    if valid_tron_address(address):
+        await _book_save(update, address)
+
+
+async def book_add_start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    q = update.callback_query
+    await q.answer()
+    await q.message.reply_text(t(update, "book_add_prompt"),
+                               reply_markup=_cancel_kb(update, "book"))
+    return BOOK_ADD
+
+
+async def book_add_input(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    parts = (update.message.text or "").strip().split()
+    if not parts or not valid_tron_address(parts[0]):
+        await update.message.reply_text(t(update, "addr_invalid"),
+                                        reply_markup=_cancel_kb(update, "book"))
+        return BOOK_ADD
+    label = parts[1] if len(parts) > 1 else ""
+    if label and not re.fullmatch(r"[A-Za-z0-9_-]{1,16}", label):
+        await update.message.reply_text(t(update, "book_invalid_label"),
+                                        reply_markup=_cancel_kb(update, "book"))
+        return BOOK_ADD
+    await _book_save(update, parts[0], label)
+    return ConversationHandler.END
+
+
+async def book_cancel(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    if update.callback_query:
+        await update.callback_query.answer()
+        await update.callback_query.message.reply_text(t(update, "cancelled"))
+    else:
+        await update.message.reply_text(t(update, "cancelled"))
+    return ConversationHandler.END
+
+
+async def _preset_from_callback(update: Update, data: str, prefixes):
+    """act_*/book_* 回调 -> 预填地址。act 带完整地址；book 带条目 id 查后端。"""
+    for prefix in prefixes:
+        if not data.startswith(prefix):
+            continue
+        rest = data[len(prefix):]
+        if prefix.startswith("act_"):
+            return rest if valid_tron_address(rest) else None
+        try:
+            items, _ = await _book_items(update)
+        except Exception:
+            return None
+        entry = next((i for i in (items or []) if str(i["id"]) == rest), None)
+        return entry["address"] if entry else None
+    return None
+
+
+async def trx_start_preset(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    address = await _preset_from_callback(
+        update, update.callback_query.data, ("act_trx_", "book_buy_"))
+    if not address:
+        await update.callback_query.answer()
+        await update.callback_query.message.reply_text(
+            t(update, "book_not_found"))
+        return ConversationHandler.END
+    ctx.user_data["preset_address"] = address
+    return await trx_start(update, ctx, keep_preset=True)
+
+
+async def energy_start_preset(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    address = await _preset_from_callback(
+        update, update.callback_query.data, ("act_energy_", "book_rent_"))
+    if not address:
+        await update.callback_query.answer()
+        await update.callback_query.message.reply_text(
+            t(update, "book_not_found"))
+        return ConversationHandler.END
+    ctx.user_data["preset_address"] = address
+    return await energy_start(update, ctx, keep_preset=True)
+
+
+_ADDR_LIKE_RE = re.compile(r"^T[1-9A-HJ-NP-Za-km-z]{30,40}$")
+
+
+async def address_message(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    """直接发波场地址 -> 下单菜单（注册在所有对话/命令之后，对话内输入优先）。
+    地址像但校验和不对 -> 温和提示；其他文本不回复，避免刷屏。"""
+    text = (update.message.text or "").strip()
+    if valid_tron_address(text):
+        kb = InlineKeyboardMarkup([
+            [InlineKeyboardButton(t(update, "book_rent"),
+                                  callback_data=f"act_energy_{text}"),
+             InlineKeyboardButton(t(update, "book_buy"),
+                                  callback_data=f"act_trx_{text}")],
+            [InlineKeyboardButton(t(update, "book_save"),
+                                  callback_data=f"act_save_{text}")],
+        ])
+        await update.message.reply_text(
+            t(update, "addr_action", address=text), reply_markup=kb)
+    elif _ADDR_LIKE_RE.match(text):
+        await update.message.reply_text(t(update, "addr_invalid"))
+
+
 # ---------- 命令菜单（启动时自动配置，免手动 /setcommands） ----------
 # 键为 language_code（None = 默认），值为 [(command, description), ...]
 COMMANDS = {
     "store": {
         None: [("start", "Open store"), ("trx", "Buy TRX"),
                ("energy", "Rent TRON energy"), ("balance", "My balance"),
-               ("orders", "My orders"), ("help", "Help")],
+               ("orders", "My orders"), ("flash", "Flash rent energy"),
+               ("price", "Price list"), ("book", "Address book"),
+               ("help", "Help")],
         "en": [("start", "Open store"), ("trx", "Buy TRX"),
                ("energy", "Rent TRON energy"), ("balance", "My balance"),
-               ("orders", "My orders"), ("help", "Help")],
+               ("orders", "My orders"), ("flash", "Flash rent energy"),
+               ("price", "Price list"), ("book", "Address book"),
+               ("help", "Help")],
         "zh": [("start", "打开商店"), ("trx", "购买 TRX"),
                ("energy", "租波场能量"), ("balance", "查我的余额"),
-               ("orders", "查我的订单"), ("help", "帮助")],
+               ("orders", "查我的订单"), ("flash", "能量闪租"),
+               ("price", "价格表"), ("book", "地址簿"), ("help", "帮助")],
         "vi": [("start", "Mở cửa hàng"), ("trx", "Mua TRX"),
                ("energy", "Thuê năng lượng TRON"), ("balance", "Số dư của tôi"),
-               ("orders", "Đơn hàng của tôi"), ("help", "Trợ giúp")],
+               ("orders", "Đơn hàng của tôi"), ("flash", "Thuê nhanh"),
+               ("price", "Bảng giá"), ("book", "Sổ địa chỉ"),
+               ("help", "Trợ giúp")],
     },
     "trx": {
         None: [("start", "Start / main menu"), ("trx", "Buy TRX"),
                ("energy", "Rent TRON energy"), ("balance", "My balance"),
-               ("orders", "My orders"), ("help", "Help")],
+               ("orders", "My orders"), ("flash", "Flash rent energy"),
+               ("price", "Price list"), ("book", "Address book"),
+               ("help", "Help")],
         "en": [("start", "Start / main menu"), ("trx", "Buy TRX"),
                ("energy", "Rent TRON energy"), ("balance", "My balance"),
-               ("orders", "My orders"), ("help", "Help")],
+               ("orders", "My orders"), ("flash", "Flash rent energy"),
+               ("price", "Price list"), ("book", "Address book"),
+               ("help", "Help")],
         "zh": [("start", "开始 / 主菜单"), ("trx", "购买 TRX"),
                ("energy", "租波场能量"), ("balance", "查我的余额"),
-               ("orders", "查我的订单"), ("help", "帮助")],
+               ("orders", "查我的订单"), ("flash", "能量闪租"),
+               ("price", "价格表"), ("book", "地址簿"), ("help", "帮助")],
         "vi": [("start", "Bắt đầu / Menu chính"), ("trx", "Mua TRX"),
                ("energy", "Thuê năng lượng TRON"), ("balance", "Số dư của tôi"),
-               ("orders", "Đơn hàng của tôi"), ("help", "Trợ giúp")],
+               ("orders", "Đơn hàng của tôi"), ("flash", "Thuê nhanh"),
+               ("price", "Bảng giá"), ("book", "Sổ địa chỉ"),
+               ("help", "Trợ giúp")],
     },
 }
 
@@ -916,7 +1320,10 @@ def build_application(token: str, mode: str = "store") -> Application:
     app.add_error_handler(_on_error)
     app.add_handler(ConversationHandler(
         entry_points=[CommandHandler("trx", trx_start),
-                      CallbackQueryHandler(trx_start, pattern="^trx_start$")],
+                      CallbackQueryHandler(trx_start, pattern="^trx_start$"),
+                      CallbackQueryHandler(
+                          trx_start_preset,
+                          pattern=r"^(act_trx_T[1-9A-HJ-NP-Za-km-z]{33}|book_buy_\d+)$")],
         states={
             PKG: [CallbackQueryHandler(trx_package, pattern="^trx_pkg_")],
             CUSTOM: [MessageHandler(filters.TEXT & ~filters.COMMAND,
@@ -932,7 +1339,10 @@ def build_application(token: str, mode: str = "store") -> Application:
     ))
     app.add_handler(ConversationHandler(
         entry_points=[CommandHandler("energy", energy_start),
-                      CallbackQueryHandler(energy_start, pattern="^energy_start$")],
+                      CallbackQueryHandler(energy_start, pattern="^energy_start$"),
+                      CallbackQueryHandler(
+                          energy_start_preset,
+                          pattern=r"^(act_energy_T[1-9A-HJ-NP-Za-km-z]{33}|book_rent_\d+)$")],
         states={
             E_PKG: [CallbackQueryHandler(energy_package, pattern="^energy_pkg_")],
             E_ADDRESS: [MessageHandler(filters.TEXT & ~filters.COMMAND,
@@ -946,15 +1356,38 @@ def build_application(token: str, mode: str = "store") -> Application:
                    CallbackQueryHandler(energy_cancel, pattern="^energy_cancel$")],
         allow_reentry=True,
     ))
+    # 地址簿添加对话（发地址下单 handler 在最后，对话内输入优先）
+    app.add_handler(ConversationHandler(
+        entry_points=[CallbackQueryHandler(book_add_start, pattern="^book_add$")],
+        states={BOOK_ADD: [MessageHandler(filters.TEXT & ~filters.COMMAND,
+                                         book_add_input)]},
+        fallbacks=[CommandHandler("cancel", book_cancel),
+                   CallbackQueryHandler(book_cancel, pattern="^book_cancel$")],
+        allow_reentry=True,
+    ))
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("balance", balance))
     app.add_handler(CommandHandler("orders", orders))
     app.add_handler(CommandHandler("help", help_cmd))
+    app.add_handler(CommandHandler("flash", flash_page))
+    app.add_handler(CommandHandler("price", price_page))
+    app.add_handler(CommandHandler("book", book_list))
+    # 菜单/地址簿/发地址动作回调（两模式都注册；商店键盘不变，靠命令进入）
+    app.add_handler(CallbackQueryHandler(flash_page, pattern="^menu_flash$"))
+    app.add_handler(CallbackQueryHandler(price_page, pattern="^menu_price$"))
+    app.add_handler(CallbackQueryHandler(book_list, pattern="^menu_book$"))
+    app.add_handler(CallbackQueryHandler(book_open, pattern=r"^book_open_\d+$"))
+    app.add_handler(CallbackQueryHandler(book_delete, pattern=r"^book_del_\d+$"))
+    app.add_handler(CallbackQueryHandler(
+        act_save, pattern=r"^act_save_T[1-9A-HJ-NP-Za-km-z]{33}$"))
     if mode == "trx":
         # /start 菜单按钮（余额/订单/帮助）走回调，复用同一批 handler
         app.add_handler(CallbackQueryHandler(balance, pattern="^menu_balance$"))
         app.add_handler(CallbackQueryHandler(orders, pattern="^menu_orders$"))
         app.add_handler(CallbackQueryHandler(help_cmd, pattern="^menu_help$"))
+    # 直接发波场地址下单：同组最后注册，对话/命令先匹配（PTB 同组首个匹配胜出）
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND,
+                                   address_message))
     return app
 
 

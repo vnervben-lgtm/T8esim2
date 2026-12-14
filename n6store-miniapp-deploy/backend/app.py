@@ -23,11 +23,12 @@ from fastapi.staticfiles import StaticFiles
 from . import db
 from .auth import get_user_from_request
 from .config import (ADMIN_IDS, ALLOW_DEV_AUTH, ENERGY_PRICE_131K_TRX,
-                     ENERGY_PRICE_65K_TRX, ENERGY_PRICE_TRANSFER_TRX, MARKUP_PCT,
-                     MINI_APP_URL, N6_API_KEY, PORT, RECHARGE_TRC20_ADDRESS,
-                     TRONGRID_API_KEY, TRX_MARKUP_PCT)
+                     ENERGY_PRICE_65K_TRX, ENERGY_PRICE_TRANSFER_TRX,
+                     FLASH_RENT_ENABLED, FLASH_TIER1_TRX, FLASH_TIER2_TRX,
+                     MARKUP_PCT, MINI_APP_URL, N6_API_KEY, PORT,
+                     RECHARGE_TRC20_ADDRESS, TRONGRID_API_KEY, TRX_MARKUP_PCT)
 from .n6_client import N6Client, N6Error, dec6
-from .tron import valid_tron_address
+from .tron import hex_to_base58_address, valid_tron_address
 from .trxx_client import TrxxClient, TrxxError
 
 app = FastAPI(title="N6Store Mini App Backend", version="1.0.0")
@@ -220,7 +221,9 @@ def health():
     return {"ok": True, "n6_configured": n6.configured, "base_url": n6.base_url,
             "recharge_chain": "USDT-TRC20",
             "recharge_address_set": bool(RECHARGE_TRC20_ADDRESS),
-            "energy_configured": trxx.configured}
+            "energy_configured": trxx.configured,
+            "flash_rent_enabled": bool(FLASH_RENT_ENABLED and trxx.configured
+                                       and RECHARGE_TRC20_ADDRESS)}
 
 
 @app.get("/api/products")
@@ -1021,9 +1024,10 @@ def _trongrid_native_transfers():
 
 
 def _native_transfer(t: dict):
-    """解析 TronGrid 原生交易 -> (tx_id, amount_sun, ts_ms)；非 TransferContract 返回 None。
-    raw_data 里 to_address 多为 hex（41 开头），无法与 base58 收款地址直接比对，
-    靠 only_to 过滤 + 金额精确 + 时间窗 + tx 去重认单；若是 base58 则再核对一遍。"""
+    """解析 TronGrid 原生交易 -> (tx_id, amount_sun, ts_ms, sender_base58)；
+    非 TransferContract 返回 None。raw_data 里地址多为 hex（41 开头）：
+    to 若是 base58 再核对一遍（hex 靠 only_to 过滤）；owner 转 base58
+    供闪租把能量发给付款钱包，解析不出为 None。"""
     try:
         contract = t["raw_data"]["contract"][0]
         if contract.get("type") != "TransferContract":
@@ -1032,7 +1036,9 @@ def _native_transfer(t: dict):
         to = value.get("to_address") or ""
         if to.startswith("T") and to != RECHARGE_TRC20_ADDRESS:
             return None
-        return t.get("txID") or "", int(value["amount"]), int(t["block_timestamp"])
+        sender = hex_to_base58_address(value.get("owner_address") or "")
+        return (t.get("txID") or "", int(value["amount"]),
+                int(t["block_timestamp"]), sender)
     except (KeyError, IndexError, TypeError, ValueError):
         return None
 
@@ -1092,7 +1098,7 @@ def _energy_poll_once(now: int | None = None):
                 parsed = _native_transfer(t)
                 if not parsed:
                     continue
-                tx_id, amount_sun, ts_ms = parsed
+                tx_id, amount_sun, ts_ms, _sender = parsed
                 if not tx_id or tx_id in known:
                     continue
                 if amount_sun != want_sun or ts_ms < earliest_ms:
@@ -1106,10 +1112,105 @@ def _energy_poll_once(now: int | None = None):
         print(f"[energy-poller] error: {e!r}")
 
 
+# ---- 能量闪租（转账认单：精确金额 -> 自动给付款钱包委托能量）----
+FLASH_WINDOW_SECONDS = 2 * 60 * 60  # 只认最近 2 小时的转账，避免重放历史
+
+
+def _flash_tiers() -> dict:
+    """金额档位（sun 整数精确相等）-> 能量产品。两档同价时档 2（131k）优先。"""
+    return {int(FLASH_TIER1_TRX * Decimal(10) ** 6): "transfer",
+            int(FLASH_TIER2_TRX * Decimal(10) ** 6): "131k"}
+
+
+def _flash_enabled() -> bool:
+    return bool(FLASH_RENT_ENABLED and trxx.configured and RECHARGE_TRC20_ADDRESS)
+
+
+@app.get("/api/flash/info")
+def flash_info(request: Request):
+    _auth(request)
+    return {"enabled": _flash_enabled(),
+            "address": RECHARGE_TRC20_ADDRESS,
+            "tiers": [{"amount_trx": dec6(FLASH_TIER1_TRX), "product": "transfer"},
+                      {"amount_trx": dec6(FLASH_TIER2_TRX), "product": "131k"}]}
+
+
+def _flash_poll_once(now: int | None = None):
+    """闪租轮询一轮：收款地址原生 TRX 入账，金额精确命中档位 ->
+    建 source='flash' 能量单（tx 主键去重）-> TRXX 发货给付款钱包。
+    非档位金额/自己转自己/合约调用一律忽略；发货失败置 failed_paid 人工处理。
+    永不抛异常。"""
+    now = int(time.time()) if now is None else now
+    try:
+        if not _flash_enabled():
+            return
+        tiers = _flash_tiers()
+        earliest_ms = (now - FLASH_WINDOW_SECONDS) * 1000
+        for t in _trongrid_native_transfers():
+            parsed = _native_transfer(t)
+            if not parsed:
+                continue
+            tx_id, amount_sun, ts_ms, sender = parsed
+            product = tiers.get(amount_sun)
+            if not tx_id or product is None or ts_ms < earliest_ms:
+                continue
+            if not sender or sender == RECHARGE_TRC20_ADDRESS:
+                continue
+            price_trx = (FLASH_TIER1_TRX if product == "transfer"
+                         else FLASH_TIER2_TRX)
+            price_usdt = _energy_price_usdt(price_trx, _trx_usdt_rate())
+            order_id = db.create_flash_order(
+                tx_id, sender, amount_sun, product, price_trx, price_usdt,
+                _ext_no("FL"), now)
+            if order_id is None:  # 同一 tx 已处理过
+                continue
+            print(f"[flash-poller] tx={tx_id} {amount_sun} sun from {sender} "
+                  f"-> order {order_id} ({product}), fulfilling")
+            final = _energy_fulfill(db.get_energy_order(order_id))
+            if final == "failed_paid":
+                print(f"[flash-poller] order {order_id} FAILED_PAID tx={tx_id} "
+                      f"sender={sender} amount_sun={amount_sun} — 需人工退款/补发")
+    except Exception as e:  # 轮询绝不能拖垮主服务
+        print(f"[flash-poller] error: {e!r}")
+
+
+# ---------- 地址簿（机器人快速下单）----------
+@app.get("/api/address-book")
+def address_book_list(request: Request):
+    tid, _, _ = _auth(request)
+    return {"items": db.list_address_book(tid), "cap": db.ADDRESS_BOOK_CAP}
+
+
+@app.post("/api/address-book")
+async def address_book_add(request: Request):
+    body = await request.json()
+    tid, username, first = _auth(request, body)
+    db.get_user(tid, username, first)
+    address = (body.get("address") or "").strip()
+    if not valid_tron_address(address):
+        raise HTTPException(400, "invalid_address：波场地址无效（T 开头 34 位，校验和不对）")
+    label = (body.get("label") or "").strip()
+    if label and not re.fullmatch(r"[A-Za-z0-9_-]{1,16}", label):
+        raise HTTPException(400, "invalid_label：标签须为 1-16 位字母/数字/_/-")
+    result = db.add_address_book(tid, address, label)
+    if isinstance(result, str):
+        raise HTTPException(409, result)
+    return result
+
+
+@app.delete("/api/address-book/{entry_id}")
+def address_book_delete(request: Request, entry_id: int):
+    tid, _, _ = _auth(request)
+    if not db.delete_address_book(tid, entry_id):
+        raise HTTPException(404, "address_book_not_found")
+    return {"deleted": entry_id}
+
+
 def _trx_poller_loop():
     while True:
         _trx_poll_once()
         _energy_poll_once()
+        _flash_poll_once()
         time.sleep(20)
 
 

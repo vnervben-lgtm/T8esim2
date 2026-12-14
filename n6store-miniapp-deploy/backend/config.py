@@ -72,3 +72,12 @@ TRXX_BASE_URL = env("TRXX_BASE_URL", "https://trxx.io").rstrip("/")
 ENERGY_PRICE_TRANSFER_TRX = _decimal_env("ENERGY_PRICE_TRANSFER_TRX", "2.5")
 ENERGY_PRICE_65K_TRX = _decimal_env("ENERGY_PRICE_65K_TRX", "2.5")
 ENERGY_PRICE_131K_TRX = _decimal_env("ENERGY_PRICE_131K_TRX", "4.5")
+
+# 能量闪租（竞品同款）：客户不用点按钮，把精确金额 TRX 转到收款地址
+# （RECHARGE_TRC20_ADDRESS），后台轮询 TronGrid 按金额档位认单，
+# 自动给付款钱包委托能量。FLASH_RENT_ENABLED=0 关闭（默认开；
+# 还需 TRXX 已配置且收款地址已设置才真正生效）。
+FLASH_RENT_ENABLED = env("FLASH_RENT_ENABLED", "1") != "0"
+# 档位金额（TRX，须精确相等才认单）：档 1 = 单笔笔数（im=1），档 2 = 131,000/1 小时
+FLASH_TIER1_TRX = _decimal_env("FLASH_TIER1_TRX", "2.5")
+FLASH_TIER2_TRX = _decimal_env("FLASH_TIER2_TRX", "4.5")

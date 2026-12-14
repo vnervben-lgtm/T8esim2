@@ -22,6 +22,33 @@ def _b58decode(s: str) -> bytes | None:
     return b"\x00" * pad + body
 
 
+def _b58encode(raw: bytes) -> str:
+    pad = len(raw) - len(raw.lstrip(b"\x00"))
+    n = int.from_bytes(raw, "big") if raw else 0
+    out = ""
+    while n:
+        n, r = divmod(n, 58)
+        out = _B58_ALPHABET[r] + out
+    return "1" * pad + out
+
+
+def hex_to_base58_address(value: str) -> str | None:
+    """TronGrid 原生交易里的地址常为 hex（41 + 20 字节哈希），转 base58check。
+    已是合法 base58 地址则原样返回；无法解析返回 None。"""
+    if not isinstance(value, str) or not value:
+        return None
+    if valid_tron_address(value):
+        return value
+    try:
+        payload = bytes.fromhex(value)
+    except ValueError:
+        return None
+    if len(payload) != 21 or payload[0] != 0x41:
+        return None
+    checksum = hashlib.sha256(hashlib.sha256(payload).digest()).digest()[:4]
+    return _b58encode(payload + checksum)
+
+
 def valid_tron_address(address: str) -> bool:
     if not isinstance(address, str) or not _ADDR_RE.match(address):
         return False
