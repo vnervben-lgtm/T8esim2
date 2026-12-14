@@ -868,6 +868,18 @@ async def _set_commands(bot, mode: str):
             print(f"set_my_commands({mode}, {lang}) failed: {e}")
 
 
+async def _on_error(update: object, ctx: ContextTypes.DEFAULT_TYPE):
+    print(f"bot error: {ctx.error!r}")
+    try:
+        if isinstance(update, Update) and update.effective_message:
+            await update.effective_message.reply_text(
+                "⚠️ Something went wrong, please send /start and try again.\n"
+                "出错了，请发 /start 重试。\n"
+                "Có lỗi xảy ra, vui lòng gửi /start và thử lại.")
+    except Exception:
+        pass
+
+
 def build_application(token: str, mode: str = "store") -> Application:
     """构建机器人 Application。mode="store" 商店机器人（现状不变）；
     mode="trx" 独立 TRX/能量专用机器人（无商店 Mini App）。
@@ -880,6 +892,7 @@ def build_application(token: str, mode: str = "store") -> Application:
 
     app = Application.builder().token(token).post_init(_post_init).build()
     app.bot_data["mode"] = mode
+    app.add_error_handler(_on_error)
     app.add_handler(ConversationHandler(
         entry_points=[CommandHandler("trx", trx_start),
                       CallbackQueryHandler(trx_start, pattern="^trx_start$")],
@@ -894,6 +907,7 @@ def build_application(token: str, mode: str = "store") -> Application:
         },
         fallbacks=[CommandHandler("cancel", trx_cancel),
                    CallbackQueryHandler(trx_cancel, pattern="^trx_cancel$")],
+        allow_reentry=True,
     ))
     app.add_handler(ConversationHandler(
         entry_points=[CommandHandler("energy", energy_start),
@@ -909,6 +923,7 @@ def build_application(token: str, mode: str = "store") -> Application:
         },
         fallbacks=[CommandHandler("cancel", energy_cancel),
                    CallbackQueryHandler(energy_cancel, pattern="^energy_cancel$")],
+        allow_reentry=True,
     ))
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("balance", balance))
