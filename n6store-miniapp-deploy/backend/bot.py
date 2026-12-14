@@ -13,14 +13,17 @@ TRX 直付）-> 确认。TRXX 未配置时后端返回 503，机器人显示即�
 运行：.venv/bin/python -m backend.bot  （需先配好 .env：TELEGRAM_BOT_TOKEN / MINI_APP_URL / INTERNAL_TOKEN）
 """
 import asyncio
+import html
 import os
 from decimal import Decimal, InvalidOperation
 
 import httpx
 from telegram import (BotCommand, InlineKeyboardButton, InlineKeyboardMarkup,
                       Update, WebAppInfo)
+from telegram.constants import ParseMode
 from telegram.ext import (Application, CallbackQueryHandler, CommandHandler,
-                          ContextTypes, ConversationHandler, MessageHandler, filters)
+                          ContextTypes, ConversationHandler, Defaults,
+                          MessageHandler, filters)
 
 from .config import BOT_USERNAME, INTERNAL_TOKEN, MINI_APP_URL, TELEGRAM_BOT_TOKEN
 from .tron import valid_tron_address
@@ -44,217 +47,229 @@ ENERGY_PRODUCTS = ("transfer", "65k", "131k")
 
 I18N = {
     "zh": {
-        "welcome": "欢迎来到 N6Store 商店！\n\n先在 Mini App 里用 USDT-TRC20 充值内部余额，再购买 Telegram Premium / Stars、eSIM、链上手续费和长期接码号码。\n也可以直接点「购买 TRX」买 TRX 币、「租能量」租波场能量，余额或直付都可以。\n命令：/trx 买 TRX，/energy 租能量，/balance 查余额，/orders 查订单，/help 帮助。",
+        "welcome": "🛍️ <b>欢迎来到 N6Store 商店！</b>\n━━━━━━━━━━━━━━\n先在 Mini App 里用 USDT-TRC20 充值内部余额，再购买 Telegram Premium / Stars、eSIM、链上手续费和长期接码号码。\n\n🪙 点「购买 TRX」买 TRX 币\n🔋 点「租能量」租波场能量（转 USDT 更省）\n余额付款或直付都可以。\n━━━━━━━━━━━━━━\n命令：/trx 买 TRX · /energy 租能量 · /balance 余额 · /orders 订单 · /help 帮助\n🆘 客服：@eli881125",
         "open_shop": "🛍️ 打开商店 Mini App",
-        "buy_trx": "⚡ 购买 TRX",
-        "choose_package": "选择要购买的 TRX 数量：",
-        "custom": "自定义数量",
-        "custom_prompt": "请输入 TRX 数量（1-1600）：",
-        "invalid_amount": "数量无效，请输入 1-1600 之间的数字：",
-        "enter_address": "请输入接收 TRX 的波场地址（T 开头 34 位）：",
-        "invalid_address": "地址无效（校验和不对），请重新输入波场地址：",
-        "quote": "报价确认\n\n购买：{amount} TRX\n价格：{price} USDT\n接收地址：{address}\n\n请选择付款方式：",
+        "buy_trx": "🪙 购买 TRX",
+        "rent_energy": "🔋 租能量",
+        "choose_package": "🪙 <b>购买 TRX</b>（第 1/3 步）\n━━━━━━━━━━━━━━\n选择要购买的 TRX 数量 👇\n💡 价格按实时行情，确认页显示最终报价。",
+        "custom": "✏️ 自定义数量",
+        "custom_prompt": "✏️ <b>自定义数量</b>（第 1/3 步）\n请输入 TRX 数量（1-1600）：",
+        "invalid_amount": "⚠️ 数量无效，请输入 1-1600 之间的数字：",
+        "enter_address": "📥 <b>接收地址</b>（第 2/3 步）\n━━━━━━━━━━━━━━\n请输入接收 TRX 的波场地址（T 开头，34 位）：\n例：<code>Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code>\n⚠️ 请仔细核对，地址填错币会丢失，无法找回！",
+        "invalid_address": "⚠️ 地址无效（校验和不对），请重新输入波场地址：\n例：<code>Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code>",
+        "quote": "🧾 <b>订单报价</b>（第 3/3 步）\n━━━━━━━━━━━━━━\n🪙 购买：<b>{amount} TRX</b>\n💵 价格：<b>{price} USDT</b>\n📥 接收地址：\n<code>{address}</code>\n━━━━━━━━━━━━━━\n请选择付款方式 👇",
         "pay_balance": "💰 内部余额付款",
         "pay_usdt": "💵 USDT-TRC20 直付",
-        "cancel": "取消",
-        "cancelled": "已取消。",
-        "confirm": "请确认订单\n\n购买：{amount} TRX\n价格：{price} USDT\n接收地址：{address}\n付款方式：{method}",
+        "cancel": "❌ 取消",
+        "cancelled": "❌ 已取消。发 /start 回主菜单。",
+        "confirm": "✅ <b>请确认订单</b>\n━━━━━━━━━━━━━━\n🪙 购买：<b>{amount} TRX</b>\n💵 价格：<b>{price} USDT</b>\n📥 接收地址：\n<code>{address}</code>\n💳 付款方式：<b>{method}</b>\n━━━━━━━━━━━━━━\n⚠️ 确认前请核对地址，填错无法找回。",
         "confirm_btn": "✅ 确认下单",
         "back_btn": "⬅️ 返回",
         "method_balance": "内部余额",
         "method_usdt": "USDT-TRC20 直付",
-        "quote_failed": "报价失败：{error}\n请稍后再试 /trx。",
-        "order_failed": "下单失败：{error}",
-        "balance_success": "✅ 购买成功！{amount} TRX 正在发送到 {address}\n实付：{price} USDT，内部余额剩余：{balance} USDT",
-        "balance_processing": "⏳ 订单处理中，{amount} TRX 将发送到 {address}\n实付：{price} USDT，内部余额剩余：{balance} USDT\n稍后用 /orders 查看状态。",
-        "balance_failed": "❌ 下单失败，款项已退回内部余额（剩余 {balance} USDT）。请稍后再试。",
-        "insufficient": "内部余额不足（需 {price} USDT）。\n请先在 Mini App「充值」页用 USDT-TRC20 充值，或改用 USDT 直付重新下单 /trx。",
-        "usdt_instructions": "请在 30 分钟内向下面地址转账 USDT-TRC20：\n\n收款地址：\n{pay_address}\n\n转账金额（必须一分不差，含全部小数）：\n{pay_amount} USDT\n\n⚠️ 金额必须与上面完全一致，系统靠金额认单；金额不对无法自动发货。\n到账后 {amount} TRX 将自动发送到 {address}，我会在这里通知你。",
-        "usdt_received": "✅ 已收到付款，正在发送 TRX，请稍候…",
-        "usdt_success": "✅ 购买成功！{amount} TRX 已发送到 {address}",
-        "usdt_failed_paid": "⚠️ 已收到你的付款，但发货失败。款项不会丢失，请联系客服处理退款（订单号 {order_id}）。",
-        "usdt_expired": "⌛ 订单已过期（30 分钟未收到付款）。如需购买请重新 /trx，不要再向旧订单金额转账。",
-        "usdt_timeout": "订单仍在处理中，请稍后用 /orders 查看，或联系客服（订单号 {order_id}）。",
-        "rent_energy": "🔋 租能量",
-        "energy_intro": "波场能量租赁：转 USDT-TRC20 别直接烧 TRX（约 6.5 TRX/次），租能量更省。\n\n请选择套餐：\n\n一点 TRX 都没有？先 /trx 买一点 TRX，再回来租能量。",
-        "energy_name_transfer": "1 次转账（131k 能量）",
-        "energy_name_65k": "65,000 能量 / 1 小时",
-        "energy_name_131k": "131,000 能量 / 1 小时",
-        "energy_coming_soon": "🔋 能量租赁即将上线，敬请期待！\n先用 /trx 买 TRX 也可以转 USDT。",
-        "energy_enter_address": "请输入接收能量的波场地址（T 开头 34 位，须已激活）：",
-        "energy_quote": "订单确认\n\n套餐：{product}\n价格：{price_trx} TRX{price_usdt_part}\n接收地址：{address}\n\n请选择付款方式：",
+        "quote_failed": "⚠️ 报价失败：{error}\n请稍后再试 /trx，或联系客服 @eli881125。",
+        "order_failed": "⚠️ 下单失败：{error}\n请稍后再试，或联系客服 @eli881125。",
+        "balance_success": "✅ <b>购买成功！</b>\n━━━━━━━━━━━━━━\n🪙 <b>{amount} TRX</b> 正在发送到：\n<code>{address}</code>\n💵 实付：<b>{price} USDT</b>，内部余额剩余：<b>{balance} USDT</b>",
+        "balance_processing": "⏳ <b>订单处理中</b>\n━━━━━━━━━━━━━━\n🪙 <b>{amount} TRX</b> 将发送到：\n<code>{address}</code>\n💵 实付：<b>{price} USDT</b>，内部余额剩余：<b>{balance} USDT</b>\n稍后用 /orders 查看状态。",
+        "balance_failed": "❌ <b>下单失败</b>\n款项已退回内部余额（剩余 <b>{balance} USDT</b>）。\n请稍后再试 /trx，或联系客服 @eli881125。",
+        "insufficient": "⚠️ <b>内部余额不足</b>（需 <b>{price} USDT</b>）\n请先在 Mini App「充值」页用 USDT-TRC20 充值，或改用 USDT 直付重新下单 /trx。",
+        "usdt_instructions": "💵 <b>USDT-TRC20 直付</b>\n━━━━━━━━━━━━━━\n⏰ 请在 <b>30 分钟</b>内转账，超时订单失效。\n\n📥 收款地址（点按复制）：\n<code>{pay_address}</code>\n\n💰 转账金额（点按复制，必须一分不差）：\n<code>{pay_amount}</code> USDT\n━━━━━━━━━━━━━━\n⚠️ 金额必须与上面<b>完全一致</b>（含全部小数），系统靠金额认单；金额不对无法自动发货。\n✅ 到账后自动发货，<b>{amount} TRX</b> 将发送到：\n<code>{address}</code>\n我会在这里通知你，请勿重复转账。",
+        "usdt_received": "✅ <b>已收到付款</b>，正在发送 TRX，请稍候…",
+        "usdt_success": "✅ <b>购买成功！</b>\n━━━━━━━━━━━━━━\n🪙 <b>{amount} TRX</b> 已发送到：\n<code>{address}</code>\n感谢使用！再买发 /trx，租能量发 /energy。",
+        "usdt_failed_paid": "⚠️ <b>发货失败</b>\n已收到你的付款，但发货失败。款项不会丢失，请联系客服 @eli881125 处理退款（订单号 <code>{order_id}</code>）。",
+        "usdt_expired": "⌛ <b>订单已过期</b>（30 分钟未收到付款）\n如需购买请重新 /trx，<b>不要</b>再向旧订单金额转账。\n已转账但未到账？联系客服 @eli881125。",
+        "usdt_timeout": "⏳ 订单仍在处理中，请稍后用 /orders 查看，或联系客服 @eli881125（订单号 <code>{order_id}</code>）。",
+        "energy_intro": "🔋 <b>租波场能量</b>（第 1/3 步）\n━━━━━━━━━━━━━━\n转 USDT-TRC20 别直接烧 TRX（约 <b>6.5 TRX/次</b>），租能量只要 <b>2.5 TRX</b> 起，省 60% 以上！\n\n📌 对方已有 USDT → <b>65,000</b> 就够\n📌 对方没有 USDT → 需要 <b>131,000</b>\n⚠️ 能量租到<b>你自己的发送钱包</b>，不是对方钱包。\n━━━━━━━━━━━━━━\n选择套餐 👇\n一点 TRX 都没有？先 /trx 买一点，再回来租能量。",
+        "energy_name_transfer": "⚡️ 1 次转账",
+        "energy_name_65k": "🔋 65,000 能量/1小时",
+        "energy_name_131k": "🔋 131,000 能量/1小时",
+        "energy_coming_soon": "🔋 <b>能量租赁即将上线</b>，敬请期待！\n先用 /trx 买 TRX 也可以转 USDT。\n🆘 客服：@eli881125",
+        "energy_enter_address": "📥 <b>接收能量的地址</b>（第 2/3 步）\n━━━━━━━━━━━━━━\n请输入<b>你自己发送 USDT 的钱包</b>地址（T 开头，34 位，须已激活）：\n例：<code>Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code>\n⚠️ 能量是租到发送方钱包的，填对方地址没用！请仔细核对。",
+        "energy_quote": "🧾 <b>订单报价</b>（第 3/3 步）\n━━━━━━━━━━━━━━\n🔋 套餐：<b>{product}</b>\n💵 价格：<b>{price_trx} TRX</b>{price_usdt_part}\n📥 接收地址：\n<code>{address}</code>\n━━━━━━━━━━━━━━\n请选择付款方式 👇",
         "energy_usdt_part": " ≈ {price_usdt} USDT",
         "energy_pay_balance": "💰 内部余额（{price_usdt} USDT）",
         "energy_pay_trx": "⚡ TRX 直付（{price_trx} TRX）",
-        "energy_confirm": "请确认订单\n\n套餐：{product}\n价格：{price}\n接收地址：{address}\n付款方式：{method}",
+        "energy_confirm": "✅ <b>请确认订单</b>\n━━━━━━━━━━━━━━\n🔋 套餐：<b>{product}</b>\n💵 价格：<b>{price}</b>\n📥 接收地址：\n<code>{address}</code>\n💳 付款方式：<b>{method}</b>\n━━━━━━━━━━━━━━\n⚠️ 请核对地址：能量租到发送方钱包。",
         "energy_method_balance": "内部余额",
         "energy_method_trx": "TRX 直付",
-        "energy_balance_success": "✅ 能量已委托到 {address}，可以转 USDT 了。\n实付：{price_usdt} USDT，内部余额剩余：{balance} USDT",
-        "energy_balance_processing": "⏳ 能量委托中，稍后到账 {address}。\n实付：{price_usdt} USDT，内部余额剩余：{balance} USDT\n稍后用 /orders 查看状态。",
-        "energy_balance_failed": "❌ 发货失败，款项已退回内部余额（剩余 {balance} USDT）。请稍后再试。",
-        "energy_insufficient": "内部余额不足（需 {price_usdt} USDT）。\n请先在 Mini App「充值」页用 USDT-TRC20 充值，或改用 TRX 直付重新下单 /energy。",
-        "energy_rate_unavailable": "暂时无法用内部余额付款（汇率不可用），请改用 TRX 直付重新下单 /energy。",
-        "energy_trx_instructions": "请在 30 分钟内向下面地址转账 TRX：\n\n收款地址：\n{pay_address}\n\n转账金额（必须一分不差，含全部小数）：\n{pay_amount} TRX\n\n⚠️ 金额必须与上面完全一致，系统靠金额认单；金额不对无法自动发货。\n到账后能量将自动委托到 {address}，我会在这里通知你。",
-        "energy_received": "✅ 已收到付款，正在委托能量，请稍候…",
-        "energy_success": "✅ 能量已委托到 {address}，可以转 USDT 了。",
-        "energy_failed_paid": "⚠️ 已收到你的付款，但发货失败。款项不会丢失，请联系客服处理退款（订单号 {order_id}）。",
-        "energy_expired": "⌛ 订单已过期（30 分钟未收到付款）。如需租能量请重新 /energy，不要再向旧订单金额转账。",
-        "energy_timeout": "订单仍在处理中，请稍后用 /orders 查看，或联系客服（订单号 {order_id}）。",
-        "help": "/start 打开商店\n/trx 购买 TRX 币\n/energy 租波场能量\n/balance 查内部余额\n/orders 查最近订单\n/help 帮助\n\n充值：USDT-TRC20，转到 Mini App 显示的地址，提交金额+交易哈希，等管理员确认。",
+        "energy_balance_success": "✅ <b>能量已到账！</b>\n━━━━━━━━━━━━━━\n🔋 能量已委托到：\n<code>{address}</code>\n现在可以转 USDT 了，请在有效期内使用。\n💵 实付：<b>{price_usdt} USDT</b>，内部余额剩余：<b>{balance} USDT</b>",
+        "energy_balance_processing": "⏳ <b>能量委托中</b>\n━━━━━━━━━━━━━━\n稍后到账：\n<code>{address}</code>\n💵 实付：<b>{price_usdt} USDT</b>，内部余额剩余：<b>{balance} USDT</b>\n稍后用 /orders 查看状态。",
+        "energy_balance_failed": "❌ <b>发货失败</b>\n款项已退回内部余额（剩余 <b>{balance} USDT</b>）。\n请稍后再试 /energy，或联系客服 @eli881125。",
+        "energy_insufficient": "⚠️ <b>内部余额不足</b>（需 <b>{price_usdt} USDT</b>）\n请先在 Mini App「充值」页用 USDT-TRC20 充值，或改用 TRX 直付重新下单 /energy。",
+        "energy_rate_unavailable": "⚠️ 暂时无法用内部余额付款（汇率不可用），请改用 TRX 直付重新下单 /energy。",
+        "energy_trx_instructions": "⚡ <b>TRX 直付</b>\n━━━━━━━━━━━━━━\n⏰ 请在 <b>30 分钟</b>内转账，超时订单失效。\n\n📥 收款地址（点按复制）：\n<code>{pay_address}</code>\n\n💰 转账金额（点按复制，必须一分不差）：\n<code>{pay_amount}</code> TRX\n━━━━━━━━━━━━━━\n⚠️ 金额必须与上面<b>完全一致</b>（含全部小数），系统靠金额认单；金额不对无法自动发货。\n✅ 到账后能量将自动委托到：\n<code>{address}</code>\n我会在这里通知你，请勿重复转账。",
+        "energy_received": "✅ <b>已收到付款</b>，正在委托能量，请稍候…",
+        "energy_success": "✅ <b>能量已到账！</b>\n━━━━━━━━━━━━━━\n🔋 能量已委托到：\n<code>{address}</code>\n现在可以转 USDT 了，请在有效期内使用（1 小时套餐 1 小时内，单笔套餐当天内）。",
+        "energy_failed_paid": "⚠️ <b>发货失败</b>\n已收到你的付款，但发货失败。款项不会丢失，请联系客服 @eli881125 处理退款（订单号 <code>{order_id}</code>）。",
+        "energy_expired": "⌛ <b>订单已过期</b>（30 分钟未收到付款）\n如需租能量请重新 /energy，<b>不要</b>再向旧订单金额转账。\n已转账但未到账？联系客服 @eli881125。",
+        "energy_timeout": "⏳ 订单仍在处理中，请稍后用 /orders 查看，或联系客服 @eli881125（订单号 <code>{order_id}</code>）。",
+        "help": "❓ <b>帮助</b>\n━━━━━━━━━━━━━━\n/start 打开商店\n/trx 购买 TRX 币\n/energy 租波场能量\n/balance 查内部余额\n/orders 查最近订单\n/help 帮助\n━━━━━━━━━━━━━━\n💰 充值：USDT-TRC20 转到 Mini App 显示的地址，提交金额+交易哈希，等管理员确认。\n🆘 客服：@eli881125",
         # 独立 TRX/能量专用机器人（mode="trx"）文案
-        "welcome_trx": "欢迎来到 TRX / 能量机器人！\n\n⚡ 买 TRX 币：选套餐或自定义数量，USDT-TRC20 直付或内部余额付款，自动发币。\n🔋 租波场能量：转 USDT 别直接烧 TRX（约 6.5 TRX/次），租能量更省，TRX 直付或内部余额付款。\n\n一点 TRX 都没有？先点「购买 TRX」买一点。钱包里已有一些 TRX？租能量更划算。\n命令：/trx 买 TRX，/energy 租能量，/balance 查余额，/orders 查订单，/help 帮助。",
-        "help_trx": "/start 主菜单\n/trx 购买 TRX 币（USDT-TRC20 直付或内部余额）\n/energy 租波场能量（TRX 直付或内部余额）\n/balance 查内部余额\n/orders 查最近订单\n/help 帮助\n\n直付订单请按含全部小数的精确金额转账，30 分钟内有效，系统靠金额认单、自动发货。内部余额为可选付款方式，如需充值请联系客服。",
-        "btn_balance": "💰 我的余额",
-        "btn_orders": "🧾 我的订单",
+        "welcome_trx": "⚡️ <b>TRX Energy — 租波场能量更便宜</b>\n转 USDT-TRC20 更省，别再烧 TRX！\n\n💸 直接烧 TRX：约 6.5 TRX/次\n🔋 在这里租能量：只要 <b>2.5 TRX</b> 起 — 省 60% 以上！\n━━━━━━━━━━━━━━\n🔋 <b>能量价格表</b>\n• 单笔转账（自动给 131,000，用得少退一部分）：<b>2.5 TRX</b>\n• 65,000 能量 / 1 小时：<b>2.5 TRX</b>\n• 131,000 能量 / 1 小时：<b>4.5 TRX</b>\n📌 对方已有 USDT → 65,000 就够\n📌 对方没有 USDT → 需要 131,000\n━━━━━━━━━━━━━━\n🪙 <b>买 TRX</b>：付 USDT-TRC20，自动发 TRX，价格按实时行情。\n✅ 24/7 自动发货，能量几秒到账\n✅ 无需 KYC、不连钱包、绝不索要助记词\n✅ TRX/USDT 直付，不用先充值\n👇 选择下面的服务\n🆘 客服：@eli881125",
+        "help_trx": "❓ <b>常见问题</b>\n━━━━━━━━━━━━━━\n<b>转一次 USDT 需要多少能量？</b>\n对方已有 USDT：65,000 就够。对方没有 USDT：需要 131,000。不确定就选「单笔转账」，自动给 131,000。\n\n<b>能量租到哪个钱包？</b>\n租到你自己发送 USDT 的钱包，不是对方的。填地址时填发送方地址。\n\n<b>能量多久有效？</b>\n1 小时套餐：1 小时内用。单笔转账套餐：当天内有效，用掉后回收。\n\n<b>怎么付款？</b>\n租能量可 TRX 直付或内部余额；买 TRX 可 USDT-TRC20 直付或内部余额。直付请按含全部小数的精确金额在 30 分钟内转账，系统靠金额认单、自动发货。\n\n<b>一点 TRX 都没有怎么办？</b>\n先点「购买 TRX」用 USDT 买一点 TRX，再回来租能量。\n━━━━━━━━━━━━━━\n/start 主菜单 · /trx 买 TRX · /energy 租能量\n/balance 余额 · /orders 订单\n🆘 客服：@eli881125",
+        "btn_balance": "💰 余额",
+        "btn_orders": "🧾 订单",
         "btn_help": "❓ 帮助",
-        "insufficient_trx": "内部余额不足（需 {price} USDT）。\n请改用 USDT-TRC20 直付重新下单 /trx，或联系客服充值余额。",
-        "energy_insufficient_trx": "内部余额不足（需 {price_usdt} USDT）。\n请改用 TRX 直付重新下单 /energy，或联系客服充值余额。",
-        "balance_info_trx": "💰 内部余额：{balance} USDT\n\n内部余额是可选付款方式，买 TRX 可用 USDT-TRC20 直付，租能量可用 TRX 直付，都不用先充值。如需充值余额请联系客服。",
-        "orders_empty_trx": "暂无订单。点 /trx 买 TRX，或 /energy 租能量。",
-        "orders_header_trx": "最近订单：",
-        "query_failed": "查询失败：{error}",
+        "insufficient_trx": "⚠️ <b>内部余额不足</b>（需 <b>{price} USDT</b>）\n请改用 USDT-TRC20 直付重新下单 /trx，或联系客服 @eli881125 充值余额。",
+        "energy_insufficient_trx": "⚠️ <b>内部余额不足</b>（需 <b>{price_usdt} USDT</b>）\n请改用 TRX 直付重新下单 /energy，或联系客服 @eli881125 充值余额。",
+        "balance_info_trx": "💰 <b>内部余额：{balance} USDT</b>\n━━━━━━━━━━━━━━\n内部余额是可选付款方式：买 TRX 可 USDT-TRC20 直付，租能量可 TRX 直付，都不用先充值。\n如需充值余额请联系客服 @eli881125。",
+        "balance_info_store": "💰 <b>内部余额：{balance} USDT</b>\n━━━━━━━━━━━━━━\n充值方式：USDT-TRC20\n收款地址（点按复制）：\n<code>{recharge_address}</code>\n请在 Mini App「充值」页提交金额和交易哈希，管理员确认后到账。",
+        "not_set": "（店主未配置）",
+        "orders_empty": "🧾 暂无订单，去 Mini App 下一单吧。",
+        "orders_header": "🧾 <b>最近订单</b>\n━━━━━━━━━━━━━━",
+        "orders_empty_trx": "🧾 暂无订单。点 /trx 买 TRX，或 /energy 租能量。",
+        "orders_header_trx": "🧾 <b>最近订单</b>\n━━━━━━━━━━━━━━",
+        "query_failed": "⚠️ 查询失败：{error}\n请稍后再试，或联系客服 @eli881125。",
     },
     "en": {
-        "welcome": "Welcome to the N6Store shop!\n\nTop up your internal balance with USDT-TRC20 in the Mini App, then buy Telegram Premium / Stars, eSIM, chain gas and long-term SMS numbers.\nOr tap \"Buy TRX\" / \"Rent Energy\" to buy TRX or rent TRON energy with balance or direct payment.\nCommands: /trx buy TRX, /energy rent energy, /balance, /orders, /help.",
+        "welcome": "🛍️ <b>Welcome to the N6Store shop!</b>\n━━━━━━━━━━━━━━\nTop up your internal balance with USDT-TRC20 in the Mini App, then buy Telegram Premium / Stars, eSIM, chain gas and long-term SMS numbers.\n\n🪙 Tap \"Buy TRX\" to buy TRX\n🔋 Tap \"Rent Energy\" to rent TRON energy (cheaper USDT transfers)\nPay with balance or direct payment.\n━━━━━━━━━━━━━━\nCommands: /trx buy TRX · /energy rent energy · /balance · /orders · /help\n🆘 Support: @eli881125",
         "open_shop": "🛍️ Open Shop Mini App",
-        "buy_trx": "⚡ Buy TRX",
-        "choose_package": "Choose how much TRX to buy:",
-        "custom": "Custom amount",
-        "custom_prompt": "Enter TRX amount (1-1600):",
-        "invalid_amount": "Invalid amount. Enter a number between 1 and 1600:",
-        "enter_address": "Enter the Tron address to receive TRX (starts with T, 34 chars):",
-        "invalid_address": "Invalid address (checksum mismatch). Please re-enter your Tron address:",
-        "quote": "Quote\n\nBuy: {amount} TRX\nPrice: {price} USDT\nReceive address: {address}\n\nChoose payment method:",
+        "buy_trx": "🪙 Buy TRX",
+        "rent_energy": "🔋 Rent Energy",
+        "choose_package": "🪙 <b>Buy TRX</b> (Step 1/3)\n━━━━━━━━━━━━━━\nChoose how much TRX to buy 👇\n💡 Price follows the live market — final quote on the confirm screen.",
+        "custom": "✏️ Custom amount",
+        "custom_prompt": "✏️ <b>Custom amount</b> (Step 1/3)\nEnter TRX amount (1-1600):",
+        "invalid_amount": "⚠️ Invalid amount. Enter a number between 1 and 1600:",
+        "enter_address": "📥 <b>Receive address</b> (Step 2/3)\n━━━━━━━━━━━━━━\nEnter the Tron address to receive TRX (starts with T, 34 chars):\nExample: <code>Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code>\n⚠️ Check carefully — TRX sent to a wrong address is lost forever!",
+        "invalid_address": "⚠️ Invalid address (checksum mismatch). Please re-enter your Tron address:\nExample: <code>Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code>",
+        "quote": "🧾 <b>Order quote</b> (Step 3/3)\n━━━━━━━━━━━━━━\n🪙 Buy: <b>{amount} TRX</b>\n💵 Price: <b>{price} USDT</b>\n📥 Receive address:\n<code>{address}</code>\n━━━━━━━━━━━━━━\nChoose payment method 👇",
         "pay_balance": "💰 Pay with balance",
         "pay_usdt": "💵 Pay USDT-TRC20",
-        "cancel": "Cancel",
-        "cancelled": "Cancelled.",
-        "confirm": "Confirm order\n\nBuy: {amount} TRX\nPrice: {price} USDT\nReceive address: {address}\nPayment: {method}",
+        "cancel": "❌ Cancel",
+        "cancelled": "❌ Cancelled. Send /start for the main menu.",
+        "confirm": "✅ <b>Confirm order</b>\n━━━━━━━━━━━━━━\n🪙 Buy: <b>{amount} TRX</b>\n💵 Price: <b>{price} USDT</b>\n📥 Receive address:\n<code>{address}</code>\n💳 Payment: <b>{method}</b>\n━━━━━━━━━━━━━━\n⚠️ Check the address before confirming — wrong address cannot be recovered.",
         "confirm_btn": "✅ Confirm",
         "back_btn": "⬅️ Back",
         "method_balance": "Internal balance",
         "method_usdt": "USDT-TRC20 direct",
-        "quote_failed": "Quote failed: {error}\nPlease try /trx again later.",
-        "order_failed": "Order failed: {error}",
-        "balance_success": "✅ Success! {amount} TRX is being sent to {address}\nPaid: {price} USDT, balance left: {balance} USDT",
-        "balance_processing": "⏳ Order processing, {amount} TRX will be sent to {address}\nPaid: {price} USDT, balance left: {balance} USDT\nCheck /orders later.",
-        "balance_failed": "❌ Order failed, payment refunded to your balance (left: {balance} USDT). Please try again later.",
-        "insufficient": "Insufficient balance (need {price} USDT).\nTop up with USDT-TRC20 in the Mini App first, or restart /trx and pay USDT directly.",
-        "usdt_instructions": "Send USDT-TRC20 to the address below within 30 minutes:\n\nPay to:\n{pay_address}\n\nExact amount (must match to the last decimal):\n{pay_amount} USDT\n\n⚠️ The amount must be EXACTLY as shown — we match your payment by amount. Wrong amount cannot be delivered automatically.\nOnce received, {amount} TRX will be sent to {address} automatically. I'll notify you here.",
-        "usdt_received": "✅ Payment received, sending your TRX…",
-        "usdt_success": "✅ Success! {amount} TRX sent to {address}",
-        "usdt_failed_paid": "⚠️ We received your payment but delivery failed. Your funds are safe — please contact support for a refund (order {order_id}).",
-        "usdt_expired": "⌛ Order expired (no payment within 30 minutes). Start again with /trx and do not pay the old amount.",
-        "usdt_timeout": "Order still processing. Check /orders later or contact support (order {order_id}).",
-        "rent_energy": "🔋 Rent Energy",
-        "energy_intro": "TRON energy rental: don't burn ~6.5 TRX per USDT-TRC20 transfer — rent energy and save.\n\nChoose a package:\n\nNo TRX at all? Buy some first with /trx, then come back.",
-        "energy_name_transfer": "1 transfer (131k energy)",
-        "energy_name_65k": "65,000 energy / 1 hour",
-        "energy_name_131k": "131,000 energy / 1 hour",
-        "energy_coming_soon": "🔋 Energy rental is coming soon!\nMeanwhile you can buy TRX with /trx.",
-        "energy_enter_address": "Enter the Tron address to receive energy (starts with T, 34 chars, must be activated):",
-        "energy_quote": "Order\n\nPackage: {product}\nPrice: {price_trx} TRX{price_usdt_part}\nReceive address: {address}\n\nChoose payment method:",
+        "quote_failed": "⚠️ Quote failed: {error}\nPlease try /trx again later, or contact support @eli881125.",
+        "order_failed": "⚠️ Order failed: {error}\nPlease try again later, or contact support @eli881125.",
+        "balance_success": "✅ <b>Success!</b>\n━━━━━━━━━━━━━━\n🪙 <b>{amount} TRX</b> is being sent to:\n<code>{address}</code>\n💵 Paid: <b>{price} USDT</b>, balance left: <b>{balance} USDT</b>",
+        "balance_processing": "⏳ <b>Order processing</b>\n━━━━━━━━━━━━━━\n🪙 <b>{amount} TRX</b> will be sent to:\n<code>{address}</code>\n💵 Paid: <b>{price} USDT</b>, balance left: <b>{balance} USDT</b>\nCheck /orders later.",
+        "balance_failed": "❌ <b>Order failed</b>\nPayment refunded to your balance (left: <b>{balance} USDT</b>).\nPlease try /trx again later, or contact support @eli881125.",
+        "insufficient": "⚠️ <b>Insufficient balance</b> (need <b>{price} USDT</b>)\nTop up with USDT-TRC20 in the Mini App first, or restart /trx and pay USDT directly.",
+        "usdt_instructions": "💵 <b>Pay USDT-TRC20</b>\n━━━━━━━━━━━━━━\n⏰ Send within <b>30 minutes</b> — after that the order expires.\n\n📥 Pay to (tap to copy):\n<code>{pay_address}</code>\n\n💰 Exact amount (tap to copy, must match to the last decimal):\n<code>{pay_amount}</code> USDT\n━━━━━━━━━━━━━━\n⚠️ The amount must be <b>EXACTLY</b> as shown (all decimals) — we match your payment by amount. Wrong amount cannot be delivered automatically.\n✅ After payment, <b>{amount} TRX</b> is sent automatically to:\n<code>{address}</code>\nI will notify you here. Do not pay twice.",
+        "usdt_received": "✅ <b>Payment received</b>, sending your TRX…",
+        "usdt_success": "✅ <b>Success!</b>\n━━━━━━━━━━━━━━\n🪙 <b>{amount} TRX</b> sent to:\n<code>{address}</code>\nThank you! Buy more with /trx, rent energy with /energy.",
+        "usdt_failed_paid": "⚠️ <b>Delivery failed</b>\nWe received your payment but delivery failed. Your funds are safe — please contact support @eli881125 for a refund (order <code>{order_id}</code>).",
+        "usdt_expired": "⌛ <b>Order expired</b> (no payment within 30 minutes)\nStart again with /trx and do <b>not</b> pay the old amount.\nAlready paid but nothing arrived? Contact support @eli881125.",
+        "usdt_timeout": "⏳ Order still processing. Check /orders later or contact support @eli881125 (order <code>{order_id}</code>).",
+        "energy_intro": "🔋 <b>Rent TRON energy</b> (Step 1/3)\n━━━━━━━━━━━━━━\nDon't burn ~<b>6.5 TRX</b> per USDT-TRC20 transfer — rent energy from only <b>2.5 TRX</b>, save over 60%!\n\n📌 Recipient already holds USDT → <b>65,000</b> is enough\n📌 Recipient has no USDT → you need <b>131,000</b>\n⚠️ Energy goes to <b>YOUR sending wallet</b>, not the recipient.\n━━━━━━━━━━━━━━\nChoose a package 👇\nNo TRX at all? Buy some first with /trx, then come back.",
+        "energy_name_transfer": "⚡️ 1 transfer",
+        "energy_name_65k": "🔋 65,000 Energy/1h",
+        "energy_name_131k": "🔋 131,000 Energy/1h",
+        "energy_coming_soon": "🔋 <b>Energy rental is coming soon!</b>\nMeanwhile you can buy TRX with /trx.\n🆘 Support: @eli881125",
+        "energy_enter_address": "📥 <b>Energy receive address</b> (Step 2/3)\n━━━━━━━━━━━━━━\nEnter <b>your own wallet address that sends the USDT</b> (starts with T, 34 chars, must be activated):\nExample: <code>Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code>\n⚠️ Energy is rented to the SENDER wallet — the recipient's address will not work! Check carefully.",
+        "energy_quote": "🧾 <b>Order quote</b> (Step 3/3)\n━━━━━━━━━━━━━━\n🔋 Package: <b>{product}</b>\n💵 Price: <b>{price_trx} TRX</b>{price_usdt_part}\n📥 Receive address:\n<code>{address}</code>\n━━━━━━━━━━━━━━\nChoose payment method 👇",
         "energy_usdt_part": " ≈ {price_usdt} USDT",
         "energy_pay_balance": "💰 Balance ({price_usdt} USDT)",
         "energy_pay_trx": "⚡ Pay TRX ({price_trx} TRX)",
-        "energy_confirm": "Confirm order\n\nPackage: {product}\nPrice: {price}\nReceive address: {address}\nPayment: {method}",
+        "energy_confirm": "✅ <b>Confirm order</b>\n━━━━━━━━━━━━━━\n🔋 Package: <b>{product}</b>\n💵 Price: <b>{price}</b>\n📥 Receive address:\n<code>{address}</code>\n💳 Payment: <b>{method}</b>\n━━━━━━━━━━━━━━\n⚠️ Check the address: energy goes to the sender wallet.",
         "energy_method_balance": "Internal balance",
         "energy_method_trx": "TRX direct",
-        "energy_balance_success": "✅ Energy delegated to {address} — you can send USDT now.\nPaid: {price_usdt} USDT, balance left: {balance} USDT",
-        "energy_balance_processing": "⏳ Energy delegation in progress, arriving at {address} shortly.\nPaid: {price_usdt} USDT, balance left: {balance} USDT\nCheck /orders later.",
-        "energy_balance_failed": "❌ Delivery failed, payment refunded to your balance (left: {balance} USDT). Please try again later.",
-        "energy_insufficient": "Insufficient balance (need {price_usdt} USDT).\nTop up with USDT-TRC20 in the Mini App first, or restart /energy and pay TRX directly.",
-        "energy_rate_unavailable": "Balance payment is temporarily unavailable (rate unknown). Please restart /energy and pay TRX directly.",
-        "energy_trx_instructions": "Send TRX to the address below within 30 minutes:\n\nPay to:\n{pay_address}\n\nExact amount (must match to the last decimal):\n{pay_amount} TRX\n\n⚠️ The amount must be EXACTLY as shown — we match your payment by amount. Wrong amount cannot be delivered automatically.\nOnce received, energy will be delegated to {address} automatically. I'll notify you here.",
-        "energy_received": "✅ Payment received, delegating energy…",
-        "energy_success": "✅ Energy delegated to {address} — you can send USDT now.",
-        "energy_failed_paid": "⚠️ We received your payment but delivery failed. Your funds are safe — please contact support for a refund (order {order_id}).",
-        "energy_expired": "⌛ Order expired (no payment within 30 minutes). Start again with /energy and do not pay the old amount.",
-        "energy_timeout": "Order still processing. Check /orders later or contact support (order {order_id}).",
-        "help": "/start open shop\n/trx buy TRX\n/energy rent TRON energy\n/balance check balance\n/orders recent orders\n/help help\n\nTop up: USDT-TRC20 to the address shown in the Mini App, submit amount + tx hash, wait for admin confirmation.",
+        "energy_balance_success": "✅ <b>Energy delivered!</b>\n━━━━━━━━━━━━━━\n🔋 Energy delegated to:\n<code>{address}</code>\nYou can send USDT now — please use it within the validity period.\n💵 Paid: <b>{price_usdt} USDT</b>, balance left: <b>{balance} USDT</b>",
+        "energy_balance_processing": "⏳ <b>Delegating energy</b>\n━━━━━━━━━━━━━━\nArriving shortly at:\n<code>{address}</code>\n💵 Paid: <b>{price_usdt} USDT</b>, balance left: <b>{balance} USDT</b>\nCheck /orders later.",
+        "energy_balance_failed": "❌ <b>Delivery failed</b>\nPayment refunded to your balance (left: <b>{balance} USDT</b>).\nPlease try /energy again later, or contact support @eli881125.",
+        "energy_insufficient": "⚠️ <b>Insufficient balance</b> (need <b>{price_usdt} USDT</b>)\nTop up with USDT-TRC20 in the Mini App first, or restart /energy and pay TRX directly.",
+        "energy_rate_unavailable": "⚠️ Balance payment is temporarily unavailable (rate unknown). Please restart /energy and pay TRX directly.",
+        "energy_trx_instructions": "⚡ <b>Pay TRX</b>\n━━━━━━━━━━━━━━\n⏰ Send within <b>30 minutes</b> — after that the order expires.\n\n📥 Pay to (tap to copy):\n<code>{pay_address}</code>\n\n💰 Exact amount (tap to copy, must match to the last decimal):\n<code>{pay_amount}</code> TRX\n━━━━━━━━━━━━━━\n⚠️ The amount must be <b>EXACTLY</b> as shown (all decimals) — we match your payment by amount. Wrong amount cannot be delivered automatically.\n✅ After payment, energy is delegated automatically to:\n<code>{address}</code>\nI will notify you here. Do not pay twice.",
+        "energy_received": "✅ <b>Payment received</b>, delegating energy…",
+        "energy_success": "✅ <b>Energy delivered!</b>\n━━━━━━━━━━━━━━\n🔋 Energy delegated to:\n<code>{address}</code>\nYou can send USDT now — please use it within the validity period (1-hour packages: 1 hour; 1-transfer package: today).",
+        "energy_failed_paid": "⚠️ <b>Delivery failed</b>\nWe received your payment but delivery failed. Your funds are safe — please contact support @eli881125 for a refund (order <code>{order_id}</code>).",
+        "energy_expired": "⌛ <b>Order expired</b> (no payment within 30 minutes)\nStart again with /energy and do <b>not</b> pay the old amount.\nAlready paid but nothing arrived? Contact support @eli881125.",
+        "energy_timeout": "⏳ Order still processing. Check /orders later or contact support @eli881125 (order <code>{order_id}</code>).",
+        "help": "❓ <b>Help</b>\n━━━━━━━━━━━━━━\n/start open shop\n/trx buy TRX\n/energy rent TRON energy\n/balance check balance\n/orders recent orders\n/help help\n━━━━━━━━━━━━━━\n💰 Top up: USDT-TRC20 to the address shown in the Mini App, submit amount + tx hash, wait for admin confirmation.\n🆘 Support: @eli881125",
         # Dedicated TRX/energy bot (mode="trx") strings
-        "welcome_trx": "Welcome to the TRX / Energy bot!\n\n⚡ Buy TRX: pick a package or custom amount, pay USDT-TRC20 directly or with internal balance, delivered automatically.\n🔋 Rent TRON energy: don't burn ~6.5 TRX per USDT transfer — renting energy is cheaper. Pay TRX directly or with balance.\n\nNo TRX at all? Tap \"Buy TRX\" first. Already have some TRX? Renting energy saves more.\nCommands: /trx buy TRX, /energy rent energy, /balance, /orders, /help.",
-        "help_trx": "/start main menu\n/trx buy TRX (USDT-TRC20 direct or internal balance)\n/energy rent TRON energy (TRX direct or internal balance)\n/balance check balance\n/orders recent orders\n/help help\n\nFor direct payment, send the EXACT amount including all decimals within 30 minutes — we match by amount and deliver automatically. Internal balance is optional; contact support to top up.",
-        "btn_balance": "💰 My balance",
-        "btn_orders": "🧾 My orders",
+        "welcome_trx": "⚡️ <b>TRX Energy — Cheap TRON Energy Rental</b>\nSend USDT-TRC20 cheaper, stop burning TRX!\n\n💸 Burning TRX directly: ~6.5 TRX per transfer\n🔋 Renting energy here: from only <b>2.5 TRX</b> — save over 60%!\n━━━━━━━━━━━━━━\n🔋 <b>ENERGY PRICE LIST</b>\n• 1 transfer (auto 131,000, partial refund if you use less): <b>2.5 TRX</b>\n• 65,000 Energy / 1 hour: <b>2.5 TRX</b>\n• 131,000 Energy / 1 hour: <b>4.5 TRX</b>\n📌 Recipient already holds USDT → 65,000 is enough\n📌 Recipient has no USDT → you need 131,000\n━━━━━━━━━━━━━━\n🪙 <b>BUY TRX</b>: pay USDT-TRC20, TRX delivered automatically, live market price.\n✅ Automatic 24/7, energy arrives in seconds\n✅ No KYC, no wallet connect, never asks for seed phrase\n✅ Pay direct with TRX/USDT, no top-up needed\n👇 Choose a service below\n🆘 Support: @eli881125",
+        "help_trx": "❓ <b>FAQ</b>\n━━━━━━━━━━━━━━\n<b>How much energy for one USDT transfer?</b>\nRecipient already holds USDT: 65,000 is enough. Recipient has no USDT: you need 131,000. Not sure? Choose \"1 transfer\" — it auto-gives 131,000.\n\n<b>Which wallet receives the energy?</b>\nYour own wallet that sends the USDT, not the recipient. Enter the sender address.\n\n<b>How long is energy valid?</b>\n1-hour packages: use within 1 hour. 1-transfer package: valid today, reclaimed after use.\n\n<b>How do I pay?</b>\nRent energy: TRX direct or internal balance. Buy TRX: USDT-TRC20 direct or internal balance. For direct payment, send the EXACT amount with all decimals within 30 minutes — we match by amount and deliver automatically.\n\n<b>I have no TRX at all?</b>\nTap \"Buy TRX\" first and buy some TRX with USDT, then come back to rent energy.\n━━━━━━━━━━━━━━\n/start main menu · /trx buy TRX · /energy rent energy\n/balance · /orders\n🆘 Support: @eli881125",
+        "btn_balance": "💰 Balance",
+        "btn_orders": "🧾 Orders",
         "btn_help": "❓ Help",
-        "insufficient_trx": "Insufficient balance (need {price} USDT).\nRestart /trx and pay USDT-TRC20 directly, or contact support to top up.",
-        "energy_insufficient_trx": "Insufficient balance (need {price_usdt} USDT).\nRestart /energy and pay TRX directly, or contact support to top up.",
-        "balance_info_trx": "💰 Internal balance: {balance} USDT\n\nBalance is optional — buy TRX with USDT-TRC20 direct payment, rent energy with TRX direct payment, no top-up needed. Contact support if you want to top up.",
-        "orders_empty_trx": "No orders yet. Use /trx to buy TRX or /energy to rent energy.",
-        "orders_header_trx": "Recent orders:",
-        "query_failed": "Query failed: {error}",
+        "insufficient_trx": "⚠️ <b>Insufficient balance</b> (need <b>{price} USDT</b>)\nRestart /trx and pay USDT-TRC20 directly, or contact support @eli881125 to top up.",
+        "energy_insufficient_trx": "⚠️ <b>Insufficient balance</b> (need <b>{price_usdt} USDT</b>)\nRestart /energy and pay TRX directly, or contact support @eli881125 to top up.",
+        "balance_info_trx": "💰 <b>Internal balance: {balance} USDT</b>\n━━━━━━━━━━━━━━\nBalance is optional: buy TRX with USDT-TRC20 direct payment, rent energy with TRX direct payment — no top-up needed.\nContact support @eli881125 if you want to top up.",
+        "balance_info_store": "💰 <b>Internal balance: {balance} USDT</b>\n━━━━━━━━━━━━━━\nTop up with USDT-TRC20\nReceive address (tap to copy):\n<code>{recharge_address}</code>\nSubmit amount + tx hash on the Mini App \"Top up\" page; credited after admin confirmation.",
+        "not_set": "(not configured by owner)",
+        "orders_empty": "🧾 No orders yet. Place one in the Mini App.",
+        "orders_header": "🧾 <b>Recent orders</b>\n━━━━━━━━━━━━━━",
+        "orders_empty_trx": "🧾 No orders yet. Use /trx to buy TRX or /energy to rent energy.",
+        "orders_header_trx": "🧾 <b>Recent orders</b>\n━━━━━━━━━━━━━━",
+        "query_failed": "⚠️ Query failed: {error}\nPlease try again later, or contact support @eli881125.",
     },
     "vi": {
-        "welcome": "Chào mừng bạn đến với cửa hàng N6Store!\n\nNạp số dư nội bộ bằng USDT-TRC20 trong Mini App, rồi mua Telegram Premium / Stars, eSIM, phí gas và số nhận SMS dài hạn.\nHoặc nhấn \"Mua TRX\" / \"Thuê năng lượng\" để mua TRX hoặc thuê năng lượng TRON bằng số dư hoặc trả trực tiếp.\nLệnh: /trx mua TRX, /energy thuê năng lượng, /balance, /orders, /help.",
+        "welcome": "🛍️ <b>Chào mừng bạn đến với cửa hàng N6Store!</b>\n━━━━━━━━━━━━━━\nNạp số dư nội bộ bằng USDT-TRC20 trong Mini App, rồi mua Telegram Premium / Stars, eSIM, phí gas và số nhận SMS dài hạn.\n\n🪙 Nhấn \"Mua TRX\" để mua TRX\n🔋 Nhấn \"Thuê năng lượng\" để thuê năng lượng TRON (chuyển USDT rẻ hơn)\nTrả bằng số dư hoặc trả trực tiếp đều được.\n━━━━━━━━━━━━━━\nLệnh: /trx mua TRX · /energy thuê năng lượng · /balance · /orders · /help\n🆘 Hỗ trợ: @eli881125",
         "open_shop": "🛍️ Mở Mini App cửa hàng",
-        "buy_trx": "⚡ Mua TRX",
-        "choose_package": "Chọn số lượng TRX muốn mua:",
-        "custom": "Số lượng tùy chỉnh",
-        "custom_prompt": "Nhập số lượng TRX (1-1600):",
-        "invalid_amount": "Số lượng không hợp lệ. Nhập số từ 1 đến 1600:",
-        "enter_address": "Nhập địa chỉ Tron nhận TRX (bắt đầu bằng T, 34 ký tự):",
-        "invalid_address": "Địa chỉ không hợp lệ (sai checksum). Vui lòng nhập lại địa chỉ Tron:",
-        "quote": "Báo giá\n\nMua: {amount} TRX\nGiá: {price} USDT\nĐịa chỉ nhận: {address}\n\nChọn phương thức thanh toán:",
+        "buy_trx": "🪙 Mua TRX",
+        "rent_energy": "🔋 Thuê Năng Lượng",
+        "choose_package": "🪙 <b>Mua TRX</b> (Bước 1/3)\n━━━━━━━━━━━━━━\nChọn số lượng TRX muốn mua 👇\n💡 Giá theo thị trường trực tiếp — báo giá cuối ở màn hình xác nhận.",
+        "custom": "✏️ Số lượng tùy chỉnh",
+        "custom_prompt": "✏️ <b>Số lượng tùy chỉnh</b> (Bước 1/3)\nNhập số lượng TRX (1-1600):",
+        "invalid_amount": "⚠️ Số lượng không hợp lệ. Nhập số từ 1 đến 1600:",
+        "enter_address": "📥 <b>Địa chỉ nhận</b> (Bước 2/3)\n━━━━━━━━━━━━━━\nNhập địa chỉ Tron nhận TRX (bắt đầu bằng T, 34 ký tự):\nVí dụ: <code>Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code>\n⚠️ Kiểm tra kỹ — gửi nhầm địa chỉ là mất TRX, không lấy lại được!",
+        "invalid_address": "⚠️ Địa chỉ không hợp lệ (sai checksum). Vui lòng nhập lại địa chỉ Tron:\nVí dụ: <code>Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code>",
+        "quote": "🧾 <b>Báo giá đơn hàng</b> (Bước 3/3)\n━━━━━━━━━━━━━━\n🪙 Mua: <b>{amount} TRX</b>\n💵 Giá: <b>{price} USDT</b>\n📥 Địa chỉ nhận:\n<code>{address}</code>\n━━━━━━━━━━━━━━\nChọn phương thức thanh toán 👇",
         "pay_balance": "💰 Trả bằng số dư",
         "pay_usdt": "💵 Trả USDT-TRC20",
-        "cancel": "Hủy",
-        "cancelled": "Đã hủy.",
-        "confirm": "Xác nhận đơn\n\nMua: {amount} TRX\nGiá: {price} USDT\nĐịa chỉ nhận: {address}\nThanh toán: {method}",
+        "cancel": "❌ Hủy",
+        "cancelled": "❌ Đã hủy. Gửi /start để về menu chính.",
+        "confirm": "✅ <b>Xác nhận đơn hàng</b>\n━━━━━━━━━━━━━━\n🪙 Mua: <b>{amount} TRX</b>\n💵 Giá: <b>{price} USDT</b>\n📥 Địa chỉ nhận:\n<code>{address}</code>\n💳 Thanh toán: <b>{method}</b>\n━━━━━━━━━━━━━━\n⚠️ Kiểm tra địa chỉ trước khi xác nhận — sai địa chỉ không lấy lại được.",
         "confirm_btn": "✅ Xác nhận",
         "back_btn": "⬅️ Quay lại",
         "method_balance": "Số dư nội bộ",
         "method_usdt": "USDT-TRC20 trực tiếp",
-        "quote_failed": "Báo giá thất bại: {error}\nVui lòng thử lại /trx sau.",
-        "order_failed": "Đặt hàng thất bại: {error}",
-        "balance_success": "✅ Thành công! {amount} TRX đang được gửi đến {address}\nĐã trả: {price} USDT, số dư còn: {balance} USDT",
-        "balance_processing": "⏳ Đơn đang xử lý, {amount} TRX sẽ được gửi đến {address}\nĐã trả: {price} USDT, số dư còn: {balance} USDT\nKiểm tra /orders sau.",
-        "balance_failed": "❌ Đặt hàng thất bại, tiền đã hoàn về số dư (còn {balance} USDT). Vui lòng thử lại sau.",
-        "insufficient": "Số dư không đủ (cần {price} USDT).\nHãy nạp USDT-TRC20 trong Mini App trước, hoặc /trx lại và trả USDT trực tiếp.",
-        "usdt_instructions": "Chuyển USDT-TRC20 đến địa chỉ dưới đây trong 30 phút:\n\nĐịa chỉ nhận:\n{pay_address}\n\nSố tiền chính xác (phải khớp từng số thập phân):\n{pay_amount} USDT\n\n⚠️ Số tiền phải ĐÚNG như trên — hệ thống nhận đơn theo số tiền. Sai số tiền sẽ không giao tự động được.\nKhi nhận được, {amount} TRX sẽ tự động gửi đến {address}. Tôi sẽ thông báo tại đây.",
-        "usdt_received": "✅ Đã nhận thanh toán, đang gửi TRX…",
-        "usdt_success": "✅ Thành công! {amount} TRX đã gửi đến {address}",
-        "usdt_failed_paid": "⚠️ Đã nhận thanh toán nhưng giao thất bại. Tiền của bạn an toàn — vui lòng liên hệ hỗ trợ để hoàn tiền (đơn {order_id}).",
-        "usdt_expired": "⌛ Đơn đã hết hạn (không thanh toán trong 30 phút). Hãy /trx lại và đừng chuyển theo số tiền cũ.",
-        "usdt_timeout": "Đơn vẫn đang xử lý. Kiểm tra /orders sau hoặc liên hệ hỗ trợ (đơn {order_id}).",
-        "rent_energy": "🔋 Thuê năng lượng",
-        "energy_intro": "Thuê năng lượng TRON: đừng đốt ~6,5 TRX cho mỗi lần chuyển USDT-TRC20 — thuê năng lượng rẻ hơn.\n\nChọn gói:\n\nChưa có TRX nào? Mua trước bằng /trx rồi quay lại nhé.",
-        "energy_name_transfer": "1 lần chuyển (131k năng lượng)",
-        "energy_name_65k": "65.000 năng lượng / 1 giờ",
-        "energy_name_131k": "131.000 năng lượng / 1 giờ",
-        "energy_coming_soon": "🔋 Thuê năng lượng sắp ra mắt!\nTrong lúc chờ, bạn có thể mua TRX bằng /trx.",
-        "energy_enter_address": "Nhập địa chỉ Tron nhận năng lượng (bắt đầu bằng T, 34 ký tự, đã kích hoạt):",
-        "energy_quote": "Đơn hàng\n\nGói: {product}\nGiá: {price_trx} TRX{price_usdt_part}\nĐịa chỉ nhận: {address}\n\nChọn phương thức thanh toán:",
+        "quote_failed": "⚠️ Báo giá thất bại: {error}\nVui lòng thử lại /trx sau, hoặc liên hệ hỗ trợ @eli881125.",
+        "order_failed": "⚠️ Đặt hàng thất bại: {error}\nVui lòng thử lại sau, hoặc liên hệ hỗ trợ @eli881125.",
+        "balance_success": "✅ <b>Thành công!</b>\n━━━━━━━━━━━━━━\n🪙 <b>{amount} TRX</b> đang được gửi đến:\n<code>{address}</code>\n💵 Đã trả: <b>{price} USDT</b>, số dư còn: <b>{balance} USDT</b>",
+        "balance_processing": "⏳ <b>Đơn đang xử lý</b>\n━━━━━━━━━━━━━━\n🪙 <b>{amount} TRX</b> sẽ được gửi đến:\n<code>{address}</code>\n💵 Đã trả: <b>{price} USDT</b>, số dư còn: <b>{balance} USDT</b>\nKiểm tra /orders sau.",
+        "balance_failed": "❌ <b>Đặt hàng thất bại</b>\nTiền đã hoàn về số dư (còn <b>{balance} USDT</b>).\nVui lòng thử lại /trx sau, hoặc liên hệ hỗ trợ @eli881125.",
+        "insufficient": "⚠️ <b>Số dư không đủ</b> (cần <b>{price} USDT</b>)\nHãy nạp USDT-TRC20 trong Mini App trước, hoặc /trx lại và trả USDT trực tiếp.",
+        "usdt_instructions": "💵 <b>Thanh toán USDT-TRC20</b>\n━━━━━━━━━━━━━━\n⏰ Chuyển trong <b>30 phút</b> — quá hạn đơn sẽ hết hiệu lực.\n\n📥 Địa chỉ nhận (nhấn để copy):\n<code>{pay_address}</code>\n\n💰 Số tiền chính xác (nhấn để copy, phải khớp từng số thập phân):\n<code>{pay_amount}</code> USDT\n━━━━━━━━━━━━━━\n⚠️ Số tiền phải <b>ĐÚNG</b> như trên (gồm mọi số thập phân) — hệ thống nhận đơn theo số tiền. Sai số tiền sẽ không giao tự động được.\n✅ Khi nhận được tiền, <b>{amount} TRX</b> sẽ tự động gửi đến:\n<code>{address}</code>\nTôi sẽ thông báo tại đây. Đừng chuyển hai lần.",
+        "usdt_received": "✅ <b>Đã nhận thanh toán</b>, đang gửi TRX…",
+        "usdt_success": "✅ <b>Thành công!</b>\n━━━━━━━━━━━━━━\n🪙 <b>{amount} TRX</b> đã gửi đến:\n<code>{address}</code>\nCảm ơn bạn! Mua thêm bằng /trx, thuê năng lượng bằng /energy.",
+        "usdt_failed_paid": "⚠️ <b>Giao thất bại</b>\nĐã nhận thanh toán nhưng giao thất bại. Tiền của bạn an toàn — vui lòng liên hệ hỗ trợ @eli881125 để hoàn tiền (đơn <code>{order_id}</code>).",
+        "usdt_expired": "⌛ <b>Đơn đã hết hạn</b> (không thanh toán trong 30 phút)\nHãy /trx lại và <b>đừng</b> chuyển theo số tiền cũ.\nĐã chuyển mà chưa nhận được? Liên hệ hỗ trợ @eli881125.",
+        "usdt_timeout": "⏳ Đơn vẫn đang xử lý. Kiểm tra /orders sau hoặc liên hệ hỗ trợ @eli881125 (đơn <code>{order_id}</code>).",
+        "energy_intro": "🔋 <b>Thuê năng lượng TRON</b> (Bước 1/3)\n━━━━━━━━━━━━━━\nĐừng đốt ~<b>6.5 TRX</b> cho mỗi lần chuyển USDT-TRC20 — thuê năng lượng chỉ từ <b>2.5 TRX</b>, tiết kiệm hơn 60%!\n\n📌 Người nhận đã có USDT → <b>65.000</b> là đủ\n📌 Người nhận chưa có USDT → cần <b>131.000</b>\n⚠️ Năng lượng về <b>ví gửi của BẠN</b>, không phải ví người nhận.\n━━━━━━━━━━━━━━\nChọn gói 👇\nChưa có TRX nào? Mua trước bằng /trx rồi quay lại nhé.",
+        "energy_name_transfer": "⚡️ 1 lần chuyển",
+        "energy_name_65k": "🔋 65.000 Energy/1h",
+        "energy_name_131k": "🔋 131.000 Energy/1h",
+        "energy_coming_soon": "🔋 <b>Thuê năng lượng sắp ra mắt!</b>\nTrong lúc chờ, bạn có thể mua TRX bằng /trx.\n🆘 Hỗ trợ: @eli881125",
+        "energy_enter_address": "📥 <b>Địa chỉ nhận năng lượng</b> (Bước 2/3)\n━━━━━━━━━━━━━━\nNhập địa chỉ <b>ví của bạn dùng để gửi USDT</b> (bắt đầu bằng T, 34 ký tự, đã kích hoạt):\nVí dụ: <code>Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code>\n⚠️ Năng lượng thuê về ví GỬI — điền địa chỉ người nhận sẽ không dùng được! Kiểm tra kỹ nhé.",
+        "energy_quote": "🧾 <b>Báo giá đơn hàng</b> (Bước 3/3)\n━━━━━━━━━━━━━━\n🔋 Gói: <b>{product}</b>\n💵 Giá: <b>{price_trx} TRX</b>{price_usdt_part}\n📥 Địa chỉ nhận:\n<code>{address}</code>\n━━━━━━━━━━━━━━\nChọn phương thức thanh toán 👇",
         "energy_usdt_part": " ≈ {price_usdt} USDT",
         "energy_pay_balance": "💰 Số dư ({price_usdt} USDT)",
         "energy_pay_trx": "⚡ Trả TRX ({price_trx} TRX)",
-        "energy_confirm": "Xác nhận đơn\n\nGói: {product}\nGiá: {price}\nĐịa chỉ nhận: {address}\nThanh toán: {method}",
+        "energy_confirm": "✅ <b>Xác nhận đơn hàng</b>\n━━━━━━━━━━━━━━\n🔋 Gói: <b>{product}</b>\n💵 Giá: <b>{price}</b>\n📥 Địa chỉ nhận:\n<code>{address}</code>\n💳 Thanh toán: <b>{method}</b>\n━━━━━━━━━━━━━━\n⚠️ Kiểm tra địa chỉ: năng lượng về ví gửi.",
         "energy_method_balance": "Số dư nội bộ",
         "energy_method_trx": "TRX trực tiếp",
-        "energy_balance_success": "✅ Năng lượng đã ủy quyền đến {address} — bạn chuyển USDT được rồi.\nĐã trả: {price_usdt} USDT, số dư còn: {balance} USDT",
-        "energy_balance_processing": "⏳ Đang ủy quyền năng lượng, sắp đến {address}.\nĐã trả: {price_usdt} USDT, số dư còn: {balance} USDT\nKiểm tra /orders sau.",
-        "energy_balance_failed": "❌ Giao thất bại, tiền đã hoàn về số dư (còn {balance} USDT). Vui lòng thử lại sau.",
-        "energy_insufficient": "Số dư không đủ (cần {price_usdt} USDT).\nHãy nạp USDT-TRC20 trong Mini App trước, hoặc /energy lại và trả TRX trực tiếp.",
-        "energy_rate_unavailable": "Tạm thời không trả bằng số dư được (không có tỷ giá). Vui lòng /energy lại và trả TRX trực tiếp.",
-        "energy_trx_instructions": "Chuyển TRX đến địa chỉ dưới đây trong 30 phút:\n\nĐịa chỉ nhận:\n{pay_address}\n\nSố tiền chính xác (phải khớp từng số thập phân):\n{pay_amount} TRX\n\n⚠️ Số tiền phải ĐÚNG như trên — hệ thống nhận đơn theo số tiền. Sai số tiền sẽ không giao tự động được.\nKhi nhận được, năng lượng sẽ tự động ủy quyền đến {address}. Tôi sẽ thông báo tại đây.",
-        "energy_received": "✅ Đã nhận thanh toán, đang ủy quyền năng lượng…",
-        "energy_success": "✅ Năng lượng đã ủy quyền đến {address} — bạn chuyển USDT được rồi.",
-        "energy_failed_paid": "⚠️ Đã nhận thanh toán nhưng giao thất bại. Tiền của bạn an toàn — vui lòng liên hệ hỗ trợ để hoàn tiền (đơn {order_id}).",
-        "energy_expired": "⌛ Đơn đã hết hạn (không thanh toán trong 30 phút). Hãy /energy lại và đừng chuyển theo số tiền cũ.",
-        "energy_timeout": "Đơn vẫn đang xử lý. Kiểm tra /orders sau hoặc liên hệ hỗ trợ (đơn {order_id}).",
-        "help": "/start mở cửa hàng\n/trx mua TRX\n/energy thuê năng lượng TRON\n/balance xem số dư\n/orders đơn gần đây\n/help trợ giúp\n\nNạp tiền: USDT-TRC20 đến địa chỉ trong Mini App, gửi số tiền + mã giao dịch, chờ quản trị viên xác nhận.",
+        "energy_balance_success": "✅ <b>Năng lượng đã về!</b>\n━━━━━━━━━━━━━━\n🔋 Năng lượng đã ủy quyền đến:\n<code>{address}</code>\nBạn chuyển USDT được rồi — hãy dùng trong thời hạn hiệu lực.\n💵 Đã trả: <b>{price_usdt} USDT</b>, số dư còn: <b>{balance} USDT</b>",
+        "energy_balance_processing": "⏳ <b>Đang ủy quyền năng lượng</b>\n━━━━━━━━━━━━━━\nSắp đến:\n<code>{address}</code>\n💵 Đã trả: <b>{price_usdt} USDT</b>, số dư còn: <b>{balance} USDT</b>\nKiểm tra /orders sau.",
+        "energy_balance_failed": "❌ <b>Giao thất bại</b>\nTiền đã hoàn về số dư (còn <b>{balance} USDT</b>).\nVui lòng thử lại /energy sau, hoặc liên hệ hỗ trợ @eli881125.",
+        "energy_insufficient": "⚠️ <b>Số dư không đủ</b> (cần <b>{price_usdt} USDT</b>)\nHãy nạp USDT-TRC20 trong Mini App trước, hoặc /energy lại và trả TRX trực tiếp.",
+        "energy_rate_unavailable": "⚠️ Tạm thời không trả bằng số dư được (không có tỷ giá). Vui lòng /energy lại và trả TRX trực tiếp.",
+        "energy_trx_instructions": "⚡ <b>Thanh toán TRX</b>\n━━━━━━━━━━━━━━\n⏰ Chuyển trong <b>30 phút</b> — quá hạn đơn sẽ hết hiệu lực.\n\n📥 Địa chỉ nhận (nhấn để copy):\n<code>{pay_address}</code>\n\n💰 Số tiền chính xác (nhấn để copy, phải khớp từng số thập phân):\n<code>{pay_amount}</code> TRX\n━━━━━━━━━━━━━━\n⚠️ Số tiền phải <b>ĐÚNG</b> như trên (gồm mọi số thập phân) — hệ thống nhận đơn theo số tiền. Sai số tiền sẽ không giao tự động được.\n✅ Khi nhận được tiền, năng lượng sẽ tự động ủy quyền đến:\n<code>{address}</code>\nTôi sẽ thông báo tại đây. Đừng chuyển hai lần.",
+        "energy_received": "✅ <b>Đã nhận thanh toán</b>, đang ủy quyền năng lượng…",
+        "energy_success": "✅ <b>Năng lượng đã về!</b>\n━━━━━━━━━━━━━━\n🔋 Năng lượng đã ủy quyền đến:\n<code>{address}</code>\nBạn chuyển USDT được rồi — hãy dùng trong thời hạn hiệu lực (gói 1 giờ: trong 1 giờ; gói 1 lần chuyển: trong hôm nay).",
+        "energy_failed_paid": "⚠️ <b>Giao thất bại</b>\nĐã nhận thanh toán nhưng giao thất bại. Tiền của bạn an toàn — vui lòng liên hệ hỗ trợ @eli881125 để hoàn tiền (đơn <code>{order_id}</code>).",
+        "energy_expired": "⌛ <b>Đơn đã hết hạn</b> (không thanh toán trong 30 phút)\nHãy /energy lại và <b>đừng</b> chuyển theo số tiền cũ.\nĐã chuyển mà chưa nhận được? Liên hệ hỗ trợ @eli881125.",
+        "energy_timeout": "⏳ Đơn vẫn đang xử lý. Kiểm tra /orders sau hoặc liên hệ hỗ trợ @eli881125 (đơn <code>{order_id}</code>).",
+        "help": "❓ <b>Trợ giúp</b>\n━━━━━━━━━━━━━━\n/start mở cửa hàng\n/trx mua TRX\n/energy thuê năng lượng TRON\n/balance xem số dư\n/orders đơn gần đây\n/help trợ giúp\n━━━━━━━━━━━━━━\n💰 Nạp tiền: USDT-TRC20 đến địa chỉ trong Mini App, gửi số tiền + mã giao dịch, chờ quản trị viên xác nhận.\n🆘 Hỗ trợ: @eli881125",
         # Bot TRX/năng lượng riêng (mode="trx")
-        "welcome_trx": "Chào mừng bạn đến với bot TRX / Năng lượng!\n\n⚡ Mua TRX: chọn gói hoặc số lượng tùy chỉnh, trả USDT-TRC20 trực tiếp hoặc bằng số dư nội bộ, giao tự động.\n🔋 Thuê năng lượng TRON: đừng đốt ~6,5 TRX cho mỗi lần chuyển USDT — thuê năng lượng rẻ hơn. Trả TRX trực tiếp hoặc bằng số dư.\n\nChưa có TRX nào? Nhấn \"Mua TRX\" trước nhé. Đã có ít TRX? Thuê năng lượng tiết kiệm hơn.\nLệnh: /trx mua TRX, /energy thuê năng lượng, /balance, /orders, /help.",
-        "help_trx": "/start menu chính\n/trx mua TRX (USDT-TRC20 trực tiếp hoặc số dư nội bộ)\n/energy thuê năng lượng TRON (TRX trực tiếp hoặc số dư nội bộ)\n/balance xem số dư\n/orders đơn gần đây\n/help trợ giúp\n\nKhi trả trực tiếp, hãy chuyển ĐÚNG số tiền gồm mọi số thập phân trong 30 phút — hệ thống nhận đơn theo số tiền và giao tự động. Số dư nội bộ là tùy chọn; liên hệ hỗ trợ để nạp.",
-        "btn_balance": "💰 Số dư của tôi",
-        "btn_orders": "🧾 Đơn hàng của tôi",
-        "btn_help": "❓ Trợ giúp",
-        "insufficient_trx": "Số dư không đủ (cần {price} USDT).\nHãy /trx lại và trả USDT-TRC20 trực tiếp, hoặc liên hệ hỗ trợ để nạp số dư.",
-        "energy_insufficient_trx": "Số dư không đủ (cần {price_usdt} USDT).\nHãy /energy lại và trả TRX trực tiếp, hoặc liên hệ hỗ trợ để nạp số dư.",
-        "balance_info_trx": "💰 Số dư nội bộ: {balance} USDT\n\nSố dư là tùy chọn — mua TRX trả USDT-TRC20 trực tiếp, thuê năng lượng trả TRX trực tiếp, không cần nạp trước. Liên hệ hỗ trợ nếu muốn nạp số dư.",
-        "orders_empty_trx": "Chưa có đơn nào. Dùng /trx để mua TRX hoặc /energy để thuê năng lượng.",
-        "orders_header_trx": "Đơn gần đây:",
-        "query_failed": "Truy vấn thất bại: {error}",
+        "welcome_trx": "⚡️ <b>TRX Energy — Thuê Năng Lượng Giá Rẻ</b>\nChuyển USDT-TRC20 rẻ hơn, không đốt TRX!\n\n💸 Đốt TRX trực tiếp: ~6.5 TRX/lần chuyển\n🔋 Thuê năng lượng tại đây: chỉ từ <b>2.5 TRX</b> — tiết kiệm hơn 60%!\n━━━━━━━━━━━━━━\n🔋 <b>BẢNG GIÁ NĂNG LƯỢNG</b>\n• 1 lần chuyển (tự động cấp 131.000, dùng ít hoàn một phần): <b>2.5 TRX</b>\n• 65.000 Energy / 1 giờ: <b>2.5 TRX</b>\n• 131.000 Energy / 1 giờ: <b>4.5 TRX</b>\n📌 Người nhận đã có USDT → 65.000 là đủ\n📌 Người nhận chưa có USDT → cần 131.000\n━━━━━━━━━━━━━━\n🪙 <b>MUA TRX</b>: trả USDT-TRC20, nhận TRX tự động, giá cập nhật theo thị trường.\n✅ Tự động 24/7, năng lượng về trong vài giây\n✅ Không KYC, không kết nối ví, không bao giờ hỏi seed phrase\n✅ Trả trực tiếp bằng TRX/USDT, không cần nạp trước\n👇 Chọn dịch vụ bên dưới\n🆘 Hỗ trợ: @eli881125",
+        "help_trx": "❓ <b>Câu hỏi thường gặp</b>\n━━━━━━━━━━━━━━\n<b>Chuyển 1 lần USDT cần bao nhiêu năng lượng?</b>\nNgười nhận đã có USDT: 65.000 là đủ. Người nhận chưa có USDT: cần 131.000. Không chắc thì chọn \"1 lần chuyển\" — tự động cấp 131.000.\n\n<b>Năng lượng về ví nào?</b>\nVề ví của bạn dùng để gửi USDT, không phải ví người nhận. Khi điền địa chỉ hãy điền địa chỉ ví gửi.\n\n<b>Năng lượng có hiệu lực bao lâu?</b>\nGói 1 giờ: dùng trong 1 giờ. Gói 1 lần chuyển: hiệu lực trong hôm nay, dùng xong sẽ thu hồi.\n\n<b>Thanh toán thế nào?</b>\nThuê năng lượng: trả TRX trực tiếp hoặc số dư nội bộ. Mua TRX: trả USDT-TRC20 trực tiếp hoặc số dư nội bộ. Khi trả trực tiếp, hãy chuyển ĐÚNG số tiền gồm mọi số thập phân trong 30 phút — hệ thống nhận đơn theo số tiền và giao tự động.\n\n<b>Chưa có TRX nào thì sao?</b>\nNhấn \"Mua TRX\" trước, dùng USDT mua ít TRX rồi quay lại thuê năng lượng.\n━━━━━━━━━━━━━━\n/start menu chính · /trx mua TRX · /energy thuê năng lượng\n/balance số dư · /orders đơn hàng\n🆘 Hỗ trợ: @eli881125",
+        "btn_balance": "💰 Số dư",
+        "btn_orders": "🧾 Đơn hàng",
+        "btn_help": "❓ Hướng dẫn",
+        "insufficient_trx": "⚠️ <b>Số dư không đủ</b> (cần <b>{price} USDT</b>)\nHãy /trx lại và trả USDT-TRC20 trực tiếp, hoặc liên hệ hỗ trợ @eli881125 để nạp số dư.",
+        "energy_insufficient_trx": "⚠️ <b>Số dư không đủ</b> (cần <b>{price_usdt} USDT</b>)\nHãy /energy lại và trả TRX trực tiếp, hoặc liên hệ hỗ trợ @eli881125 để nạp số dư.",
+        "balance_info_trx": "💰 <b>Số dư nội bộ: {balance} USDT</b>\n━━━━━━━━━━━━━━\nSố dư là tùy chọn: mua TRX trả USDT-TRC20 trực tiếp, thuê năng lượng trả TRX trực tiếp — không cần nạp trước.\nLiên hệ hỗ trợ @eli881125 nếu muốn nạp số dư.",
+        "balance_info_store": "💰 <b>Số dư nội bộ: {balance} USDT</b>\n━━━━━━━━━━━━━━\nNạp bằng USDT-TRC20\nĐịa chỉ nhận (nhấn để copy):\n<code>{recharge_address}</code>\nGửi số tiền + mã giao dịch ở trang nạp tiền trong Mini App; quản trị viên xác nhận xong sẽ cộng số dư.",
+        "not_set": "(chủ shop chưa cấu hình)",
+        "orders_empty": "🧾 Chưa có đơn nào. Hãy đặt một đơn trong Mini App.",
+        "orders_header": "🧾 <b>Đơn gần đây</b>\n━━━━━━━━━━━━━━",
+        "orders_empty_trx": "🧾 Chưa có đơn nào. Dùng /trx để mua TRX hoặc /energy để thuê năng lượng.",
+        "orders_header_trx": "🧾 <b>Đơn gần đây</b>\n━━━━━━━━━━━━━━",
+        "query_failed": "⚠️ Truy vấn thất bại: {error}\nVui lòng thử lại sau, hoặc liên hệ hỗ trợ @eli881125.",
     },
 }
 
@@ -268,8 +283,15 @@ def _lang(update: Update) -> str:
     return "en"
 
 
+def _fmt(lang: str, key: str, **kw) -> str:
+    """文案含 HTML 标签（parse_mode=HTML），所有动态值先转义再填入，
+    防止用户名/地址/错误信息里的 <>& 破坏排版或注入标签。"""
+    return I18N[lang][key].format(
+        **{k: html.escape(str(v)) for k, v in kw.items()})
+
+
 def t(update: Update, key: str, **kw) -> str:
-    return I18N[_lang(update)][key].format(**kw)
+    return _fmt(_lang(update), key, **kw)
 
 
 def _headers(user: Update):
@@ -314,9 +336,9 @@ def _start_keyboard(update: Update, mode: str) -> InlineKeyboardMarkup:
     if mode == "trx":
         # 独立 TRX/能量机器人：无商店 Mini App 按钮
         return InlineKeyboardMarkup([
-            [InlineKeyboardButton(t(update, "buy_trx"), callback_data="trx_start"),
-             InlineKeyboardButton(t(update, "rent_energy"),
-                                  callback_data="energy_start")],
+            [InlineKeyboardButton(t(update, "rent_energy"),
+                                  callback_data="energy_start"),
+             InlineKeyboardButton(t(update, "buy_trx"), callback_data="trx_start")],
             [InlineKeyboardButton(t(update, "btn_balance"),
                                   callback_data="menu_balance"),
              InlineKeyboardButton(t(update, "btn_orders"),
@@ -348,15 +370,13 @@ async def balance(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
             await update.effective_message.reply_text(
                 t(update, "balance_info_trx", balance=me.get("balance")))
         else:
-            await update.effective_message.reply_text(
-                f"💰 内部余额：{me.get('balance')} USDT\n充值方式：USDT-TRC20\n收款地址：{me.get('recharge_address') or '（店主未配置）'}\n"
-                "请在 Mini App「充值」页提交金额和交易哈希，管理员确认后到账。")
+            await update.effective_message.reply_text(t(
+                update, "balance_info_store", balance=me.get("balance"),
+                recharge_address=me.get("recharge_address")
+                or t(update, "not_set")))
     except Exception as e:
-        if _mode(ctx) == "trx":
-            await update.effective_message.reply_text(
-                t(update, "query_failed", error=str(e)))
-        else:
-            await update.effective_message.reply_text(f"查询失败：{e}")
+        await update.effective_message.reply_text(
+            t(update, "query_failed", error=str(e)))
 
 
 async def orders(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
@@ -368,19 +388,18 @@ async def orders(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         items = data.get("items", [])
         if not items:
             await update.effective_message.reply_text(
-                t(update, "orders_empty_trx") if trx_mode
-                else "暂无订单，去 Mini App 下一单吧。")
+                t(update, "orders_empty_trx" if trx_mode else "orders_empty"))
             return
-        lines = [f"• {o['product_code']} {o.get('plan_code') or ''}｜{o['amount']} USDT｜{o['status']}｜{o['external_order_no']}"
+        esc = lambda v: html.escape(str(v))  # noqa: E731
+        lines = [f"• {esc(o['product_code'])} {esc(o.get('plan_code') or '')}"
+                 f"｜<b>{esc(o['amount'])} USDT</b>｜{esc(o['status'])}"
+                 f"｜<code>{esc(o['external_order_no'])}</code>"
                  for o in items]
-        header = t(update, "orders_header_trx") if trx_mode else "最近订单："
+        header = t(update, "orders_header_trx" if trx_mode else "orders_header")
         await update.effective_message.reply_text(header + "\n" + "\n".join(lines))
     except Exception as e:
-        if trx_mode:
-            await update.effective_message.reply_text(
-                t(update, "query_failed", error=str(e)))
-        else:
-            await update.effective_message.reply_text(f"查询失败：{e}")
+        await update.effective_message.reply_text(
+            t(update, "query_failed", error=str(e)))
 
 
 async def help_cmd(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
@@ -399,9 +418,9 @@ def _cancel_kb(update: Update, prefix: str = "trx"):
 
 async def trx_start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     ctx.user_data.pop("trx", None)
-    rows = [[InlineKeyboardButton(f"{n} TRX", callback_data=f"trx_pkg_{n}")
+    rows = [[InlineKeyboardButton(f"🪙 {n} TRX", callback_data=f"trx_pkg_{n}")
              for n in TRX_PACKAGES[:2]],
-            [InlineKeyboardButton(f"{n} TRX", callback_data=f"trx_pkg_{n}")
+            [InlineKeyboardButton(f"🪙 {n} TRX", callback_data=f"trx_pkg_{n}")
              for n in TRX_PACKAGES[2:]],
             [InlineKeyboardButton(t(update, "custom"), callback_data="trx_pkg_custom")],
             [InlineKeyboardButton(t(update, "cancel"), callback_data="trx_cancel")]]
@@ -526,17 +545,17 @@ async def _watch_usdt_order(update: Update, ctx: ContextTypes.DEFAULT_TYPE,
                 pass
         elif st == "success":
             await ctx.bot.send_message(
-                chat_id, I18N[lang]["usdt_success"].format(amount=amount, address=address))
+                chat_id, _fmt(lang, "usdt_success", amount=amount, address=address))
             return
         elif st == "failed_paid":
             await ctx.bot.send_message(
-                chat_id, I18N[lang]["usdt_failed_paid"].format(order_id=order_id))
+                chat_id, _fmt(lang, "usdt_failed_paid", order_id=order_id))
             return
         elif st == "expired":
             await ctx.bot.send_message(chat_id, I18N[lang]["usdt_expired"])
             return
     await ctx.bot.send_message(
-        chat_id, I18N[lang]["usdt_timeout"].format(order_id=order_id))
+        chat_id, _fmt(lang, "usdt_timeout", order_id=order_id))
 
 
 async def trx_confirm(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
@@ -631,7 +650,7 @@ async def energy_start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     products = {i["product"]: i for i in data.get("items", [])}
     ctx.user_data["energy"] = {"products": products}
     rows = [[InlineKeyboardButton(
-        f"{t(update, f'energy_name_{code}')} · "
+        f"{t(update, f'energy_name_{code}')} — "
         f"{_trim_price(products[code]['price_trx'])} TRX",
         callback_data=f"energy_pkg_{code}")]
         for code in ENERGY_PRODUCTS if code in products]
@@ -736,17 +755,17 @@ async def _watch_energy_order(update: Update, ctx: ContextTypes.DEFAULT_TYPE,
                 pass
         elif st == "success":
             await ctx.bot.send_message(
-                chat_id, I18N[lang]["energy_success"].format(address=address))
+                chat_id, _fmt(lang, "energy_success", address=address))
             return
         elif st == "failed_paid":
             await ctx.bot.send_message(
-                chat_id, I18N[lang]["energy_failed_paid"].format(order_id=order_id))
+                chat_id, _fmt(lang, "energy_failed_paid", order_id=order_id))
             return
         elif st == "expired":
             await ctx.bot.send_message(chat_id, I18N[lang]["energy_expired"])
             return
     await ctx.bot.send_message(
-        chat_id, I18N[lang]["energy_timeout"].format(order_id=order_id))
+        chat_id, _fmt(lang, "energy_timeout", order_id=order_id))
 
 
 async def energy_confirm(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
@@ -890,7 +909,9 @@ def build_application(token: str, mode: str = "store") -> Application:
     async def _post_init(app: Application):
         await _set_commands(app.bot, mode)
 
-    app = Application.builder().token(token).post_init(_post_init).build()
+    # 文案统一 HTML 排版（<b>/<code>），动态值在 t()/_fmt() 里转义
+    app = (Application.builder().token(token).post_init(_post_init)
+           .defaults(Defaults(parse_mode=ParseMode.HTML)).build())
     app.bot_data["mode"] = mode
     app.add_error_handler(_on_error)
     app.add_handler(ConversationHandler(
