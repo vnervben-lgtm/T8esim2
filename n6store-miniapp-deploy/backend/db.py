@@ -49,6 +49,21 @@ CREATE TABLE IF NOT EXISTS trx_orders(
   tx_hash TEXT, external_order_no TEXT, n6_order_id TEXT, note TEXT,
   created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL
 );
+-- 能量租赁订单（机器人 /energy，TRXX 供货）：product=transfer/65k/131k；
+-- pay_method=balance 扣内部余额（price_usdt），trx 为 TRX 直付（pay_amount 带唯一尾数靠金额认单）。
+-- created_at/expires_at 为 epoch 秒。status: pending -> paid -> processing -> success /
+-- failed（余额付发货失败已退款）/ failed_paid（已收款但发货失败，人工退款）/ expired
+CREATE TABLE IF NOT EXISTS energy_orders(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  telegram_id INTEGER NOT NULL,
+  product TEXT NOT NULL, receive_address TEXT NOT NULL,
+  price_trx TEXT NOT NULL, price_usdt TEXT,
+  pay_method TEXT NOT NULL, pay_amount TEXT,
+  status TEXT NOT NULL DEFAULT 'pending',
+  tx_hash TEXT, out_trade_no TEXT, trxx_serial TEXT,
+  cost_sun INTEGER, note TEXT,
+  created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL
+);
 """
 
 
@@ -209,4 +224,89 @@ def update_trx_order(order_id: int, status: str, n6_id: str = "", note: str = ""
         DB.execute(
             "UPDATE trx_orders SET status=?, n6_order_id=?, note=? WHERE id=?",
             (status, n6_id or None, note or None, order_id))
+        DB.commit()
+
+
+# ---------- 能量租赁订单（energy_orders）----------
+def create_energy_order(tid: int, product: str, receive_address: str,
+                        price_trx: Decimal, price_usdt, pay_method: str,
+                        pay_amount, out_trade_no: str,
+                        created_at: int, expires_at: int,
+                        status: str = "pending") -> int:
+    with _lock:
+        cur = DB.execute(
+            """INSERT INTO energy_orders
+               (telegram_id,product,receive_address,price_trx,price_usdt,
+                pay_method,pay_amount,status,out_trade_no,created_at,expires_at)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+            (tid, product, receive_address, q6(price_trx),
+             q6(price_usdt) if price_usdt is not None else None,
+             pay_method,
+             q6(pay_amount) if pay_amount is not None else None,
+             status, out_trade_no, created_at, expires_at))
+        DB.commit()
+        return cur.lastrowid
+
+
+def get_energy_order(order_id: int):
+    row = DB.execute("SELECT * FROM energy_orders WHERE id=?", (order_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def pending_energy_orders():
+    rows = DB.execute(
+        "SELECT * FROM energy_orders WHERE status='pending' AND pay_method='trx' "
+        "ORDER BY id").fetchall()
+    return [dict(r) for r in rows]
+
+
+def processing_energy_orders():
+    rows = DB.execute(
+        "SELECT * FROM energy_orders WHERE status='processing' ORDER BY id").fetchall()
+    return [dict(r) for r in rows]
+
+
+def pending_energy_pay_amounts() -> set:
+    rows = DB.execute(
+        "SELECT pay_amount FROM energy_orders WHERE status='pending' "
+        "AND pay_amount IS NOT NULL").fetchall()
+    return {r["pay_amount"] for r in rows}
+
+
+def known_energy_tx_hashes() -> set:
+    rows = DB.execute(
+        "SELECT tx_hash FROM energy_orders WHERE tx_hash IS NOT NULL AND tx_hash<>''").fetchall()
+    return {r["tx_hash"] for r in rows}
+
+
+def expire_energy_orders(now: int) -> int:
+    with _lock:
+        cur = DB.execute(
+            "UPDATE energy_orders SET status='expired' WHERE status='pending' "
+            "AND pay_method='trx' AND expires_at<?",
+            (now,))
+        DB.commit()
+        return cur.rowcount
+
+
+def claim_energy_order(order_id: int, tx_hash: str) -> bool:
+    """pending -> paid 原子抢占（防轮询重复处理同一单）；抢到返回 True。"""
+    with _lock:
+        cur = DB.execute(
+            "UPDATE energy_orders SET status='paid', tx_hash=? WHERE id=? AND status='pending'",
+            (tx_hash, order_id))
+        DB.commit()
+        return cur.rowcount == 1
+
+
+def update_energy_order(order_id: int, status: str, trxx_serial: str = "",
+                        cost_sun=None, note: str = "") -> None:
+    with _lock:
+        DB.execute(
+            """UPDATE energy_orders SET status=?,
+                 trxx_serial=COALESCE(?, trxx_serial),
+                 cost_sun=COALESCE(?, cost_sun),
+                 note=COALESCE(?, note)
+               WHERE id=?""",
+            (status, trxx_serial or None, cost_sun, note or None, order_id))
         DB.commit()

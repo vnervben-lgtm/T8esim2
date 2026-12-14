@@ -1,8 +1,11 @@
-"""Telegram 机器人：/start 带 Mini App 按钮，/balance /orders /help，/trx 买 TRX 币。
-机器人不直接调 N6Store，统一走本后端（INTERNAL_TOKEN 内部鉴权），Key 只留在后端。
+"""Telegram 机器人：/start 带 Mini App 按钮，/balance /orders /help，/trx 买 TRX 币，
+/energy 租波场能量。机器人不直接调 N6Store/TRXX，统一走本后端
+（INTERNAL_TOKEN 内部鉴权），Key 只留在后端。
 /trx 流程：选套餐（10/20/50/100/自定义 1-1600）-> 收币地址 -> 报价 ->
 选付款（内部余额 / USDT-TRC20 直付）-> 确认。直付按唯一金额认单，后端轮询发货，
 机器人每 15 秒查单并通知结果。文案按用户语言 zh/en/vi 自动切换。
+/energy 流程：选套餐（单笔笔数/65k/131k）-> 接收地址 -> 选付款（内部余额 /
+TRX 直付）-> 确认。TRXX 未配置时后端返回 503，机器人显示即将上线。
 运行：.venv/bin/python -m backend.bot  （需先配好 .env：TELEGRAM_BOT_TOKEN / MINI_APP_URL / INTERNAL_TOKEN）
 """
 import asyncio
@@ -22,10 +25,13 @@ BACKEND = os.environ.get("BACKEND_URL", "http://127.0.0.1:8000")
 # /trx 对话状态
 PKG, CUSTOM, ADDRESS, PAY, CONFIRM = range(5)
 TRX_PACKAGES = (10, 20, 50, 100)
+# /energy 对话状态
+E_PKG, E_ADDRESS, E_PAY, E_CONFIRM = range(4)
+ENERGY_PRODUCTS = ("transfer", "65k", "131k")
 
 I18N = {
     "zh": {
-        "welcome": "欢迎来到 N6Store 商店！\n\n先在 Mini App 里用 USDT-TRC20 充值内部余额，再购买 Telegram Premium / Stars、eSIM、链上手续费和长期接码号码。\n也可以直接点「购买 TRX」买 TRX 币，余额或 USDT 直付都可以。\n命令：/trx 买 TRX，/balance 查余额，/orders 查订单，/help 帮助。",
+        "welcome": "欢迎来到 N6Store 商店！\n\n先在 Mini App 里用 USDT-TRC20 充值内部余额，再购买 Telegram Premium / Stars、eSIM、链上手续费和长期接码号码。\n也可以直接点「购买 TRX」买 TRX 币、「租能量」租波场能量，余额或直付都可以。\n命令：/trx 买 TRX，/energy 租能量，/balance 查余额，/orders 查订单，/help 帮助。",
         "open_shop": "🛍️ 打开商店 Mini App",
         "buy_trx": "⚡ 购买 TRX",
         "choose_package": "选择要购买的 TRX 数量：",
@@ -56,10 +62,35 @@ I18N = {
         "usdt_failed_paid": "⚠️ 已收到你的付款，但发货失败。款项不会丢失，请联系客服处理退款（订单号 {order_id}）。",
         "usdt_expired": "⌛ 订单已过期（30 分钟未收到付款）。如需购买请重新 /trx，不要再向旧订单金额转账。",
         "usdt_timeout": "订单仍在处理中，请稍后用 /orders 查看，或联系客服（订单号 {order_id}）。",
-        "help": "/start 打开商店\n/trx 购买 TRX 币\n/balance 查内部余额\n/orders 查最近订单\n/help 帮助\n\n充值：USDT-TRC20，转到 Mini App 显示的地址，提交金额+交易哈希，等管理员确认。",
+        "rent_energy": "🔋 租能量",
+        "energy_intro": "波场能量租赁：转 USDT-TRC20 别直接烧 TRX（约 6.5 TRX/次），租能量更省。\n\n请选择套餐：\n\n一点 TRX 都没有？先 /trx 买一点 TRX，再回来租能量。",
+        "energy_name_transfer": "1 次转账（131k 能量）",
+        "energy_name_65k": "65,000 能量 / 1 小时",
+        "energy_name_131k": "131,000 能量 / 1 小时",
+        "energy_coming_soon": "🔋 能量租赁即将上线，敬请期待！\n先用 /trx 买 TRX 也可以转 USDT。",
+        "energy_enter_address": "请输入接收能量的波场地址（T 开头 34 位，须已激活）：",
+        "energy_quote": "订单确认\n\n套餐：{product}\n价格：{price_trx} TRX{price_usdt_part}\n接收地址：{address}\n\n请选择付款方式：",
+        "energy_usdt_part": " ≈ {price_usdt} USDT",
+        "energy_pay_balance": "💰 内部余额（{price_usdt} USDT）",
+        "energy_pay_trx": "⚡ TRX 直付（{price_trx} TRX）",
+        "energy_confirm": "请确认订单\n\n套餐：{product}\n价格：{price}\n接收地址：{address}\n付款方式：{method}",
+        "energy_method_balance": "内部余额",
+        "energy_method_trx": "TRX 直付",
+        "energy_balance_success": "✅ 能量已委托到 {address}，可以转 USDT 了。\n实付：{price_usdt} USDT，内部余额剩余：{balance} USDT",
+        "energy_balance_processing": "⏳ 能量委托中，稍后到账 {address}。\n实付：{price_usdt} USDT，内部余额剩余：{balance} USDT\n稍后用 /orders 查看状态。",
+        "energy_balance_failed": "❌ 发货失败，款项已退回内部余额（剩余 {balance} USDT）。请稍后再试。",
+        "energy_insufficient": "内部余额不足（需 {price_usdt} USDT）。\n请先在 Mini App「充值」页用 USDT-TRC20 充值，或改用 TRX 直付重新下单 /energy。",
+        "energy_rate_unavailable": "暂时无法用内部余额付款（汇率不可用），请改用 TRX 直付重新下单 /energy。",
+        "energy_trx_instructions": "请在 30 分钟内向下面地址转账 TRX：\n\n收款地址：\n{pay_address}\n\n转账金额（必须一分不差，含全部小数）：\n{pay_amount} TRX\n\n⚠️ 金额必须与上面完全一致，系统靠金额认单；金额不对无法自动发货。\n到账后能量将自动委托到 {address}，我会在这里通知你。",
+        "energy_received": "✅ 已收到付款，正在委托能量，请稍候…",
+        "energy_success": "✅ 能量已委托到 {address}，可以转 USDT 了。",
+        "energy_failed_paid": "⚠️ 已收到你的付款，但发货失败。款项不会丢失，请联系客服处理退款（订单号 {order_id}）。",
+        "energy_expired": "⌛ 订单已过期（30 分钟未收到付款）。如需租能量请重新 /energy，不要再向旧订单金额转账。",
+        "energy_timeout": "订单仍在处理中，请稍后用 /orders 查看，或联系客服（订单号 {order_id}）。",
+        "help": "/start 打开商店\n/trx 购买 TRX 币\n/energy 租波场能量\n/balance 查内部余额\n/orders 查最近订单\n/help 帮助\n\n充值：USDT-TRC20，转到 Mini App 显示的地址，提交金额+交易哈希，等管理员确认。",
     },
     "en": {
-        "welcome": "Welcome to the N6Store shop!\n\nTop up your internal balance with USDT-TRC20 in the Mini App, then buy Telegram Premium / Stars, eSIM, chain gas and long-term SMS numbers.\nOr tap \"Buy TRX\" to buy TRX directly with balance or USDT.\nCommands: /trx buy TRX, /balance, /orders, /help.",
+        "welcome": "Welcome to the N6Store shop!\n\nTop up your internal balance with USDT-TRC20 in the Mini App, then buy Telegram Premium / Stars, eSIM, chain gas and long-term SMS numbers.\nOr tap \"Buy TRX\" / \"Rent Energy\" to buy TRX or rent TRON energy with balance or direct payment.\nCommands: /trx buy TRX, /energy rent energy, /balance, /orders, /help.",
         "open_shop": "🛍️ Open Shop Mini App",
         "buy_trx": "⚡ Buy TRX",
         "choose_package": "Choose how much TRX to buy:",
@@ -90,10 +121,35 @@ I18N = {
         "usdt_failed_paid": "⚠️ We received your payment but delivery failed. Your funds are safe — please contact support for a refund (order {order_id}).",
         "usdt_expired": "⌛ Order expired (no payment within 30 minutes). Start again with /trx and do not pay the old amount.",
         "usdt_timeout": "Order still processing. Check /orders later or contact support (order {order_id}).",
-        "help": "/start open shop\n/trx buy TRX\n/balance check balance\n/orders recent orders\n/help help\n\nTop up: USDT-TRC20 to the address shown in the Mini App, submit amount + tx hash, wait for admin confirmation.",
+        "rent_energy": "🔋 Rent Energy",
+        "energy_intro": "TRON energy rental: don't burn ~6.5 TRX per USDT-TRC20 transfer — rent energy and save.\n\nChoose a package:\n\nNo TRX at all? Buy some first with /trx, then come back.",
+        "energy_name_transfer": "1 transfer (131k energy)",
+        "energy_name_65k": "65,000 energy / 1 hour",
+        "energy_name_131k": "131,000 energy / 1 hour",
+        "energy_coming_soon": "🔋 Energy rental is coming soon!\nMeanwhile you can buy TRX with /trx.",
+        "energy_enter_address": "Enter the Tron address to receive energy (starts with T, 34 chars, must be activated):",
+        "energy_quote": "Order\n\nPackage: {product}\nPrice: {price_trx} TRX{price_usdt_part}\nReceive address: {address}\n\nChoose payment method:",
+        "energy_usdt_part": " ≈ {price_usdt} USDT",
+        "energy_pay_balance": "💰 Balance ({price_usdt} USDT)",
+        "energy_pay_trx": "⚡ Pay TRX ({price_trx} TRX)",
+        "energy_confirm": "Confirm order\n\nPackage: {product}\nPrice: {price}\nReceive address: {address}\nPayment: {method}",
+        "energy_method_balance": "Internal balance",
+        "energy_method_trx": "TRX direct",
+        "energy_balance_success": "✅ Energy delegated to {address} — you can send USDT now.\nPaid: {price_usdt} USDT, balance left: {balance} USDT",
+        "energy_balance_processing": "⏳ Energy delegation in progress, arriving at {address} shortly.\nPaid: {price_usdt} USDT, balance left: {balance} USDT\nCheck /orders later.",
+        "energy_balance_failed": "❌ Delivery failed, payment refunded to your balance (left: {balance} USDT). Please try again later.",
+        "energy_insufficient": "Insufficient balance (need {price_usdt} USDT).\nTop up with USDT-TRC20 in the Mini App first, or restart /energy and pay TRX directly.",
+        "energy_rate_unavailable": "Balance payment is temporarily unavailable (rate unknown). Please restart /energy and pay TRX directly.",
+        "energy_trx_instructions": "Send TRX to the address below within 30 minutes:\n\nPay to:\n{pay_address}\n\nExact amount (must match to the last decimal):\n{pay_amount} TRX\n\n⚠️ The amount must be EXACTLY as shown — we match your payment by amount. Wrong amount cannot be delivered automatically.\nOnce received, energy will be delegated to {address} automatically. I'll notify you here.",
+        "energy_received": "✅ Payment received, delegating energy…",
+        "energy_success": "✅ Energy delegated to {address} — you can send USDT now.",
+        "energy_failed_paid": "⚠️ We received your payment but delivery failed. Your funds are safe — please contact support for a refund (order {order_id}).",
+        "energy_expired": "⌛ Order expired (no payment within 30 minutes). Start again with /energy and do not pay the old amount.",
+        "energy_timeout": "Order still processing. Check /orders later or contact support (order {order_id}).",
+        "help": "/start open shop\n/trx buy TRX\n/energy rent TRON energy\n/balance check balance\n/orders recent orders\n/help help\n\nTop up: USDT-TRC20 to the address shown in the Mini App, submit amount + tx hash, wait for admin confirmation.",
     },
     "vi": {
-        "welcome": "Chào mừng bạn đến với cửa hàng N6Store!\n\nNạp số dư nội bộ bằng USDT-TRC20 trong Mini App, rồi mua Telegram Premium / Stars, eSIM, phí gas và số nhận SMS dài hạn.\nHoặc nhấn \"Mua TRX\" để mua TRX bằng số dư hoặc USDT.\nLệnh: /trx mua TRX, /balance, /orders, /help.",
+        "welcome": "Chào mừng bạn đến với cửa hàng N6Store!\n\nNạp số dư nội bộ bằng USDT-TRC20 trong Mini App, rồi mua Telegram Premium / Stars, eSIM, phí gas và số nhận SMS dài hạn.\nHoặc nhấn \"Mua TRX\" / \"Thuê năng lượng\" để mua TRX hoặc thuê năng lượng TRON bằng số dư hoặc trả trực tiếp.\nLệnh: /trx mua TRX, /energy thuê năng lượng, /balance, /orders, /help.",
         "open_shop": "🛍️ Mở Mini App cửa hàng",
         "buy_trx": "⚡ Mua TRX",
         "choose_package": "Chọn số lượng TRX muốn mua:",
@@ -124,7 +180,32 @@ I18N = {
         "usdt_failed_paid": "⚠️ Đã nhận thanh toán nhưng giao thất bại. Tiền của bạn an toàn — vui lòng liên hệ hỗ trợ để hoàn tiền (đơn {order_id}).",
         "usdt_expired": "⌛ Đơn đã hết hạn (không thanh toán trong 30 phút). Hãy /trx lại và đừng chuyển theo số tiền cũ.",
         "usdt_timeout": "Đơn vẫn đang xử lý. Kiểm tra /orders sau hoặc liên hệ hỗ trợ (đơn {order_id}).",
-        "help": "/start mở cửa hàng\n/trx mua TRX\n/balance xem số dư\n/orders đơn gần đây\n/help trợ giúp\n\nNạp tiền: USDT-TRC20 đến địa chỉ trong Mini App, gửi số tiền + mã giao dịch, chờ quản trị viên xác nhận.",
+        "rent_energy": "🔋 Thuê năng lượng",
+        "energy_intro": "Thuê năng lượng TRON: đừng đốt ~6,5 TRX cho mỗi lần chuyển USDT-TRC20 — thuê năng lượng rẻ hơn.\n\nChọn gói:\n\nChưa có TRX nào? Mua trước bằng /trx rồi quay lại nhé.",
+        "energy_name_transfer": "1 lần chuyển (131k năng lượng)",
+        "energy_name_65k": "65.000 năng lượng / 1 giờ",
+        "energy_name_131k": "131.000 năng lượng / 1 giờ",
+        "energy_coming_soon": "🔋 Thuê năng lượng sắp ra mắt!\nTrong lúc chờ, bạn có thể mua TRX bằng /trx.",
+        "energy_enter_address": "Nhập địa chỉ Tron nhận năng lượng (bắt đầu bằng T, 34 ký tự, đã kích hoạt):",
+        "energy_quote": "Đơn hàng\n\nGói: {product}\nGiá: {price_trx} TRX{price_usdt_part}\nĐịa chỉ nhận: {address}\n\nChọn phương thức thanh toán:",
+        "energy_usdt_part": " ≈ {price_usdt} USDT",
+        "energy_pay_balance": "💰 Số dư ({price_usdt} USDT)",
+        "energy_pay_trx": "⚡ Trả TRX ({price_trx} TRX)",
+        "energy_confirm": "Xác nhận đơn\n\nGói: {product}\nGiá: {price}\nĐịa chỉ nhận: {address}\nThanh toán: {method}",
+        "energy_method_balance": "Số dư nội bộ",
+        "energy_method_trx": "TRX trực tiếp",
+        "energy_balance_success": "✅ Năng lượng đã ủy quyền đến {address} — bạn chuyển USDT được rồi.\nĐã trả: {price_usdt} USDT, số dư còn: {balance} USDT",
+        "energy_balance_processing": "⏳ Đang ủy quyền năng lượng, sắp đến {address}.\nĐã trả: {price_usdt} USDT, số dư còn: {balance} USDT\nKiểm tra /orders sau.",
+        "energy_balance_failed": "❌ Giao thất bại, tiền đã hoàn về số dư (còn {balance} USDT). Vui lòng thử lại sau.",
+        "energy_insufficient": "Số dư không đủ (cần {price_usdt} USDT).\nHãy nạp USDT-TRC20 trong Mini App trước, hoặc /energy lại và trả TRX trực tiếp.",
+        "energy_rate_unavailable": "Tạm thời không trả bằng số dư được (không có tỷ giá). Vui lòng /energy lại và trả TRX trực tiếp.",
+        "energy_trx_instructions": "Chuyển TRX đến địa chỉ dưới đây trong 30 phút:\n\nĐịa chỉ nhận:\n{pay_address}\n\nSố tiền chính xác (phải khớp từng số thập phân):\n{pay_amount} TRX\n\n⚠️ Số tiền phải ĐÚNG như trên — hệ thống nhận đơn theo số tiền. Sai số tiền sẽ không giao tự động được.\nKhi nhận được, năng lượng sẽ tự động ủy quyền đến {address}. Tôi sẽ thông báo tại đây.",
+        "energy_received": "✅ Đã nhận thanh toán, đang ủy quyền năng lượng…",
+        "energy_success": "✅ Năng lượng đã ủy quyền đến {address} — bạn chuyển USDT được rồi.",
+        "energy_failed_paid": "⚠️ Đã nhận thanh toán nhưng giao thất bại. Tiền của bạn an toàn — vui lòng liên hệ hỗ trợ để hoàn tiền (đơn {order_id}).",
+        "energy_expired": "⌛ Đơn đã hết hạn (không thanh toán trong 30 phút). Hãy /energy lại và đừng chuyển theo số tiền cũ.",
+        "energy_timeout": "Đơn vẫn đang xử lý. Kiểm tra /orders sau hoặc liên hệ hỗ trợ (đơn {order_id}).",
+        "help": "/start mở cửa hàng\n/trx mua TRX\n/energy thuê năng lượng TRON\n/balance xem số dư\n/orders đơn gần đây\n/help trợ giúp\n\nNạp tiền: USDT-TRC20 đến địa chỉ trong Mini App, gửi số tiền + mã giao dịch, chờ quản trị viên xác nhận.",
     },
 }
 
@@ -171,7 +252,9 @@ def _err_text(data: dict) -> str:
 async def start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     kb = [[InlineKeyboardButton(t(update, "open_shop"),
                                  web_app=WebAppInfo(url=MINI_APP_URL))],
-          [InlineKeyboardButton(t(update, "buy_trx"), callback_data="trx_start")]]
+          [InlineKeyboardButton(t(update, "buy_trx"), callback_data="trx_start"),
+           InlineKeyboardButton(t(update, "rent_energy"),
+                                callback_data="energy_start")]]
     await update.message.reply_text(t(update, "welcome"),
                                     reply_markup=InlineKeyboardMarkup(kb))
 
@@ -205,9 +288,10 @@ async def help_cmd(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 
 # ---------- /trx 买币流程 ----------
-def _cancel_kb(update: Update):
+def _cancel_kb(update: Update, prefix: str = "trx"):
     return InlineKeyboardMarkup(
-        [[InlineKeyboardButton(t(update, "cancel"), callback_data="trx_cancel")]])
+        [[InlineKeyboardButton(t(update, "cancel"),
+                               callback_data=f"{prefix}_cancel")]])
 
 
 async def trx_start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
@@ -415,6 +499,219 @@ async def trx_cancel(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     return ConversationHandler.END
 
 
+# ---------- /energy 租能量流程 ----------
+def _trim_price(s: str) -> str:
+    return s.rstrip("0").rstrip(".") if "." in s else s
+
+
+async def energy_start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    ctx.user_data.pop("energy", None)
+    message = (update.callback_query.message if update.callback_query
+               else update.message)
+    if update.callback_query:
+        await update.callback_query.answer()
+    try:
+        status, data = await _api(update, "GET", "/api/energy/products")
+    except Exception as e:
+        await message.reply_text(t(update, "quote_failed", error=str(e)))
+        return ConversationHandler.END
+    if status == 503:  # TRXX 未配置，功能未启用
+        await message.reply_text(t(update, "energy_coming_soon"))
+        return ConversationHandler.END
+    if status != 200:
+        await message.reply_text(t(update, "quote_failed", error=_err_text(data)))
+        return ConversationHandler.END
+    products = {i["product"]: i for i in data.get("items", [])}
+    ctx.user_data["energy"] = {"products": products}
+    rows = [[InlineKeyboardButton(
+        f"{t(update, f'energy_name_{code}')} · "
+        f"{_trim_price(products[code]['price_trx'])} TRX",
+        callback_data=f"energy_pkg_{code}")]
+        for code in ENERGY_PRODUCTS if code in products]
+    rows.append([InlineKeyboardButton(t(update, "cancel"),
+                                      callback_data="energy_cancel")])
+    await message.reply_text(t(update, "energy_intro"),
+                             reply_markup=InlineKeyboardMarkup(rows))
+    return E_PKG
+
+
+async def energy_package(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    q = update.callback_query
+    await q.answer()
+    ctx.user_data["energy"]["product"] = q.data.removeprefix("energy_pkg_")
+    await q.message.reply_text(t(update, "energy_enter_address"),
+                               reply_markup=_cancel_kb(update, "energy"))
+    return E_ADDRESS
+
+
+async def _energy_show_quote(update: Update, ctx: ContextTypes.DEFAULT_TYPE, message):
+    d = ctx.user_data["energy"]
+    item = d["products"][d["product"]]
+    rows = []
+    if item.get("price_usdt"):
+        rows.append([InlineKeyboardButton(
+            t(update, "energy_pay_balance",
+              price_usdt=_trim_price(item["price_usdt"])),
+            callback_data="energy_pay_balance")])
+    rows.append([InlineKeyboardButton(
+        t(update, "energy_pay_trx", price_trx=_trim_price(item["price_trx"])),
+        callback_data="energy_pay_trx")])
+    rows.append([InlineKeyboardButton(t(update, "cancel"),
+                                      callback_data="energy_cancel")])
+    usdt_part = (t(update, "energy_usdt_part",
+                   price_usdt=_trim_price(item["price_usdt"]))
+                 if item.get("price_usdt") else "")
+    await message.reply_text(
+        t(update, "energy_quote",
+          product=t(update, f"energy_name_{d['product']}"),
+          price_trx=_trim_price(item["price_trx"]), price_usdt_part=usdt_part,
+          address=d["receive_address"]),
+        reply_markup=InlineKeyboardMarkup(rows))
+    return E_PAY
+
+
+async def energy_address(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    address = (update.message.text or "").strip()
+    if not valid_tron_address(address):
+        await update.message.reply_text(t(update, "invalid_address"),
+                                        reply_markup=_cancel_kb(update, "energy"))
+        return E_ADDRESS
+    ctx.user_data["energy"]["receive_address"] = address
+    return await _energy_show_quote(update, ctx, update.message)
+
+
+async def energy_pay_method(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    q = update.callback_query
+    await q.answer()
+    d = ctx.user_data["energy"]
+    d["pay_method"] = q.data.removeprefix("energy_pay_")
+    item = d["products"][d["product"]]
+    price = (f"{_trim_price(item['price_usdt'])} USDT"
+             if d["pay_method"] == "balance"
+             else f"{_trim_price(item['price_trx'])} TRX")
+    kb = InlineKeyboardMarkup([
+        [InlineKeyboardButton(t(update, "confirm_btn"),
+                              callback_data="energy_confirm")],
+        [InlineKeyboardButton(t(update, "back_btn"), callback_data="energy_back")],
+        [InlineKeyboardButton(t(update, "cancel"), callback_data="energy_cancel")],
+    ])
+    await q.message.reply_text(
+        t(update, "energy_confirm",
+          product=t(update, f"energy_name_{d['product']}"), price=price,
+          address=d["receive_address"],
+          method=t(update, f"energy_method_{d['pay_method']}")),
+        reply_markup=kb)
+    return E_CONFIRM
+
+
+async def _watch_energy_order(update: Update, ctx: ContextTypes.DEFAULT_TYPE,
+                              order_id: int, msg_id: int, address: str):
+    """每 15 秒查一次能量直付订单状态，到终态通知用户（最长约 35 分钟）。"""
+    chat_id = update.effective_chat.id
+    lang = _lang(update)
+    deadline = asyncio.get_event_loop().time() + 35 * 60
+    announced_paid = False
+    while asyncio.get_event_loop().time() < deadline:
+        await asyncio.sleep(15)
+        try:
+            status, data = await _api(update, "GET", f"/api/energy/order/{order_id}")
+        except Exception:
+            continue
+        if status != 200:
+            continue
+        st = data.get("status")
+        if st in ("paid", "processing") and not announced_paid:
+            announced_paid = True
+            try:
+                await ctx.bot.edit_message_text(
+                    I18N[lang]["energy_received"], chat_id=chat_id, message_id=msg_id)
+            except Exception:
+                pass
+        elif st == "success":
+            await ctx.bot.send_message(
+                chat_id, I18N[lang]["energy_success"].format(address=address))
+            return
+        elif st == "failed_paid":
+            await ctx.bot.send_message(
+                chat_id, I18N[lang]["energy_failed_paid"].format(order_id=order_id))
+            return
+        elif st == "expired":
+            await ctx.bot.send_message(chat_id, I18N[lang]["energy_expired"])
+            return
+    await ctx.bot.send_message(
+        chat_id, I18N[lang]["energy_timeout"].format(order_id=order_id))
+
+
+async def energy_confirm(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    q = update.callback_query
+    await q.answer()
+    d = ctx.user_data["energy"]
+    if q.data == "energy_back":
+        return await _energy_show_quote(update, ctx, q.message)
+    item = d["products"][d["product"]]
+    try:
+        status, data = await _api(update, "POST", "/api/energy/order",
+                                  {"product": d["product"],
+                                   "receive_address": d["receive_address"],
+                                   "pay_method": d["pay_method"]})
+    except Exception as e:
+        await q.message.reply_text(t(update, "order_failed", error=str(e)))
+        return ConversationHandler.END
+
+    if status == 503:
+        await q.message.reply_text(t(update, "energy_coming_soon"))
+        return ConversationHandler.END
+
+    if d["pay_method"] == "balance":
+        if status == 402:
+            kb = InlineKeyboardMarkup([[InlineKeyboardButton(
+                t(update, "open_shop"), web_app=WebAppInfo(url=MINI_APP_URL))]])
+            await q.message.reply_text(
+                t(update, "energy_insufficient",
+                  price_usdt=_trim_price(item["price_usdt"])), reply_markup=kb)
+        elif status == 400 and "rate_unavailable" in _err_text(data):
+            await q.message.reply_text(t(update, "energy_rate_unavailable"))
+        elif status != 200:
+            await q.message.reply_text(
+                t(update, "order_failed", error=_err_text(data)))
+        elif data.get("status") == "success":
+            await q.message.reply_text(t(
+                update, "energy_balance_success", address=d["receive_address"],
+                price_usdt=_trim_price(data["price_usdt"]),
+                balance=data["balance_after"]))
+        elif data.get("status") == "processing":
+            await q.message.reply_text(t(
+                update, "energy_balance_processing", address=d["receive_address"],
+                price_usdt=_trim_price(data["price_usdt"]),
+                balance=data["balance_after"]))
+        else:  # failed：已退款
+            await q.message.reply_text(t(
+                update, "energy_balance_failed",
+                balance=data.get("balance_after", "?")))
+        return ConversationHandler.END
+
+    # TRX 直付
+    if status != 200:
+        await q.message.reply_text(t(update, "order_failed", error=_err_text(data)))
+        return ConversationHandler.END
+    msg = await q.message.reply_text(t(
+        update, "energy_trx_instructions", pay_address=data["pay_address"],
+        pay_amount=data["pay_amount"], address=d["receive_address"]))
+    ctx.application.create_task(_watch_energy_order(
+        update, ctx, data["order_id"], msg.message_id, d["receive_address"]))
+    return ConversationHandler.END
+
+
+async def energy_cancel(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    ctx.user_data.pop("energy", None)
+    if update.callback_query:
+        await update.callback_query.answer()
+        await update.callback_query.message.reply_text(t(update, "cancelled"))
+    else:
+        await update.message.reply_text(t(update, "cancelled"))
+    return ConversationHandler.END
+
+
 def main():
     if not TELEGRAM_BOT_TOKEN:
         raise SystemExit("请先在 .env 里填 TELEGRAM_BOT_TOKEN（@BotFather 获取）")
@@ -433,6 +730,21 @@ def main():
         },
         fallbacks=[CommandHandler("cancel", trx_cancel),
                    CallbackQueryHandler(trx_cancel, pattern="^trx_cancel$")],
+    ))
+    app.add_handler(ConversationHandler(
+        entry_points=[CommandHandler("energy", energy_start),
+                      CallbackQueryHandler(energy_start, pattern="^energy_start$")],
+        states={
+            E_PKG: [CallbackQueryHandler(energy_package, pattern="^energy_pkg_")],
+            E_ADDRESS: [MessageHandler(filters.TEXT & ~filters.COMMAND,
+                                       energy_address)],
+            E_PAY: [CallbackQueryHandler(energy_pay_method,
+                                         pattern="^energy_pay_")],
+            E_CONFIRM: [CallbackQueryHandler(energy_confirm,
+                                             pattern="^energy_(confirm|back)$")],
+        },
+        fallbacks=[CommandHandler("cancel", energy_cancel),
+                   CallbackQueryHandler(energy_cancel, pattern="^energy_cancel$")],
     ))
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("balance", balance))

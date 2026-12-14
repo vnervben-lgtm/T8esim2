@@ -11,6 +11,14 @@ def _markup_pct(name: str = "MARKUP_PCT", default: str = "30") -> Decimal:
     return v if v >= 0 else Decimal(default)
 
 
+def _decimal_env(name: str, default: str) -> Decimal:
+    try:
+        v = Decimal(str(os.environ.get(name, default) or default))
+    except InvalidOperation:
+        return Decimal(default)
+    return v if v > 0 else Decimal(default)
+
+
 def _load_dotenv(path: str = ".env") -> None:
     if not os.path.exists(path):
         return
@@ -49,3 +57,14 @@ MARKUP_PCT = _markup_pct()
 # TRX 币单独利润率（%）：机器人卖 TRX（N6 gas tron）用，默认 10，不走全店 30%
 # （TRX 是明码标价的币，30% 加价没人买；靠小额便利费走量）
 TRX_MARKUP_PCT = _markup_pct("TRX_MARKUP_PCT", "10")
+
+# 波场能量租赁供货商 TRXX（trxx.io，文档 develop.trxx.io）：预充值余额扣费，
+# API Key/Secret 在 trxx.io 用户中心申请。任一留空 = 能量功能未启用
+# （/api/energy/* 返回 503 energy_not_configured，机器人显示即将上线）。
+TRXX_API_KEY = env("TRXX_API_KEY", "")
+TRXX_API_SECRET = env("TRXX_API_SECRET", "")
+TRXX_BASE_URL = env("TRXX_BASE_URL", "https://trxx.io").rstrip("/")
+# 能量零售价（TRX 计价）：单笔笔数 1 次 / 65,000 能量 1 小时 / 131,000 能量 1 小时
+ENERGY_PRICE_TRANSFER_TRX = _decimal_env("ENERGY_PRICE_TRANSFER_TRX", "2.5")
+ENERGY_PRICE_65K_TRX = _decimal_env("ENERGY_PRICE_65K_TRX", "2.5")
+ENERGY_PRICE_131K_TRX = _decimal_env("ENERGY_PRICE_131K_TRX", "4.5")
