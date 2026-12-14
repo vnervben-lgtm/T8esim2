@@ -6,6 +6,10 @@
 机器人每 15 秒查单并通知结果。文案按用户语言 zh/en/vi 自动切换。
 /energy 流程：选套餐（单笔笔数/65k/131k）-> 接收地址 -> 选付款（内部余额 /
 TRX 直付）-> 确认。TRXX 未配置时后端返回 503，机器人显示即将上线。
+两种模式共用本模块（build_application(token, mode)）：
+- mode="store"：商店机器人 @T8esim_bot（Mini App + /trx + /energy），本文件 main()。
+- mode="trx"：独立 TRX/能量专用机器人（无商店 Mini App），入口 backend/bot_trx.py，
+  需在 @BotFather 另建机器人并配置 TRX_BOT_TOKEN；后端/余额/订单与商店机器人共用。
 运行：.venv/bin/python -m backend.bot  （需先配好 .env：TELEGRAM_BOT_TOKEN / MINI_APP_URL / INTERNAL_TOKEN）
 """
 import asyncio
@@ -13,12 +17,21 @@ import os
 from decimal import Decimal, InvalidOperation
 
 import httpx
-from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update, WebAppInfo
+from telegram import (BotCommand, InlineKeyboardButton, InlineKeyboardMarkup,
+                      Update, WebAppInfo)
 from telegram.ext import (Application, CallbackQueryHandler, CommandHandler,
                           ContextTypes, ConversationHandler, MessageHandler, filters)
 
 from .config import BOT_USERNAME, INTERNAL_TOKEN, MINI_APP_URL, TELEGRAM_BOT_TOKEN
 from .tron import valid_tron_address
+
+# 沙箱/代理环境里的 NO_PROXY 常含 "[::1]" 这类带括号的条目，httpx 解析会报
+# InvalidURL（Invalid port: ':1]'），PTB 构建 httpx 客户端时就会崩。
+# 与 n6_client.py 相同处理：去掉带括号的条目，保留代理出口。
+for _k in ("NO_PROXY", "no_proxy"):
+    _v = os.environ.get(_k, "")
+    if "[" in _v:
+        os.environ[_k] = ",".join(p for p in _v.split(",") if "[" not in p)
 
 BACKEND = os.environ.get("BACKEND_URL", "http://127.0.0.1:8000")
 
@@ -88,6 +101,18 @@ I18N = {
         "energy_expired": "⌛ 订单已过期（30 分钟未收到付款）。如需租能量请重新 /energy，不要再向旧订单金额转账。",
         "energy_timeout": "订单仍在处理中，请稍后用 /orders 查看，或联系客服（订单号 {order_id}）。",
         "help": "/start 打开商店\n/trx 购买 TRX 币\n/energy 租波场能量\n/balance 查内部余额\n/orders 查最近订单\n/help 帮助\n\n充值：USDT-TRC20，转到 Mini App 显示的地址，提交金额+交易哈希，等管理员确认。",
+        # 独立 TRX/能量专用机器人（mode="trx"）文案
+        "welcome_trx": "欢迎来到 TRX / 能量机器人！\n\n⚡ 买 TRX 币：选套餐或自定义数量，USDT-TRC20 直付或内部余额付款，自动发币。\n🔋 租波场能量：转 USDT 别直接烧 TRX（约 6.5 TRX/次），租能量更省，TRX 直付或内部余额付款。\n\n一点 TRX 都没有？先点「购买 TRX」买一点。钱包里已有一些 TRX？租能量更划算。\n命令：/trx 买 TRX，/energy 租能量，/balance 查余额，/orders 查订单，/help 帮助。",
+        "help_trx": "/start 主菜单\n/trx 购买 TRX 币（USDT-TRC20 直付或内部余额）\n/energy 租波场能量（TRX 直付或内部余额）\n/balance 查内部余额\n/orders 查最近订单\n/help 帮助\n\n直付订单请按含全部小数的精确金额转账，30 分钟内有效，系统靠金额认单、自动发货。内部余额为可选付款方式，如需充值请联系客服。",
+        "btn_balance": "💰 我的余额",
+        "btn_orders": "🧾 我的订单",
+        "btn_help": "❓ 帮助",
+        "insufficient_trx": "内部余额不足（需 {price} USDT）。\n请改用 USDT-TRC20 直付重新下单 /trx，或联系客服充值余额。",
+        "energy_insufficient_trx": "内部余额不足（需 {price_usdt} USDT）。\n请改用 TRX 直付重新下单 /energy，或联系客服充值余额。",
+        "balance_info_trx": "💰 内部余额：{balance} USDT\n\n内部余额是可选付款方式，买 TRX 可用 USDT-TRC20 直付，租能量可用 TRX 直付，都不用先充值。如需充值余额请联系客服。",
+        "orders_empty_trx": "暂无订单。点 /trx 买 TRX，或 /energy 租能量。",
+        "orders_header_trx": "最近订单：",
+        "query_failed": "查询失败：{error}",
     },
     "en": {
         "welcome": "Welcome to the N6Store shop!\n\nTop up your internal balance with USDT-TRC20 in the Mini App, then buy Telegram Premium / Stars, eSIM, chain gas and long-term SMS numbers.\nOr tap \"Buy TRX\" / \"Rent Energy\" to buy TRX or rent TRON energy with balance or direct payment.\nCommands: /trx buy TRX, /energy rent energy, /balance, /orders, /help.",
@@ -147,6 +172,18 @@ I18N = {
         "energy_expired": "⌛ Order expired (no payment within 30 minutes). Start again with /energy and do not pay the old amount.",
         "energy_timeout": "Order still processing. Check /orders later or contact support (order {order_id}).",
         "help": "/start open shop\n/trx buy TRX\n/energy rent TRON energy\n/balance check balance\n/orders recent orders\n/help help\n\nTop up: USDT-TRC20 to the address shown in the Mini App, submit amount + tx hash, wait for admin confirmation.",
+        # Dedicated TRX/energy bot (mode="trx") strings
+        "welcome_trx": "Welcome to the TRX / Energy bot!\n\n⚡ Buy TRX: pick a package or custom amount, pay USDT-TRC20 directly or with internal balance, delivered automatically.\n🔋 Rent TRON energy: don't burn ~6.5 TRX per USDT transfer — renting energy is cheaper. Pay TRX directly or with balance.\n\nNo TRX at all? Tap \"Buy TRX\" first. Already have some TRX? Renting energy saves more.\nCommands: /trx buy TRX, /energy rent energy, /balance, /orders, /help.",
+        "help_trx": "/start main menu\n/trx buy TRX (USDT-TRC20 direct or internal balance)\n/energy rent TRON energy (TRX direct or internal balance)\n/balance check balance\n/orders recent orders\n/help help\n\nFor direct payment, send the EXACT amount including all decimals within 30 minutes — we match by amount and deliver automatically. Internal balance is optional; contact support to top up.",
+        "btn_balance": "💰 My balance",
+        "btn_orders": "🧾 My orders",
+        "btn_help": "❓ Help",
+        "insufficient_trx": "Insufficient balance (need {price} USDT).\nRestart /trx and pay USDT-TRC20 directly, or contact support to top up.",
+        "energy_insufficient_trx": "Insufficient balance (need {price_usdt} USDT).\nRestart /energy and pay TRX directly, or contact support to top up.",
+        "balance_info_trx": "💰 Internal balance: {balance} USDT\n\nBalance is optional — buy TRX with USDT-TRC20 direct payment, rent energy with TRX direct payment, no top-up needed. Contact support if you want to top up.",
+        "orders_empty_trx": "No orders yet. Use /trx to buy TRX or /energy to rent energy.",
+        "orders_header_trx": "Recent orders:",
+        "query_failed": "Query failed: {error}",
     },
     "vi": {
         "welcome": "Chào mừng bạn đến với cửa hàng N6Store!\n\nNạp số dư nội bộ bằng USDT-TRC20 trong Mini App, rồi mua Telegram Premium / Stars, eSIM, phí gas và số nhận SMS dài hạn.\nHoặc nhấn \"Mua TRX\" / \"Thuê năng lượng\" để mua TRX hoặc thuê năng lượng TRON bằng số dư hoặc trả trực tiếp.\nLệnh: /trx mua TRX, /energy thuê năng lượng, /balance, /orders, /help.",
@@ -206,6 +243,18 @@ I18N = {
         "energy_expired": "⌛ Đơn đã hết hạn (không thanh toán trong 30 phút). Hãy /energy lại và đừng chuyển theo số tiền cũ.",
         "energy_timeout": "Đơn vẫn đang xử lý. Kiểm tra /orders sau hoặc liên hệ hỗ trợ (đơn {order_id}).",
         "help": "/start mở cửa hàng\n/trx mua TRX\n/energy thuê năng lượng TRON\n/balance xem số dư\n/orders đơn gần đây\n/help trợ giúp\n\nNạp tiền: USDT-TRC20 đến địa chỉ trong Mini App, gửi số tiền + mã giao dịch, chờ quản trị viên xác nhận.",
+        # Bot TRX/năng lượng riêng (mode="trx")
+        "welcome_trx": "Chào mừng bạn đến với bot TRX / Năng lượng!\n\n⚡ Mua TRX: chọn gói hoặc số lượng tùy chỉnh, trả USDT-TRC20 trực tiếp hoặc bằng số dư nội bộ, giao tự động.\n🔋 Thuê năng lượng TRON: đừng đốt ~6,5 TRX cho mỗi lần chuyển USDT — thuê năng lượng rẻ hơn. Trả TRX trực tiếp hoặc bằng số dư.\n\nChưa có TRX nào? Nhấn \"Mua TRX\" trước nhé. Đã có ít TRX? Thuê năng lượng tiết kiệm hơn.\nLệnh: /trx mua TRX, /energy thuê năng lượng, /balance, /orders, /help.",
+        "help_trx": "/start menu chính\n/trx mua TRX (USDT-TRC20 trực tiếp hoặc số dư nội bộ)\n/energy thuê năng lượng TRON (TRX trực tiếp hoặc số dư nội bộ)\n/balance xem số dư\n/orders đơn gần đây\n/help trợ giúp\n\nKhi trả trực tiếp, hãy chuyển ĐÚNG số tiền gồm mọi số thập phân trong 30 phút — hệ thống nhận đơn theo số tiền và giao tự động. Số dư nội bộ là tùy chọn; liên hệ hỗ trợ để nạp.",
+        "btn_balance": "💰 Số dư của tôi",
+        "btn_orders": "🧾 Đơn hàng của tôi",
+        "btn_help": "❓ Trợ giúp",
+        "insufficient_trx": "Số dư không đủ (cần {price} USDT).\nHãy /trx lại và trả USDT-TRC20 trực tiếp, hoặc liên hệ hỗ trợ để nạp số dư.",
+        "energy_insufficient_trx": "Số dư không đủ (cần {price_usdt} USDT).\nHãy /energy lại và trả TRX trực tiếp, hoặc liên hệ hỗ trợ để nạp số dư.",
+        "balance_info_trx": "💰 Số dư nội bộ: {balance} USDT\n\nSố dư là tùy chọn — mua TRX trả USDT-TRC20 trực tiếp, thuê năng lượng trả TRX trực tiếp, không cần nạp trước. Liên hệ hỗ trợ nếu muốn nạp số dư.",
+        "orders_empty_trx": "Chưa có đơn nào. Dùng /trx để mua TRX hoặc /energy để thuê năng lượng.",
+        "orders_header_trx": "Đơn gần đây:",
+        "query_failed": "Truy vấn thất bại: {error}",
     },
 }
 
@@ -249,42 +298,96 @@ def _err_text(data: dict) -> str:
 
 
 # ---------- 基础命令 ----------
+def _mode(ctx: ContextTypes.DEFAULT_TYPE) -> str:
+    """机器人模式：build_application 写入 bot_data，缺省 store（商店机器人）。"""
+    try:
+        return ctx.application.bot_data.get("mode", "store")
+    except Exception:
+        return "store"
+
+
+def _start_text(update: Update, mode: str) -> str:
+    return t(update, "welcome_trx" if mode == "trx" else "welcome")
+
+
+def _start_keyboard(update: Update, mode: str) -> InlineKeyboardMarkup:
+    if mode == "trx":
+        # 独立 TRX/能量机器人：无商店 Mini App 按钮
+        return InlineKeyboardMarkup([
+            [InlineKeyboardButton(t(update, "buy_trx"), callback_data="trx_start"),
+             InlineKeyboardButton(t(update, "rent_energy"),
+                                  callback_data="energy_start")],
+            [InlineKeyboardButton(t(update, "btn_balance"),
+                                  callback_data="menu_balance"),
+             InlineKeyboardButton(t(update, "btn_orders"),
+                                  callback_data="menu_orders"),
+             InlineKeyboardButton(t(update, "btn_help"),
+                                  callback_data="menu_help")],
+        ])
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton(t(update, "open_shop"),
+                              web_app=WebAppInfo(url=MINI_APP_URL))],
+        [InlineKeyboardButton(t(update, "buy_trx"), callback_data="trx_start"),
+         InlineKeyboardButton(t(update, "rent_energy"),
+                              callback_data="energy_start")],
+    ])
+
+
 async def start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
-    kb = [[InlineKeyboardButton(t(update, "open_shop"),
-                                 web_app=WebAppInfo(url=MINI_APP_URL))],
-          [InlineKeyboardButton(t(update, "buy_trx"), callback_data="trx_start"),
-           InlineKeyboardButton(t(update, "rent_energy"),
-                                callback_data="energy_start")]]
-    await update.message.reply_text(t(update, "welcome"),
-                                    reply_markup=InlineKeyboardMarkup(kb))
+    mode = _mode(ctx)
+    await update.effective_message.reply_text(
+        _start_text(update, mode), reply_markup=_start_keyboard(update, mode))
 
 
 async def balance(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    if update.callback_query:
+        await update.callback_query.answer()
     try:
         me = _get("/api/user/me", update)
-        await update.message.reply_text(
-            f"💰 内部余额：{me.get('balance')} USDT\n充值方式：USDT-TRC20\n收款地址：{me.get('recharge_address') or '（店主未配置）'}\n"
-            "请在 Mini App「充值」页提交金额和交易哈希，管理员确认后到账。")
+        if _mode(ctx) == "trx":
+            await update.effective_message.reply_text(
+                t(update, "balance_info_trx", balance=me.get("balance")))
+        else:
+            await update.effective_message.reply_text(
+                f"💰 内部余额：{me.get('balance')} USDT\n充值方式：USDT-TRC20\n收款地址：{me.get('recharge_address') or '（店主未配置）'}\n"
+                "请在 Mini App「充值」页提交金额和交易哈希，管理员确认后到账。")
     except Exception as e:
-        await update.message.reply_text(f"查询失败：{e}")
+        if _mode(ctx) == "trx":
+            await update.effective_message.reply_text(
+                t(update, "query_failed", error=str(e)))
+        else:
+            await update.effective_message.reply_text(f"查询失败：{e}")
 
 
 async def orders(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    if update.callback_query:
+        await update.callback_query.answer()
+    trx_mode = _mode(ctx) == "trx"
     try:
         data = _get("/api/user/orders?limit=10", update)
         items = data.get("items", [])
         if not items:
-            await update.message.reply_text("暂无订单，去 Mini App 下一单吧。")
+            await update.effective_message.reply_text(
+                t(update, "orders_empty_trx") if trx_mode
+                else "暂无订单，去 Mini App 下一单吧。")
             return
         lines = [f"• {o['product_code']} {o.get('plan_code') or ''}｜{o['amount']} USDT｜{o['status']}｜{o['external_order_no']}"
                  for o in items]
-        await update.message.reply_text("最近订单：\n" + "\n".join(lines))
+        header = t(update, "orders_header_trx") if trx_mode else "最近订单："
+        await update.effective_message.reply_text(header + "\n" + "\n".join(lines))
     except Exception as e:
-        await update.message.reply_text(f"查询失败：{e}")
+        if trx_mode:
+            await update.effective_message.reply_text(
+                t(update, "query_failed", error=str(e)))
+        else:
+            await update.effective_message.reply_text(f"查询失败：{e}")
 
 
 async def help_cmd(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(t(update, "help"))
+    if update.callback_query:
+        await update.callback_query.answer()
+    await update.effective_message.reply_text(
+        t(update, "help_trx" if _mode(ctx) == "trx" else "help"))
 
 
 # ---------- /trx 买币流程 ----------
@@ -453,10 +556,14 @@ async def trx_confirm(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
     if d["pay_method"] == "balance":
         if status == 402:
-            kb = InlineKeyboardMarkup([[InlineKeyboardButton(
-                t(update, "open_shop"), web_app=WebAppInfo(url=MINI_APP_URL))]])
-            await q.message.reply_text(
-                t(update, "insufficient", price=d["sell_price"]), reply_markup=kb)
+            if _mode(ctx) == "trx":
+                await q.message.reply_text(
+                    t(update, "insufficient_trx", price=d["sell_price"]))
+            else:
+                kb = InlineKeyboardMarkup([[InlineKeyboardButton(
+                    t(update, "open_shop"), web_app=WebAppInfo(url=MINI_APP_URL))]])
+                await q.message.reply_text(
+                    t(update, "insufficient", price=d["sell_price"]), reply_markup=kb)
         elif status != 200:
             await q.message.reply_text(
                 t(update, "order_failed", error=_err_text(data)))
@@ -664,11 +771,16 @@ async def energy_confirm(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
     if d["pay_method"] == "balance":
         if status == 402:
-            kb = InlineKeyboardMarkup([[InlineKeyboardButton(
-                t(update, "open_shop"), web_app=WebAppInfo(url=MINI_APP_URL))]])
-            await q.message.reply_text(
-                t(update, "energy_insufficient",
-                  price_usdt=_trim_price(item["price_usdt"])), reply_markup=kb)
+            if _mode(ctx) == "trx":
+                await q.message.reply_text(
+                    t(update, "energy_insufficient_trx",
+                      price_usdt=_trim_price(item["price_usdt"])))
+            else:
+                kb = InlineKeyboardMarkup([[InlineKeyboardButton(
+                    t(update, "open_shop"), web_app=WebAppInfo(url=MINI_APP_URL))]])
+                await q.message.reply_text(
+                    t(update, "energy_insufficient",
+                      price_usdt=_trim_price(item["price_usdt"])), reply_markup=kb)
         elif status == 400 and "rate_unavailable" in _err_text(data):
             await q.message.reply_text(t(update, "energy_rate_unavailable"))
         elif status != 200:
@@ -712,10 +824,62 @@ async def energy_cancel(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     return ConversationHandler.END
 
 
-def main():
-    if not TELEGRAM_BOT_TOKEN:
-        raise SystemExit("请先在 .env 里填 TELEGRAM_BOT_TOKEN（@BotFather 获取）")
-    app = Application.builder().token(TELEGRAM_BOT_TOKEN).build()
+# ---------- 命令菜单（启动时自动配置，免手动 /setcommands） ----------
+# 键为 language_code（None = 默认），值为 [(command, description), ...]
+COMMANDS = {
+    "store": {
+        None: [("start", "Open store"), ("trx", "Buy TRX"),
+               ("energy", "Rent TRON energy"), ("balance", "My balance"),
+               ("orders", "My orders"), ("help", "Help")],
+        "en": [("start", "Open store"), ("trx", "Buy TRX"),
+               ("energy", "Rent TRON energy"), ("balance", "My balance"),
+               ("orders", "My orders"), ("help", "Help")],
+        "zh": [("start", "打开商店"), ("trx", "购买 TRX"),
+               ("energy", "租波场能量"), ("balance", "查我的余额"),
+               ("orders", "查我的订单"), ("help", "帮助")],
+        "vi": [("start", "Mở cửa hàng"), ("trx", "Mua TRX"),
+               ("energy", "Thuê năng lượng TRON"), ("balance", "Số dư của tôi"),
+               ("orders", "Đơn hàng của tôi"), ("help", "Trợ giúp")],
+    },
+    "trx": {
+        None: [("start", "Start / main menu"), ("trx", "Buy TRX"),
+               ("energy", "Rent TRON energy"), ("balance", "My balance"),
+               ("orders", "My orders"), ("help", "Help")],
+        "en": [("start", "Start / main menu"), ("trx", "Buy TRX"),
+               ("energy", "Rent TRON energy"), ("balance", "My balance"),
+               ("orders", "My orders"), ("help", "Help")],
+        "zh": [("start", "开始 / 主菜单"), ("trx", "购买 TRX"),
+               ("energy", "租波场能量"), ("balance", "查我的余额"),
+               ("orders", "查我的订单"), ("help", "帮助")],
+        "vi": [("start", "Bắt đầu / Menu chính"), ("trx", "Mua TRX"),
+               ("energy", "Thuê năng lượng TRON"), ("balance", "Số dư của tôi"),
+               ("orders", "Đơn hàng của tôi"), ("help", "Trợ giúp")],
+    },
+}
+
+
+async def _set_commands(bot, mode: str):
+    """按模式设置 Telegram 命令菜单（默认 + zh/vi/en）。失败只记日志，不阻断启动。"""
+    for lang, cmds in COMMANDS[mode].items():
+        try:
+            await bot.set_my_commands(
+                [BotCommand(c, d) for c, d in cmds], language_code=lang)
+        except Exception as e:
+            print(f"set_my_commands({mode}, {lang}) failed: {e}")
+
+
+def build_application(token: str, mode: str = "store") -> Application:
+    """构建机器人 Application。mode="store" 商店机器人（现状不变）；
+    mode="trx" 独立 TRX/能量专用机器人（无商店 Mini App）。
+    两者共用同一后端、内部余额与订单。"""
+    if mode not in ("store", "trx"):
+        raise ValueError(f"unknown bot mode: {mode}")
+
+    async def _post_init(app: Application):
+        await _set_commands(app.bot, mode)
+
+    app = Application.builder().token(token).post_init(_post_init).build()
+    app.bot_data["mode"] = mode
     app.add_handler(ConversationHandler(
         entry_points=[CommandHandler("trx", trx_start),
                       CallbackQueryHandler(trx_start, pattern="^trx_start$")],
@@ -750,6 +914,18 @@ def main():
     app.add_handler(CommandHandler("balance", balance))
     app.add_handler(CommandHandler("orders", orders))
     app.add_handler(CommandHandler("help", help_cmd))
+    if mode == "trx":
+        # /start 菜单按钮（余额/订单/帮助）走回调，复用同一批 handler
+        app.add_handler(CallbackQueryHandler(balance, pattern="^menu_balance$"))
+        app.add_handler(CallbackQueryHandler(orders, pattern="^menu_orders$"))
+        app.add_handler(CallbackQueryHandler(help_cmd, pattern="^menu_help$"))
+    return app
+
+
+def main():
+    if not TELEGRAM_BOT_TOKEN:
+        raise SystemExit("请先在 .env 里填 TELEGRAM_BOT_TOKEN（@BotFather 获取）")
+    app = build_application(TELEGRAM_BOT_TOKEN, "store")
     print(f"Bot running as @{BOT_USERNAME or '?'} — Mini App: {MINI_APP_URL}")
     app.run_polling()
 

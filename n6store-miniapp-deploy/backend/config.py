@@ -42,6 +42,10 @@ N6_API_KEY = env("N6_API_KEY")
 N6_BASE_URL = env("N6_BASE_URL", "https://ttrx.io").rstrip("/")
 TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN")
 BOT_USERNAME = env("BOT_USERNAME")
+# 独立 TRX/能量专用机器人（@BotFather 另建一个机器人后填入，见 backend/bot_trx.py）：
+# 留空 = 不启动第二个机器人；填入后 start.sh 会在同容器里多起一个进程，
+# 只做 /trx 买币 + /energy 租能量（无商店 Mini App），后端/余额/订单与商店机器人共用。
+TRX_BOT_TOKEN = env("TRX_BOT_TOKEN", "")
 MINI_APP_URL = env("MINI_APP_URL", "https://example.com/")
 INTERNAL_TOKEN = env("INTERNAL_TOKEN", "change-me-to-a-random-string")
 # 用户充值：USDT-TRC20 收款地址（店主钱包地址，占位符，真实地址填入 .env；绝不写进代码）
