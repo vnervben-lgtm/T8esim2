@@ -104,10 +104,10 @@ I18N = {
         "energy_failed_paid": "⚠️ <b>发货失败</b>\n已收到你的付款，但发货失败。款项不会丢失，请联系客服 @eli881125 处理退款（订单号 <code>{order_id}</code>）。",
         "energy_expired": "⌛ <b>订单已过期</b>（30 分钟未收到付款）\n如需租能量请重新 /energy，<b>不要</b>再向旧订单金额转账。\n已转账但未到账？联系客服 @eli881125。",
         "energy_timeout": "⏳ 订单仍在处理中，请稍后用 /orders 查看，或联系客服 @eli881125（订单号 <code>{order_id}</code>）。",
-        "help": "❓ <b>帮助</b>\n━━━━━━━━━━━━━━\n/start 打开商店\n/trx 购买 TRX 币\n/energy 租波场能量\n/balance 查内部余额\n/orders 查最近订单\n/flash 能量闪租\n/price 价格表\n/book 地址簿\n/help 帮助\n━━━━━━━━━━━━━━\n💰 充值：USDT-TRC20 转到 Mini App 显示的地址，提交金额+交易哈希，等管理员确认。\n🆘 客服：@eli881125",
+        "help": "❓ <b>帮助</b>\n━━━━━━━━━━━━━━\n/start 打开商店\n/trx 购买 TRX 币\n/energy 租波场能量\n/balance 查内部余额\n/orders 查最近订单\n/flash 能量闪租\n/price 价格表\n/book 地址簿\n/batch 批量下单\n/package 笔数套餐\n/help 帮助\n━━━━━━━━━━━━━━\n💰 充值：USDT-TRC20 转到 Mini App 显示的地址，提交金额+交易哈希，等管理员确认。\n🆘 客服：@eli881125",
         # 独立 TRX/能量专用机器人（mode="trx"）文案
         "welcome_trx": "⚡️ <b>TRX Energy — 租波场能量更便宜</b>\n转 USDT-TRC20 更省，别再烧 TRX！\n\n💸 直接烧 TRX：约 6.5 TRX/次\n🔋 在这里租能量：只要 <b>2.5 TRX</b> 起 — 省 60% 以上！\n━━━━━━━━━━━━━━\n🔋 <b>能量价格表</b>\n• 单笔转账（自动给 131,000，用得少退一部分）：<b>2.5 TRX</b>\n• 65,000 能量 / 1 小时：<b>2.5 TRX</b>\n• 131,000 能量 / 1 小时：<b>4.5 TRX</b>\n📌 对方已有 USDT → 65,000 就够\n📌 对方没有 USDT → 需要 131,000\n━━━━━━━━━━━━━━\n🪙 <b>买 TRX</b>：付 USDT-TRC20，自动发 TRX，价格按实时行情。\n✅ 24/7 自动发货，能量几秒到账\n✅ 无需 KYC、不连钱包、绝不索要助记词\n✅ TRX/USDT 直付，不用先充值\n👇 选择下面的服务\n🆘 客服：@eli881125",
-        "help_trx": "❓ <b>常见问题</b>\n━━━━━━━━━━━━━━\n<b>转一次 USDT 需要多少能量？</b>\n对方已有 USDT：65,000 就够。对方没有 USDT：需要 131,000。不确定就选「单笔转账」，自动给 131,000。\n\n<b>能量租到哪个钱包？</b>\n租到你自己发送 USDT 的钱包，不是对方的。填地址时填发送方地址。\n\n<b>能量多久有效？</b>\n1 小时套餐：1 小时内用。单笔转账套餐：当天内有效，用掉后回收。\n\n<b>怎么付款？</b>\n租能量可 TRX 直付或内部余额；买 TRX 可 USDT-TRC20 直付或内部余额。直付请按含全部小数的精确金额在 30 分钟内转账，系统靠金额认单、自动发货。\n\n<b>一点 TRX 都没有怎么办？</b>\n先点「购买 TRX」用 USDT 买一点 TRX，再回来租能量。\n━━━━━━━━━━━━━━\n/start 主菜单 · /trx 买 TRX · /energy 租能量\n/balance 余额 · /orders 订单\n/flash 闪租 · /price 价格 · /book 地址簿\n🆘 客服：@eli881125",
+        "help_trx": "❓ <b>常见问题</b>\n━━━━━━━━━━━━━━\n<b>转一次 USDT 需要多少能量？</b>\n对方已有 USDT：65,000 就够。对方没有 USDT：需要 131,000。不确定就选「单笔转账」，自动给 131,000。\n\n<b>能量租到哪个钱包？</b>\n租到你自己发送 USDT 的钱包，不是对方的。填地址时填发送方地址。\n\n<b>能量多久有效？</b>\n1 小时套餐：1 小时内用。单笔转账套餐：当天内有效，用掉后回收。\n\n<b>怎么付款？</b>\n租能量可 TRX 直付或内部余额；买 TRX 可 USDT-TRC20 直付或内部余额。直付请按含全部小数的精确金额在 30 分钟内转账，系统靠金额认单、自动发货。\n\n<b>一点 TRX 都没有怎么办？</b>\n先点「购买 TRX」用 USDT 买一点 TRX，再回来租能量。\n━━━━━━━━━━━━━━\n/start 主菜单 · /trx 买 TRX · /energy 租能量\n/balance 余额 · /orders 订单\n/flash 闪租 · /price 价格 · /book 地址簿\n/batch 批量 · /package 笔数套餐\n🆘 客服：@eli881125",
         "btn_balance": "💰 余额",
         "btn_orders": "🧾 订单",
         "btn_help": "❓ 帮助",
@@ -179,10 +179,10 @@ I18N = {
         "energy_failed_paid": "⚠️ <b>Delivery failed</b>\nWe received your payment but delivery failed. Your funds are safe — please contact support @eli881125 for a refund (order <code>{order_id}</code>).",
         "energy_expired": "⌛ <b>Order expired</b> (no payment within 30 minutes)\nStart again with /energy and do <b>not</b> pay the old amount.\nAlready paid but nothing arrived? Contact support @eli881125.",
         "energy_timeout": "⏳ Order still processing. Check /orders later or contact support @eli881125 (order <code>{order_id}</code>).",
-        "help": "❓ <b>Help</b>\n━━━━━━━━━━━━━━\n/start open shop\n/trx buy TRX\n/energy rent TRON energy\n/balance check balance\n/orders recent orders\n/flash flash rent energy\n/price price list\n/book address book\n/help help\n━━━━━━━━━━━━━━\n💰 Top up: USDT-TRC20 to the address shown in the Mini App, submit amount + tx hash, wait for admin confirmation.\n🆘 Support: @eli881125",
+        "help": "❓ <b>Help</b>\n━━━━━━━━━━━━━━\n/start open shop\n/trx buy TRX\n/energy rent TRON energy\n/balance check balance\n/orders recent orders\n/flash flash rent energy\n/price price list\n/book address book\n/batch batch order\n/package transfer package\n/help help\n━━━━━━━━━━━━━━\n💰 Top up: USDT-TRC20 to the address shown in the Mini App, submit amount + tx hash, wait for admin confirmation.\n🆘 Support: @eli881125",
         # Dedicated TRX/energy bot (mode="trx") strings
         "welcome_trx": "⚡️ <b>TRX Energy — Cheap TRON Energy Rental</b>\nSend USDT-TRC20 cheaper, stop burning TRX!\n\n💸 Burning TRX directly: ~6.5 TRX per transfer\n🔋 Renting energy here: from only <b>2.5 TRX</b> — save over 60%!\n━━━━━━━━━━━━━━\n🔋 <b>ENERGY PRICE LIST</b>\n• 1 transfer (auto 131,000, partial refund if you use less): <b>2.5 TRX</b>\n• 65,000 Energy / 1 hour: <b>2.5 TRX</b>\n• 131,000 Energy / 1 hour: <b>4.5 TRX</b>\n📌 Recipient already holds USDT → 65,000 is enough\n📌 Recipient has no USDT → you need 131,000\n━━━━━━━━━━━━━━\n🪙 <b>BUY TRX</b>: pay USDT-TRC20, TRX delivered automatically, live market price.\n✅ Automatic 24/7, energy arrives in seconds\n✅ No KYC, no wallet connect, never asks for seed phrase\n✅ Pay direct with TRX/USDT, no top-up needed\n👇 Choose a service below\n🆘 Support: @eli881125",
-        "help_trx": "❓ <b>FAQ</b>\n━━━━━━━━━━━━━━\n<b>How much energy for one USDT transfer?</b>\nRecipient already holds USDT: 65,000 is enough. Recipient has no USDT: you need 131,000. Not sure? Choose \"1 transfer\" — it auto-gives 131,000.\n\n<b>Which wallet receives the energy?</b>\nYour own wallet that sends the USDT, not the recipient. Enter the sender address.\n\n<b>How long is energy valid?</b>\n1-hour packages: use within 1 hour. 1-transfer package: valid today, reclaimed after use.\n\n<b>How do I pay?</b>\nRent energy: TRX direct or internal balance. Buy TRX: USDT-TRC20 direct or internal balance. For direct payment, send the EXACT amount with all decimals within 30 minutes — we match by amount and deliver automatically.\n\n<b>I have no TRX at all?</b>\nTap \"Buy TRX\" first and buy some TRX with USDT, then come back to rent energy.\n━━━━━━━━━━━━━━\n/start main menu · /trx buy TRX · /energy rent energy\n/balance · /orders\n/flash · /price · /book address book\n🆘 Support: @eli881125",
+        "help_trx": "❓ <b>FAQ</b>\n━━━━━━━━━━━━━━\n<b>How much energy for one USDT transfer?</b>\nRecipient already holds USDT: 65,000 is enough. Recipient has no USDT: you need 131,000. Not sure? Choose \"1 transfer\" — it auto-gives 131,000.\n\n<b>Which wallet receives the energy?</b>\nYour own wallet that sends the USDT, not the recipient. Enter the sender address.\n\n<b>How long is energy valid?</b>\n1-hour packages: use within 1 hour. 1-transfer package: valid today, reclaimed after use.\n\n<b>How do I pay?</b>\nRent energy: TRX direct or internal balance. Buy TRX: USDT-TRC20 direct or internal balance. For direct payment, send the EXACT amount with all decimals within 30 minutes — we match by amount and deliver automatically.\n\n<b>I have no TRX at all?</b>\nTap \"Buy TRX\" first and buy some TRX with USDT, then come back to rent energy.\n━━━━━━━━━━━━━━\n/start main menu · /trx buy TRX · /energy rent energy\n/balance · /orders\n/flash · /price · /book address book\n/batch · /package transfer package\n🆘 Support: @eli881125",
         "btn_balance": "💰 Balance",
         "btn_orders": "🧾 Orders",
         "btn_help": "❓ Help",
@@ -254,10 +254,10 @@ I18N = {
         "energy_failed_paid": "⚠️ <b>Giao thất bại</b>\nĐã nhận thanh toán nhưng giao thất bại. Tiền của bạn an toàn — vui lòng liên hệ hỗ trợ @eli881125 để hoàn tiền (đơn <code>{order_id}</code>).",
         "energy_expired": "⌛ <b>Đơn đã hết hạn</b> (không thanh toán trong 30 phút)\nHãy /energy lại và <b>đừng</b> chuyển theo số tiền cũ.\nĐã chuyển mà chưa nhận được? Liên hệ hỗ trợ @eli881125.",
         "energy_timeout": "⏳ Đơn vẫn đang xử lý. Kiểm tra /orders sau hoặc liên hệ hỗ trợ @eli881125 (đơn <code>{order_id}</code>).",
-        "help": "❓ <b>Trợ giúp</b>\n━━━━━━━━━━━━━━\n/start mở cửa hàng\n/trx mua TRX\n/energy thuê năng lượng TRON\n/balance xem số dư\n/orders đơn gần đây\n/flash thuê nhanh\n/price bảng giá\n/book sổ địa chỉ\n/help trợ giúp\n━━━━━━━━━━━━━━\n💰 Nạp tiền: USDT-TRC20 đến địa chỉ trong Mini App, gửi số tiền + mã giao dịch, chờ quản trị viên xác nhận.\n🆘 Hỗ trợ: @eli881125",
+        "help": "❓ <b>Trợ giúp</b>\n━━━━━━━━━━━━━━\n/start mở cửa hàng\n/trx mua TRX\n/energy thuê năng lượng TRON\n/balance xem số dư\n/orders đơn gần đây\n/flash thuê nhanh\n/price bảng giá\n/book sổ địa chỉ\n/batch đặt hàng loạt\n/package gói lượt chuyển\n/help trợ giúp\n━━━━━━━━━━━━━━\n💰 Nạp tiền: USDT-TRC20 đến địa chỉ trong Mini App, gửi số tiền + mã giao dịch, chờ quản trị viên xác nhận.\n🆘 Hỗ trợ: @eli881125",
         # Bot TRX/năng lượng riêng (mode="trx")
         "welcome_trx": "⚡️ <b>TRX Energy — Thuê Năng Lượng Giá Rẻ</b>\nChuyển USDT-TRC20 rẻ hơn, không đốt TRX!\n\n💸 Đốt TRX trực tiếp: ~6.5 TRX/lần chuyển\n🔋 Thuê năng lượng tại đây: chỉ từ <b>2.5 TRX</b> — tiết kiệm hơn 60%!\n━━━━━━━━━━━━━━\n🔋 <b>BẢNG GIÁ NĂNG LƯỢNG</b>\n• 1 lần chuyển (tự động cấp 131.000, dùng ít hoàn một phần): <b>2.5 TRX</b>\n• 65.000 Energy / 1 giờ: <b>2.5 TRX</b>\n• 131.000 Energy / 1 giờ: <b>4.5 TRX</b>\n📌 Người nhận đã có USDT → 65.000 là đủ\n📌 Người nhận chưa có USDT → cần 131.000\n━━━━━━━━━━━━━━\n🪙 <b>MUA TRX</b>: trả USDT-TRC20, nhận TRX tự động, giá cập nhật theo thị trường.\n✅ Tự động 24/7, năng lượng về trong vài giây\n✅ Không KYC, không kết nối ví, không bao giờ hỏi seed phrase\n✅ Trả trực tiếp bằng TRX/USDT, không cần nạp trước\n👇 Chọn dịch vụ bên dưới\n🆘 Hỗ trợ: @eli881125",
-        "help_trx": "❓ <b>Câu hỏi thường gặp</b>\n━━━━━━━━━━━━━━\n<b>Chuyển 1 lần USDT cần bao nhiêu năng lượng?</b>\nNgười nhận đã có USDT: 65.000 là đủ. Người nhận chưa có USDT: cần 131.000. Không chắc thì chọn \"1 lần chuyển\" — tự động cấp 131.000.\n\n<b>Năng lượng về ví nào?</b>\nVề ví của bạn dùng để gửi USDT, không phải ví người nhận. Khi điền địa chỉ hãy điền địa chỉ ví gửi.\n\n<b>Năng lượng có hiệu lực bao lâu?</b>\nGói 1 giờ: dùng trong 1 giờ. Gói 1 lần chuyển: hiệu lực trong hôm nay, dùng xong sẽ thu hồi.\n\n<b>Thanh toán thế nào?</b>\nThuê năng lượng: trả TRX trực tiếp hoặc số dư nội bộ. Mua TRX: trả USDT-TRC20 trực tiếp hoặc số dư nội bộ. Khi trả trực tiếp, hãy chuyển ĐÚNG số tiền gồm mọi số thập phân trong 30 phút — hệ thống nhận đơn theo số tiền và giao tự động.\n\n<b>Chưa có TRX nào thì sao?</b>\nNhấn \"Mua TRX\" trước, dùng USDT mua ít TRX rồi quay lại thuê năng lượng.\n━━━━━━━━━━━━━━\n/start menu chính · /trx mua TRX · /energy thuê năng lượng\n/balance số dư · /orders đơn hàng\n/flash thuê nhanh · /price bảng giá · /book sổ địa chỉ\n🆘 Hỗ trợ: @eli881125",
+        "help_trx": "❓ <b>Câu hỏi thường gặp</b>\n━━━━━━━━━━━━━━\n<b>Chuyển 1 lần USDT cần bao nhiêu năng lượng?</b>\nNgười nhận đã có USDT: 65.000 là đủ. Người nhận chưa có USDT: cần 131.000. Không chắc thì chọn \"1 lần chuyển\" — tự động cấp 131.000.\n\n<b>Năng lượng về ví nào?</b>\nVề ví của bạn dùng để gửi USDT, không phải ví người nhận. Khi điền địa chỉ hãy điền địa chỉ ví gửi.\n\n<b>Năng lượng có hiệu lực bao lâu?</b>\nGói 1 giờ: dùng trong 1 giờ. Gói 1 lần chuyển: hiệu lực trong hôm nay, dùng xong sẽ thu hồi.\n\n<b>Thanh toán thế nào?</b>\nThuê năng lượng: trả TRX trực tiếp hoặc số dư nội bộ. Mua TRX: trả USDT-TRC20 trực tiếp hoặc số dư nội bộ. Khi trả trực tiếp, hãy chuyển ĐÚNG số tiền gồm mọi số thập phân trong 30 phút — hệ thống nhận đơn theo số tiền và giao tự động.\n\n<b>Chưa có TRX nào thì sao?</b>\nNhấn \"Mua TRX\" trước, dùng USDT mua ít TRX rồi quay lại thuê năng lượng.\n━━━━━━━━━━━━━━\n/start menu chính · /trx mua TRX · /energy thuê năng lượng\n/balance số dư · /orders đơn hàng\n/flash thuê nhanh · /price bảng giá · /book sổ địa chỉ\n/batch đặt hàng loạt · /package gói lượt chuyển\n🆘 Hỗ trợ: @eli881125",
         "btn_balance": "💰 Số dư",
         "btn_orders": "🧾 Đơn hàng",
         "btn_help": "❓ Hướng dẫn",
@@ -381,7 +381,8 @@ def t(update: Update, key: str, **kw) -> str:
 def _headers(user: Update):
     return {"X-Internal-Token": INTERNAL_TOKEN,
             "X-Telegram-Id": str(user.effective_user.id),
-            "X-Telegram-Username": user.effective_user.username or ""}
+            "X-Telegram-Username": user.effective_user.username or "",
+            "X-Telegram-Language": user.effective_user.language_code or ""}
 
 
 def _get(path: str, user: Update):
@@ -425,15 +426,17 @@ def _start_keyboard(update: Update, mode: str) -> InlineKeyboardMarkup:
              InlineKeyboardButton(t(update, "rent_energy"),
                                   callback_data="energy_start")],
             [InlineKeyboardButton(t(update, "buy_trx"), callback_data="trx_start"),
-             InlineKeyboardButton(t(update, "btn_price"),
-                                  callback_data="menu_price")],
-            [InlineKeyboardButton(t(update, "btn_book"),
+             InlineKeyboardButton(t(update, "btn_package"),
+                                  callback_data="menu_package")],
+            [InlineKeyboardButton(t(update, "btn_price"),
+                                  callback_data="menu_price"),
+             InlineKeyboardButton(t(update, "btn_book"),
                                   callback_data="menu_book"),
              InlineKeyboardButton(t(update, "btn_balance"),
-                                  callback_data="menu_balance"),
-             InlineKeyboardButton(t(update, "btn_orders"),
-                                  callback_data="menu_orders")],
-            [InlineKeyboardButton(t(update, "btn_help"),
+                                  callback_data="menu_balance")],
+            [InlineKeyboardButton(t(update, "btn_orders"),
+                                  callback_data="menu_orders"),
+             InlineKeyboardButton(t(update, "btn_help"),
                                   callback_data="menu_help")],
         ])
     return InlineKeyboardMarkup([
@@ -1218,6 +1221,23 @@ async def address_message(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     """直接发波场地址 -> 下单菜单（注册在所有对话/命令之后，对话内输入优先）。
     地址像但校验和不对 -> 温和提示；其他文本不回复，避免刷屏。"""
     text = (update.message.text or "").strip()
+    if "\n" in text:  # 多行 = 批量下单
+        valid, invalid, dup = parse_batch_message(text)
+        if len(valid) > BATCH_MAX:
+            await update.message.reply_text(
+                t(update, "batch_too_many", count=len(valid)))
+        elif len(valid) >= 2:
+            await _batch_menu(update, ctx, valid, invalid, dup)
+        elif len(valid) == 1 and not invalid:
+            pass  # 单地址带空行，走下面单地址逻辑
+        else:
+            await update.message.reply_text(t(update, "batch_help"))
+        if len(valid) != 1 or invalid:
+            return
+        text = valid[0]
+    if _SHORTHAND_RE.match(text.lower()):
+        await _shorthand(update, ctx, text.lower())
+        return
     if valid_tron_address(text):
         kb = InlineKeyboardMarkup([
             [InlineKeyboardButton(t(update, "book_rent"),
@@ -1233,6 +1253,714 @@ async def address_message(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(t(update, "addr_invalid"))
 
 
+
+# ---------- Batch 2 文案（批量下单 / 笔数套餐 / 地址簿简写）----------
+I18N["zh"].update({
+    "btn_package": "🔁 笔数套餐",
+    "batch_help": "📦 <b>批量下单</b>\n━━━━━━━━━━━━━━\n一次给多个钱包租能量：把地址<b>一行一个</b>发给我（2-20 个），例：\n<code>Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code>\n<code>Tyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy</code>\n然后选套餐和付款方式，一次付清、逐个发货。\n💡 地址簿简写：存了地址后发 <code>a2</code> = 给标签 a 的地址下 2 笔单笔能量（余额付）。",
+    "batch_menu": "📦 <b>批量下单</b>：共 <b>{count}</b> 个地址{extra}\n━━━━━━━━━━━━━━\n选择套餐（单价 × {count}）👇",
+    "batch_invalid_part": "\n⚠️ {n} 行不是有效地址，已跳过",
+    "batch_dup_part": "\n⚠️ {n} 个重复地址，已去重",
+    "batch_too_many": "⚠️ 一批最多 20 个地址，你发了 {count} 个。请拆成多批发送。",
+    "batch_pay_menu": "📦 <b>批量确认</b>\n━━━━━━━━━━━━━━\n🔋 套餐：<b>{product}</b> × {count}\n💵 总价：<b>{total_trx} TRX</b>{usdt_part}\n━━━━━━━━━━━━━━\n请选择付款方式 👇",
+    "batch_pay_balance": "💰 内部余额（{total_usdt} USDT）",
+    "batch_pay_trx": "⚡ TRX 直付（{total_trx} TRX）",
+    "batch_result": "📦 <b>批量结果</b>（成功 {ok}/{count}）\n━━━━━━━━━━━━━━\n{lines}{refunded_part}",
+    "batch_refunded_part": "\n💵 失败部分已退回内部余额：<b>{refunded} USDT</b>",
+    "batch_failed_paid_part": "\n⚠️ 失败部分已收款，款项不会丢失，请联系客服 @eli881125 处理。",
+    "batch_insufficient": "⚠️ <b>内部余额不足</b>（需 <b>{need} USDT</b>，现有 <b>{balance} USDT</b>）\n请改用 TRX 直付，或联系客服 @eli881125 充值余额。",
+    "batch_instructions": "⚡ <b>批量 TRX 直付</b>（{count} 个地址）\n━━━━━━━━━━━━━━\n⏰ 请在 <b>30 分钟</b>内转账，超时订单失效。\n\n📥 收款地址（点按复制）：\n<code>{pay_address}</code>\n\n💰 转账金额（点按复制，必须一分不差）：\n<code>{pay_amount}</code> TRX\n━━━━━━━━━━━━━━\n⚠️ 金额必须与上面<b>完全一致</b>（含全部小数），系统靠金额认单。\n✅ 到账后逐个自动发货，我会在这里通知结果，请勿重复转账。",
+    "batch_received": "✅ <b>已收到付款</b>，正在逐个委托能量，请稍候…",
+    "batch_expired": "⌛ <b>批量订单已过期</b>（30 分钟未收到付款）\n请重新发送地址下单，<b>不要</b>再向旧订单金额转账。",
+    "batch_timeout": "⏳ 批量订单仍在处理中，请稍后用 /orders 查看，或联系客服 @eli881125。",
+    "shorthand_result": "⚡️ <b>简写下单完成</b>：标签 <b>{label}</b> × {count} 笔（成功 {ok}/{count}）\n<code>{address}</code>\n💵 实付：<b>{total_usdt} USDT</b>，内部余额剩余：<b>{balance} USDT</b>{refunded_part}",
+    "shorthand_insufficient": "⚠️ <b>内部余额不足</b>：标签 <b>{label}</b> × {count} 笔需 <b>{need} USDT</b>，现有 <b>{balance} USDT</b>。\n请先充值余额（联系客服 @eli881125），或用 /energy 单笔下单改 TRX 直付。",
+    "shorthand_not_found": "⚠️ 地址簿里没有这个标签。发 /book 查看标签，简写格式如 <code>a2</code>（标签 a 下 2 笔）。",
+    "shorthand_count_cap": "⚠️ 简写一次最多 20 笔。发 /batch 看批量下单说明。",
+    "package_intro": "🔁 <b>笔数套餐 — 绑定地址，自动补能量</b>\n━━━━━━━━━━━━━━\n把常用发送钱包绑上套餐，机器人会<b>定期检查</b>钱包能量，不足一次转账时<b>自动补 1 笔</b>，不用每次手动租。\n💰 每笔只要 <b>{price} TRX</b>（单租 2.5 TRX）\n📌 说明：定期检查补给，不是实时到账；每次补给扣 1 笔；能量有效期按供应商规则。\n━━━━━━━━━━━━━━\n{list_part}",
+    "package_none": "你还没有套餐，点下面绑定第一个地址 👇",
+    "package_list_header": "你的套餐（点开管理）👇",
+    "package_btn_new": "➕ 绑定新地址",
+    "package_choose_address": "🔁 <b>绑定地址</b>\n从地址簿选一个，或直接把波场地址发给我（你发送 USDT 的钱包）：",
+    "package_size_menu": "🔁 <b>选择套餐笔数</b>\n📥 绑定地址：\n<code>{address}</code>\n💰 每笔 <b>{price} TRX</b>，同地址再买自动合并剩余笔数。\n选择笔数 👇",
+    "package_size_btn": "🔁 {size} 笔 — {total} TRX",
+    "package_pay_menu": "🔁 <b>套餐确认</b>\n━━━━━━━━━━━━━━\n📥 绑定地址：\n<code>{address}</code>\n🔁 笔数：<b>{size} 笔</b>\n💵 总价：<b>{total_trx} TRX</b>{usdt_part}\n━━━━━━━━━━━━━━\n请选择付款方式 👇",
+    "package_pay_balance": "💰 内部余额（{total_usdt} USDT）",
+    "package_pay_trx": "⚡ TRX 直付（{total_trx} TRX）",
+    "package_insufficient": "⚠️ <b>内部余额不足</b>（需 <b>{need} USDT</b>，现有 <b>{balance} USDT</b>）\n请改用 TRX 直付，或联系客服 @eli881125 充值余额。",
+    "package_success": "✅ <b>套餐已生效！</b>\n━━━━━━━━━━━━━━\n📥 绑定地址：\n<code>{address}</code>\n🔁 剩余笔数：<b>{remaining}</b>（共 {total} 笔）\n机器人会定期检查能量并自动补给。发 /package 管理套餐。",
+    "package_instructions": "⚡ <b>套餐 TRX 直付</b>（{size} 笔）\n━━━━━━━━━━━━━━\n⏰ 请在 <b>30 分钟</b>内转账，超时订单失效。\n\n📥 收款地址（点按复制）：\n<code>{pay_address}</code>\n\n💰 转账金额（点按复制，必须一分不差）：\n<code>{pay_amount}</code> TRX\n━━━━━━━━━━━━━━\n⚠️ 金额必须与上面<b>完全一致</b>（含全部小数），系统靠金额认单。\n✅ 到账后套餐自动生效，我会在这里通知你，请勿重复转账。",
+    "package_done_watch": "✅ <b>套餐已生效！</b>\n绑定地址 <code>{address}</code> 现在起自动补能量。发 /package 查看剩余笔数。",
+    "package_detail": "🔁 <b>套餐详情</b>\n━━━━━━━━━━━━━━\n📥 绑定地址：\n<code>{address}</code>\n🔁 剩余：<b>{remaining}</b> / 共 {total} 笔\n📌 状态：<b>{status}</b>",
+    "package_status_active": "✅ 自动补能量中",
+    "package_status_paused": "⏸ 已暂停",
+    "package_status_exhausted": "⌛ 已用完",
+    "package_status_unbound": "🔓 已解绑（剩余笔数保留，不退现金）",
+    "package_btn_more": "➕ 续买笔数",
+    "package_btn_pause": "⏸ 暂停",
+    "package_btn_resume": "▶️ 恢复",
+    "package_btn_unbind": "🔓 解绑",
+    "package_btn_list": "⬅️ 套餐列表",
+    "package_paused": "⏸ 已暂停自动补能量，剩余笔数保留。",
+    "package_resumed": "▶️ 已恢复自动补能量。",
+    "package_unbound": "🔓 已解绑，停止自动补能量。剩余笔数保留在该地址上（不退现金），同地址再买套餐可继续用。",
+    "package_not_found": "⚠️ 这个套餐不存在了，发 /package 刷新。",
+})
+I18N["en"].update({
+    "btn_package": "🔁 Package",
+    "batch_help": "📦 <b>Batch order</b>\n━━━━━━━━━━━━━━\nRent energy for many wallets at once: send addresses <b>one per line</b> (2-20), e.g.:\n<code>Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code>\n<code>Tyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy</code>\nThen choose package and payment — pay once, delivered one by one.\n💡 Address book shorthand: send <code>a2</code> = 2 one-transfer orders for label a (balance payment).",
+    "batch_menu": "📦 <b>Batch order</b>: <b>{count}</b> addresses{extra}\n━━━━━━━━━━━━━━\nChoose a package (unit price × {count}) 👇",
+    "batch_invalid_part": "\n⚠️ {n} line(s) not valid addresses, skipped",
+    "batch_dup_part": "\n⚠️ {n} duplicate address(es), removed",
+    "batch_too_many": "⚠️ Max 20 addresses per batch, you sent {count}. Please split into smaller batches.",
+    "batch_pay_menu": "📦 <b>Batch confirm</b>\n━━━━━━━━━━━━━━\n🔋 Package: <b>{product}</b> × {count}\n💵 Total: <b>{total_trx} TRX</b>{usdt_part}\n━━━━━━━━━━━━━━\nChoose payment method 👇",
+    "batch_pay_balance": "💰 Balance ({total_usdt} USDT)",
+    "batch_pay_trx": "⚡ Pay TRX ({total_trx} TRX)",
+    "batch_result": "📦 <b>Batch result</b> (success {ok}/{count})\n━━━━━━━━━━━━━━\n{lines}{refunded_part}",
+    "batch_refunded_part": "\n💵 Failed part refunded to balance: <b>{refunded} USDT</b>",
+    "batch_failed_paid_part": "\n⚠️ Failed part was paid — funds are safe, contact support @eli881125.",
+    "batch_insufficient": "⚠️ <b>Insufficient balance</b> (need <b>{need} USDT</b>, have <b>{balance} USDT</b>)\nPay TRX directly instead, or contact support @eli881125 to top up.",
+    "batch_instructions": "⚡ <b>Batch pay TRX</b> ({count} addresses)\n━━━━━━━━━━━━━━\n⏰ Send within <b>30 minutes</b> — after that the order expires.\n\n📥 Pay to (tap to copy):\n<code>{pay_address}</code>\n\n💰 Exact amount (tap to copy, must match to the last decimal):\n<code>{pay_amount}</code> TRX\n━━━━━━━━━━━━━━\n⚠️ The amount must be <b>EXACTLY</b> as shown (all decimals) — we match by amount.\n✅ After payment, energy is delivered to each address automatically. I will notify you here. Do not pay twice.",
+    "batch_received": "✅ <b>Payment received</b>, delegating energy one by one…",
+    "batch_expired": "⌛ <b>Batch order expired</b> (no payment within 30 minutes)\nSend the addresses again to reorder, and do <b>not</b> pay the old amount.",
+    "batch_timeout": "⏳ Batch order still processing. Check /orders later or contact support @eli881125.",
+    "shorthand_result": "⚡️ <b>Shorthand done</b>: label <b>{label}</b> × {count} (success {ok}/{count})\n<code>{address}</code>\n💵 Paid: <b>{total_usdt} USDT</b>, balance left: <b>{balance} USDT</b>{refunded_part}",
+    "shorthand_insufficient": "⚠️ <b>Insufficient balance</b>: label <b>{label}</b> × {count} needs <b>{need} USDT</b>, you have <b>{balance} USDT</b>.\nTop up first (contact support @eli881125), or use /energy and pay TRX directly.",
+    "shorthand_not_found": "⚠️ No such label in your address book. Send /book to see labels; shorthand looks like <code>a2</code> (label a, 2 orders).",
+    "shorthand_count_cap": "⚠️ Shorthand max 20 at a time. Send /batch for batch ordering.",
+    "package_intro": "🔁 <b>Transfer package — bind a wallet, auto-refill energy</b>\n━━━━━━━━━━━━━━\nBind your usual sending wallet and the bot <b>checks its energy periodically</b>, automatically topping up <b>1 transfer</b> when it runs low — no manual renting each time.\n💰 Only <b>{price} TRX</b> per transfer (single rent is 2.5 TRX)\n📌 Note: periodic checks, not instant; each top-up uses 1 transfer; energy validity follows supplier rules.\n━━━━━━━━━━━━━━\n{list_part}",
+    "package_none": "You have no package yet. Bind your first address below 👇",
+    "package_list_header": "Your packages (tap to manage) 👇",
+    "package_btn_new": "➕ Bind new address",
+    "package_choose_address": "🔁 <b>Bind address</b>\nPick from your address book, or send me a Tron address (your USDT-sending wallet):",
+    "package_size_menu": "🔁 <b>Choose package size</b>\n📥 Bound address:\n<code>{address}</code>\n💰 <b>{price} TRX</b> per transfer; buying more for the same address merges remaining transfers.\nChoose size 👇",
+    "package_size_btn": "🔁 {size} transfers — {total} TRX",
+    "package_pay_menu": "🔁 <b>Package confirm</b>\n━━━━━━━━━━━━━━\n📥 Bound address:\n<code>{address}</code>\n🔁 Transfers: <b>{size}</b>\n💵 Total: <b>{total_trx} TRX</b>{usdt_part}\n━━━━━━━━━━━━━━\nChoose payment method 👇",
+    "package_pay_balance": "💰 Balance ({total_usdt} USDT)",
+    "package_pay_trx": "⚡ Pay TRX ({total_trx} TRX)",
+    "package_insufficient": "⚠️ <b>Insufficient balance</b> (need <b>{need} USDT</b>, have <b>{balance} USDT</b>)\nPay TRX directly instead, or contact support @eli881125 to top up.",
+    "package_success": "✅ <b>Package active!</b>\n━━━━━━━━━━━━━━\n📥 Bound address:\n<code>{address}</code>\n🔁 Remaining: <b>{remaining}</b> (total {total})\nThe bot will check energy periodically and refill automatically. Send /package to manage.",
+    "package_instructions": "⚡ <b>Package pay TRX</b> ({size} transfers)\n━━━━━━━━━━━━━━\n⏰ Send within <b>30 minutes</b> — after that the order expires.\n\n📥 Pay to (tap to copy):\n<code>{pay_address}</code>\n\n💰 Exact amount (tap to copy, must match to the last decimal):\n<code>{pay_amount}</code> TRX\n━━━━━━━━━━━━━━\n⚠️ The amount must be <b>EXACTLY</b> as shown (all decimals) — we match by amount.\n✅ After payment the package activates automatically. I will notify you here. Do not pay twice.",
+    "package_done_watch": "✅ <b>Package active!</b>\nBound address <code>{address}</code> now gets auto-refill. Send /package to check remaining transfers.",
+    "package_detail": "🔁 <b>Package detail</b>\n━━━━━━━━━━━━━━\n📥 Bound address:\n<code>{address}</code>\n🔁 Remaining: <b>{remaining}</b> / total {total}\n📌 Status: <b>{status}</b>",
+    "package_status_active": "✅ Auto-refill on",
+    "package_status_paused": "⏸ Paused",
+    "package_status_exhausted": "⌛ Used up",
+    "package_status_unbound": "🔓 Unbound (remaining kept, no cash refund)",
+    "package_btn_more": "➕ Buy more",
+    "package_btn_pause": "⏸ Pause",
+    "package_btn_resume": "▶️ Resume",
+    "package_btn_unbind": "🔓 Unbind",
+    "package_btn_list": "⬅️ Package list",
+    "package_paused": "⏸ Auto-refill paused; remaining transfers kept.",
+    "package_resumed": "▶️ Auto-refill resumed.",
+    "package_unbound": "🔓 Unbound — auto-refill stopped. Remaining transfers stay on this address (no cash refund); buy a package for the same address to use them again.",
+    "package_not_found": "⚠️ That package no longer exists. Send /package to refresh.",
+})
+I18N["vi"].update({
+    "btn_package": "🔁 Gói Lượt Chuyển",
+    "batch_help": "📦 <b>Đặt hàng loạt</b>\n━━━━━━━━━━━━━━\nThuê năng lượng cho nhiều ví cùng lúc: gửi địa chỉ <b>mỗi dòng một địa chỉ</b> (2-20), ví dụ:\n<code>Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code>\n<code>Tyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy</code>\nRồi chọn gói và thanh toán — trả một lần, giao từng địa chỉ.\n💡 Viết tắt sổ địa chỉ: gửi <code>a2</code> = đặt 2 lần chuyển cho nhãn a (trả bằng số dư).",
+    "batch_menu": "📦 <b>Đặt hàng loạt</b>: <b>{count}</b> địa chỉ{extra}\n━━━━━━━━━━━━━━\nChọn gói (đơn giá × {count}) 👇",
+    "batch_invalid_part": "\n⚠️ {n} dòng không phải địa chỉ hợp lệ, đã bỏ qua",
+    "batch_dup_part": "\n⚠️ {n} địa chỉ trùng, đã loại bỏ",
+    "batch_too_many": "⚠️ Mỗi loạt tối đa 20 địa chỉ, bạn gửi {count}. Hãy chia nhỏ ra gửi.",
+    "batch_pay_menu": "📦 <b>Xác nhận loạt</b>\n━━━━━━━━━━━━━━\n🔋 Gói: <b>{product}</b> × {count}\n💵 Tổng: <b>{total_trx} TRX</b>{usdt_part}\n━━━━━━━━━━━━━━\nChọn phương thức thanh toán 👇",
+    "batch_pay_balance": "💰 Số dư ({total_usdt} USDT)",
+    "batch_pay_trx": "⚡ Trả TRX ({total_trx} TRX)",
+    "batch_result": "📦 <b>Kết quả loạt</b> (thành công {ok}/{count})\n━━━━━━━━━━━━━━\n{lines}{refunded_part}",
+    "batch_refunded_part": "\n💵 Phần thất bại đã hoàn về số dư: <b>{refunded} USDT</b>",
+    "batch_failed_paid_part": "\n⚠️ Phần thất bại đã thanh toán — tiền an toàn, liên hệ hỗ trợ @eli881125.",
+    "batch_insufficient": "⚠️ <b>Số dư không đủ</b> (cần <b>{need} USDT</b>, có <b>{balance} USDT</b>)\nHãy trả TRX trực tiếp, hoặc liên hệ hỗ trợ @eli881125 để nạp số dư.",
+    "batch_instructions": "⚡ <b>Trả TRX cho loạt</b> ({count} địa chỉ)\n━━━━━━━━━━━━━━\n⏰ Chuyển trong <b>30 phút</b> — quá hạn đơn hết hiệu lực.\n\n📥 Địa chỉ nhận (nhấn để copy):\n<code>{pay_address}</code>\n\n💰 Số tiền chính xác (nhấn để copy, khớp từng số thập phân):\n<code>{pay_amount}</code> TRX\n━━━━━━━━━━━━━━\n⚠️ Số tiền phải <b>ĐÚNG</b> như trên (gồm mọi số thập phân) — hệ thống nhận đơn theo số tiền.\n✅ Khi nhận được tiền, năng lượng giao tự động từng địa chỉ. Tôi sẽ thông báo tại đây. Đừng chuyển hai lần.",
+    "batch_received": "✅ <b>Đã nhận thanh toán</b>, đang ủy quyền năng lượng từng địa chỉ…",
+    "batch_expired": "⌛ <b>Đơn loạt đã hết hạn</b> (không thanh toán trong 30 phút)\nGửi lại địa chỉ để đặt lại, <b>đừng</b> chuyển theo số tiền cũ.",
+    "batch_timeout": "⏳ Đơn loạt vẫn đang xử lý. Kiểm tra /orders sau hoặc liên hệ hỗ trợ @eli881125.",
+    "shorthand_result": "⚡️ <b>Đặt viết tắt xong</b>: nhãn <b>{label}</b> × {count} (thành công {ok}/{count})\n<code>{address}</code>\n💵 Đã trả: <b>{total_usdt} USDT</b>, số dư còn: <b>{balance} USDT</b>{refunded_part}",
+    "shorthand_insufficient": "⚠️ <b>Số dư không đủ</b>: nhãn <b>{label}</b> × {count} cần <b>{need} USDT</b>, bạn có <b>{balance} USDT</b>.\nHãy nạp số dư trước (liên hệ hỗ trợ @eli881125), hoặc dùng /energy và trả TRX trực tiếp.",
+    "shorthand_not_found": "⚠️ Sổ địa chỉ không có nhãn này. Gửi /book để xem nhãn; viết tắt như <code>a2</code> (nhãn a, 2 đơn).",
+    "shorthand_count_cap": "⚠️ Viết tắt tối đa 20 lần một lúc. Gửi /batch để xem đặt hàng loạt.",
+    "package_intro": "🔁 <b>Gói lượt chuyển — gắn ví, tự động bù năng lượng</b>\n━━━━━━━━━━━━━━\nGắn ví gửi thường dùng, bot sẽ <b>kiểm tra năng lượng định kỳ</b> và tự động bù <b>1 lần chuyển</b> khi sắp hết — không cần thuê thủ công mỗi lần.\n💰 Chỉ <b>{price} TRX</b>/lần chuyển (thuê lẻ 2.5 TRX)\n📌 Lưu ý: kiểm tra định kỳ, không phải tức thì; mỗi lần bù trừ 1 lượt; thời hạn năng lượng theo quy định nhà cung cấp.\n━━━━━━━━━━━━━━\n{list_part}",
+    "package_none": "Bạn chưa có gói nào. Gắn địa chỉ đầu tiên bên dưới 👇",
+    "package_list_header": "Gói của bạn (nhấn để quản lý) 👇",
+    "package_btn_new": "➕ Gắn địa chỉ mới",
+    "package_choose_address": "🔁 <b>Gắn địa chỉ</b>\nChọn từ sổ địa chỉ, hoặc gửi địa chỉ Tron cho tôi (ví gửi USDT của bạn):",
+    "package_size_menu": "🔁 <b>Chọn số lượt</b>\n📥 Địa chỉ gắn:\n<code>{address}</code>\n💰 <b>{price} TRX</b>/lượt; mua thêm cho cùng địa chỉ sẽ cộng dồn lượt còn lại.\nChọn số lượt 👇",
+    "package_size_btn": "🔁 {size} lượt — {total} TRX",
+    "package_pay_menu": "🔁 <b>Xác nhận gói</b>\n━━━━━━━━━━━━━━\n📥 Địa chỉ gắn:\n<code>{address}</code>\n🔁 Số lượt: <b>{size}</b>\n💵 Tổng: <b>{total_trx} TRX</b>{usdt_part}\n━━━━━━━━━━━━━━\nChọn phương thức thanh toán 👇",
+    "package_pay_balance": "💰 Số dư ({total_usdt} USDT)",
+    "package_pay_trx": "⚡ Trả TRX ({total_trx} TRX)",
+    "package_insufficient": "⚠️ <b>Số dư không đủ</b> (cần <b>{need} USDT</b>, có <b>{balance} USDT</b>)\nHãy trả TRX trực tiếp, hoặc liên hệ hỗ trợ @eli881125 để nạp số dư.",
+    "package_success": "✅ <b>Gói đã kích hoạt!</b>\n━━━━━━━━━━━━━━\n📥 Địa chỉ gắn:\n<code>{address}</code>\n🔁 Còn lại: <b>{remaining}</b> (tổng {total})\nBot sẽ kiểm tra năng lượng định kỳ và tự động bù. Gửi /package để quản lý.",
+    "package_instructions": "⚡ <b>Trả TRX mua gói</b> ({size} lượt)\n━━━━━━━━━━━━━━\n⏰ Chuyển trong <b>30 phút</b> — quá hạn đơn hết hiệu lực.\n\n📥 Địa chỉ nhận (nhấn để copy):\n<code>{pay_address}</code>\n\n💰 Số tiền chính xác (nhấn để copy, khớp từng số thập phân):\n<code>{pay_amount}</code> TRX\n━━━━━━━━━━━━━━\n⚠️ Số tiền phải <b>ĐÚNG</b> như trên (gồm mọi số thập phân) — hệ thống nhận đơn theo số tiền.\n✅ Khi nhận được tiền, gói tự động kích hoạt. Tôi sẽ thông báo tại đây. Đừng chuyển hai lần.",
+    "package_done_watch": "✅ <b>Gói đã kích hoạt!</b>\nĐịa chỉ gắn <code>{address}</code> từ nay được tự động bù năng lượng. Gửi /package để xem lượt còn lại.",
+    "package_detail": "🔁 <b>Chi tiết gói</b>\n━━━━━━━━━━━━━━\n📥 Địa chỉ gắn:\n<code>{address}</code>\n🔁 Còn lại: <b>{remaining}</b> / tổng {total}\n📌 Trạng thái: <b>{status}</b>",
+    "package_status_active": "✅ Đang tự động bù",
+    "package_status_paused": "⏸ Đã tạm dừng",
+    "package_status_exhausted": "⌛ Đã hết",
+    "package_status_unbound": "🔓 Đã gỡ gắn (lượt còn lại giữ nguyên, không hoàn tiền mặt)",
+    "package_btn_more": "➕ Mua thêm lượt",
+    "package_btn_pause": "⏸ Tạm dừng",
+    "package_btn_resume": "▶️ Tiếp tục",
+    "package_btn_unbind": "🔓 Gỡ gắn",
+    "package_btn_list": "⬅️ Danh sách gói",
+    "package_paused": "⏸ Đã tạm dừng tự động bù; lượt còn lại giữ nguyên.",
+    "package_resumed": "▶️ Đã tiếp tục tự động bù.",
+    "package_unbound": "🔓 Đã gỡ gắn — dừng tự động bù. Lượt còn lại giữ trên địa chỉ này (không hoàn tiền mặt); mua gói cho cùng địa chỉ để dùng tiếp.",
+    "package_not_found": "⚠️ Gói này không còn tồn tại. Gửi /package để làm mới.",
+})
+
+
+# ---------- Batch 2：批量下单 / 简写 / 笔数套餐 ----------
+BATCH_MAX = 20
+_SHORTHAND_RE = re.compile(r"^([a-z][0-9]?)([0-9]{1,2})$")
+P_MENU, P_ADDR, P_SIZE, P_PAY = range(20, 24)
+
+
+def parse_batch_message(text: str):
+    """多行地址解析 -> (valid去重, invalid行, dup数)。"""
+    valid, invalid, seen, dup = [], [], set(), 0
+    for line in (text or "").splitlines():
+        a = line.strip()
+        if not a:
+            continue
+        if not valid_tron_address(a):
+            invalid.append(a)
+        elif a in seen:
+            dup += 1
+        else:
+            seen.add(a)
+            valid.append(a)
+    return valid, invalid, dup
+
+
+def _batch_result_text(update: Update, results: list, refunded_part: str = ""):
+    esc = lambda v: html.escape(str(v))  # noqa: E731
+    lines = []
+    ok = 0
+    for r in results:
+        good = r["status"] in ("success", "processing")
+        ok += 1 if good else 0
+        lines.append(f"{'✅' if good else '❌'} <code>{esc(_short_addr(r['address']))}</code>"
+                     f"｜{esc(r['status'])}")
+    return t(update, "batch_result", ok=ok, count=len(results),
+             lines="\n".join(lines), refunded_part=refunded_part)
+
+
+async def batch_help(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    if update.callback_query:
+        await update.callback_query.answer()
+    await update.effective_message.reply_text(t(update, "batch_help"))
+
+
+async def _batch_menu(update: Update, ctx: ContextTypes.DEFAULT_TYPE,
+                      valid: list, invalid: list, dup: int):
+    try:
+        status, data = await _api(update, "GET", "/api/energy/products")
+    except Exception as e:
+        await update.message.reply_text(t(update, "quote_failed", error=str(e)))
+        return
+    if status == 503:
+        await update.message.reply_text(t(update, "energy_coming_soon"))
+        return
+    if status != 200:
+        await update.message.reply_text(
+            t(update, "quote_failed", error=_err_text(data)))
+        return
+    products = {i["product"]: i for i in data.get("items", [])}
+    ctx.user_data["batch"] = {"addresses": valid, "products": products}
+    extra = ""
+    if invalid:
+        extra += t(update, "batch_invalid_part", n=len(invalid))
+    if dup:
+        extra += t(update, "batch_dup_part", n=dup)
+    rows = []
+    for code in ENERGY_PRODUCTS:
+        if code not in products:
+            continue
+        unit = Decimal(products[code]["price_trx"])
+        total = _trim_price(str((unit * len(valid)).quantize(
+            Decimal("0.000001"))))
+        rows.append([InlineKeyboardButton(
+            f"{t(update, f'energy_name_{code}')} — "
+            f"{_trim_price(products[code]['price_trx'])} × {len(valid)} "
+            f"= {total} TRX",
+            callback_data=f"batch_pkg_{code}")])
+    rows.append([InlineKeyboardButton(t(update, "cancel"),
+                                      callback_data="batch_cancel")])
+    await update.message.reply_text(
+        t(update, "batch_menu", count=len(valid), extra=extra),
+        reply_markup=InlineKeyboardMarkup(rows))
+
+
+async def batch_package(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    q = update.callback_query
+    await q.answer()
+    d = ctx.user_data.get("batch")
+    if not d:
+        await q.message.reply_text(t(update, "batch_help"))
+        return
+    d["product"] = q.data.removeprefix("batch_pkg_")
+    item = d["products"][d["product"]]
+    count = len(d["addresses"])
+    total_trx = (Decimal(item["price_trx"]) * count).quantize(
+        Decimal("0.000001"))
+    d["total_trx"] = str(total_trx)
+    rows = []
+    usdt_part = ""
+    if item.get("price_usdt"):
+        total_usdt = (Decimal(item["price_usdt"]) * count).quantize(
+            Decimal("0.000001"))
+        d["total_usdt"] = str(total_usdt)
+        usdt_part = t(update, "energy_usdt_part",
+                      price_usdt=_trim_price(str(total_usdt)))
+        rows.append([InlineKeyboardButton(
+            t(update, "batch_pay_balance",
+              total_usdt=_trim_price(str(total_usdt))),
+            callback_data="batch_pay_balance")])
+    rows.append([InlineKeyboardButton(
+        t(update, "batch_pay_trx", total_trx=_trim_price(str(total_trx))),
+        callback_data="batch_pay_trx")])
+    rows.append([InlineKeyboardButton(t(update, "cancel"),
+                                      callback_data="batch_cancel")])
+    await q.message.reply_text(
+        t(update, "batch_pay_menu",
+          product=t(update, f"energy_name_{d['product']}"), count=count,
+          total_trx=_trim_price(str(total_trx)), usdt_part=usdt_part),
+        reply_markup=InlineKeyboardMarkup(rows))
+
+
+async def _watch_batch(update: Update, ctx: ContextTypes.DEFAULT_TYPE,
+                       batch_id: str, msg_id: int):
+    chat_id = update.effective_chat.id
+    lang = _lang(update)
+    deadline = asyncio.get_event_loop().time() + 35 * 60
+    announced = False
+    while asyncio.get_event_loop().time() < deadline:
+        await asyncio.sleep(15)
+        try:
+            status, data = await _api(update, "GET",
+                                      f"/api/energy/batch/{batch_id}")
+        except Exception:
+            continue
+        if status != 200:
+            continue
+        st = data.get("status")
+        if st == "processing" and not announced:
+            announced = True
+            try:
+                await ctx.bot.edit_message_text(
+                    I18N[lang]["batch_received"], chat_id=chat_id,
+                    message_id=msg_id)
+            except Exception:
+                pass
+        elif st == "done":
+            results = data.get("results", [])
+            failed_paid = any(r["status"] == "failed_paid" for r in results)
+            part = (I18N[lang]["batch_failed_paid_part"] if failed_paid else "")
+            await ctx.bot.send_message(
+                chat_id, _batch_result_text(update, results, part))
+            return
+        elif st == "expired":
+            await ctx.bot.send_message(chat_id, I18N[lang]["batch_expired"])
+            return
+    await ctx.bot.send_message(chat_id, I18N[lang]["batch_timeout"])
+
+
+async def batch_pay(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    q = update.callback_query
+    await q.answer()
+    d = ctx.user_data.get("batch")
+    if not d or "product" not in d:
+        await q.message.reply_text(t(update, "batch_help"))
+        return
+    pay_method = q.data.removeprefix("batch_pay_")
+    try:
+        status, data = await _api(update, "POST", "/api/energy/batch",
+                                  {"product": d["product"],
+                                   "addresses": d["addresses"],
+                                   "pay_method": pay_method})
+    except Exception as e:
+        await q.message.reply_text(t(update, "order_failed", error=str(e)))
+        return
+    if status == 503:
+        await q.message.reply_text(t(update, "energy_coming_soon"))
+        return
+    if status == 402:
+        await q.message.reply_text(t(
+            update, "batch_insufficient",
+            need=_trim_price(data.get("need_usdt", "?")),
+            balance=data.get("balance", "?")))
+        return
+    if status != 200:
+        await q.message.reply_text(
+            t(update, "order_failed", error=_err_text(data)))
+        return
+    ctx.user_data.pop("batch", None)
+    if pay_method == "balance":
+        refunded = Decimal(data.get("refunded_usdt") or "0")
+        part = (t(update, "batch_refunded_part",
+                  refunded=_trim_price(str(refunded))) if refunded > 0 else "")
+        await q.message.reply_text(
+            _batch_result_text(update, data.get("results", []), part))
+        return
+    msg = await q.message.reply_text(t(
+        update, "batch_instructions", count=data["count"],
+        pay_address=data["pay_address"], pay_amount=data["pay_amount"]))
+    ctx.application.create_task(_watch_batch(
+        update, ctx, data["batch_id"], msg.message_id))
+
+
+async def batch_cancel(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    ctx.user_data.pop("batch", None)
+    await update.callback_query.answer()
+    await update.callback_query.message.reply_text(t(update, "cancelled"))
+
+
+async def _shorthand(update: Update, ctx: ContextTypes.DEFAULT_TYPE, code: str):
+    """地址簿简写 a2：后端解析标签+笔数，余额付。标签不存在且无地址簿则静默。"""
+    try:
+        status, data = await _api(update, "POST", "/api/energy/shorthand",
+                                  {"code": code})
+    except Exception:
+        return  # 普通文本不打扰
+    if status == 404:
+        if data.get("has_book"):
+            await update.message.reply_text(t(update, "shorthand_not_found"))
+        return
+    if status == 400 and "count_out_of_range" in _err_text(data):
+        await update.message.reply_text(t(update, "shorthand_count_cap"))
+        return
+    if status == 402:
+        await update.message.reply_text(t(
+            update, "shorthand_insufficient", label=data.get("label", ""),
+            count=data.get("count", ""), need=_trim_price(data.get("need_usdt", "?")),
+            balance=data.get("balance", "?")))
+        return
+    if status == 503:
+        await update.message.reply_text(t(update, "energy_coming_soon"))
+        return
+    if status != 200:
+        await update.message.reply_text(
+            t(update, "order_failed", error=_err_text(data)))
+        return
+    results = data.get("results", [])
+    ok = sum(1 for r in results if r["status"] in ("success", "processing"))
+    refunded = Decimal(data.get("refunded_usdt") or "0")
+    part = (t(update, "batch_refunded_part",
+              refunded=_trim_price(str(refunded))) if refunded > 0 else "")
+    await update.message.reply_text(t(
+        update, "shorthand_result", label=data["label"], count=data["count"],
+        ok=ok, address=data["address"],
+        total_usdt=_trim_price(data["total_usdt"]),
+        balance=data["balance_after"], refunded_part=part))
+
+
+# ---- 笔数套餐流程 ----
+async def _package_info(update: Update):
+    status, data = await _api(update, "GET", "/api/energy/package/info")
+    return status, data
+
+
+async def package_start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    message = (update.callback_query.message if update.callback_query
+               else update.message)
+    if update.callback_query:
+        await update.callback_query.answer()
+    try:
+        status, info = await _package_info(update)
+        if status == 503:
+            await message.reply_text(t(update, "energy_coming_soon"))
+            return ConversationHandler.END
+        if status != 200:
+            await message.reply_text(
+                t(update, "quote_failed", error=_err_text(info)))
+            return ConversationHandler.END
+        s2, data = await _api(update, "GET", "/api/energy/packages")
+        items = data.get("items", []) if s2 == 200 else []
+    except Exception as e:
+        await message.reply_text(t(update, "query_failed", error=str(e)))
+        return ConversationHandler.END
+    ctx.user_data["package"] = {"info": info, "items": items}
+    rows = [[InlineKeyboardButton(
+        f"🔁 {_short_addr(i['address'])}｜{i['remaining']}/{i['total']}｜"
+        f"{t(update, 'package_status_' + i['status']).split(' ')[0]}",
+        callback_data=f"pkg_open_{i['id']}")] for i in items]
+    rows.append([InlineKeyboardButton(t(update, "package_btn_new"),
+                                      callback_data="pkg_new")])
+    rows.append([InlineKeyboardButton(t(update, "cancel"),
+                                      callback_data="pkg_cancel")])
+    list_part = (t(update, "package_list_header") if items
+                 else t(update, "package_none"))
+    await message.reply_text(
+        t(update, "package_intro",
+          price=_trim_price(info["price_trx_per_transfer"]),
+          list_part=list_part),
+        reply_markup=InlineKeyboardMarkup(rows))
+    return P_MENU
+
+
+async def package_open(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    q = update.callback_query
+    await q.answer()
+    pkg_id = int(q.data.removeprefix("pkg_open_"))
+    items = ctx.user_data.get("package", {}).get("items", [])
+    pkg = next((i for i in items if i["id"] == pkg_id), None)
+    if not pkg:
+        try:
+            s2, data = await _api(update, "GET", "/api/energy/packages")
+            pkg = next((i for i in data.get("items", [])
+                        if i["id"] == pkg_id), None)
+        except Exception:
+            pkg = None
+    if not pkg:
+        await q.message.reply_text(t(update, "package_not_found"))
+        return P_MENU
+    ctx.user_data.setdefault("package", {})["current"] = pkg
+    rows = [[InlineKeyboardButton(t(update, "package_btn_more"),
+                                  callback_data=f"pkg_more_{pkg_id}")]]
+    if pkg["status"] == "active":
+        rows.append([InlineKeyboardButton(t(update, "package_btn_pause"),
+                                          callback_data=f"pkg_pause_{pkg_id}")])
+    elif pkg["status"] == "paused":
+        rows.append([InlineKeyboardButton(t(update, "package_btn_resume"),
+                                          callback_data=f"pkg_resume_{pkg_id}")])
+    if pkg["status"] != "unbound":
+        rows.append([InlineKeyboardButton(t(update, "package_btn_unbind"),
+                                          callback_data=f"pkg_unbind_{pkg_id}")])
+    rows.append([InlineKeyboardButton(t(update, "package_btn_list"),
+                                      callback_data="pkg_list")])
+    await q.message.reply_text(
+        t(update, "package_detail", address=pkg["address"],
+          remaining=pkg["remaining"], total=pkg["total"],
+          status=t(update, "package_status_" + pkg["status"])),
+        reply_markup=InlineKeyboardMarkup(rows))
+    return P_MENU
+
+
+async def package_action(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    q = update.callback_query
+    await q.answer()
+    action, _, pkg_id = q.data.removeprefix("pkg_").partition("_")
+    try:
+        status, data = await _api(
+            update, "POST", f"/api/energy/packages/{pkg_id}/{action}", {})
+    except Exception as e:
+        await q.message.reply_text(t(update, "query_failed", error=str(e)))
+        return P_MENU
+    if status != 200:
+        await q.message.reply_text(t(update, "package_not_found"))
+        return P_MENU
+    key = {"pause": "package_paused", "resume": "package_resumed",
+           "unbind": "package_unbound"}[action]
+    await q.message.reply_text(t(update, key))
+    return await package_start(update, ctx)
+
+
+async def package_new(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    q = update.callback_query
+    await q.answer()
+    rows = []
+    try:
+        items, _ = await _book_items(update)
+    except Exception:
+        items = None
+    for i in (items or []):
+        rows.append([InlineKeyboardButton(
+            f"📒 {i['label']} · {_short_addr(i['address'])}",
+            callback_data=f"pkg_book_{i['id']}")])
+    rows.append([InlineKeyboardButton(t(update, "cancel"),
+                                      callback_data="pkg_cancel")])
+    await q.message.reply_text(t(update, "package_choose_address"),
+                               reply_markup=InlineKeyboardMarkup(rows))
+    return P_ADDR
+
+
+async def _package_size_menu(update: Update, ctx: ContextTypes.DEFAULT_TYPE,
+                             message, address: str):
+    d = ctx.user_data.setdefault("package", {})
+    d["address"] = address
+    info = d.get("info")
+    if not info:
+        status, info = await _package_info(update)
+        if status != 200:
+            await message.reply_text(t(update, "energy_coming_soon"))
+            return ConversationHandler.END
+        d["info"] = info
+    price = Decimal(info["price_trx_per_transfer"])
+    rows = [[InlineKeyboardButton(
+        t(update, "package_size_btn", size=size,
+          total=_trim_price(str((price * size).quantize(
+              Decimal("0.000001"))))),
+        callback_data=f"pkg_size_{size}")] for size in info.get("sizes", [])]
+    rows.append([InlineKeyboardButton(t(update, "cancel"),
+                                      callback_data="pkg_cancel")])
+    await message.reply_text(
+        t(update, "package_size_menu", address=address,
+          price=_trim_price(info["price_trx_per_transfer"])),
+        reply_markup=InlineKeyboardMarkup(rows))
+    return P_SIZE
+
+
+async def package_book_pick(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    q = update.callback_query
+    await q.answer()
+    address = await _preset_from_callback(update, q.data, ("pkg_book_",))
+    # _preset_from_callback 只认 act_/book_ 前缀，pkg_book_ 手动查
+    if not address:
+        entry_id = q.data.removeprefix("pkg_book_")
+        try:
+            items, _ = await _book_items(update)
+        except Exception:
+            items = None
+        entry = next((i for i in (items or [])
+                      if str(i["id"]) == entry_id), None)
+        address = entry["address"] if entry else None
+    if not address:
+        await q.message.reply_text(t(update, "book_not_found"))
+        return P_ADDR
+    return await _package_size_menu(update, ctx, q.message, address)
+
+
+async def package_address_input(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    address = (update.message.text or "").strip()
+    if not valid_tron_address(address):
+        await update.message.reply_text(t(update, "invalid_address"),
+                                        reply_markup=_cancel_kb(update, "pkg"))
+        return P_ADDR
+    return await _package_size_menu(update, ctx, update.message, address)
+
+
+async def package_more(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    q = update.callback_query
+    await q.answer()
+    pkg = ctx.user_data.get("package", {}).get("current")
+    if not pkg:
+        await q.message.reply_text(t(update, "package_not_found"))
+        return P_MENU
+    return await _package_size_menu(update, ctx, q.message, pkg["address"])
+
+
+async def package_size(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    q = update.callback_query
+    await q.answer()
+    d = ctx.user_data["package"]
+    d["size"] = int(q.data.removeprefix("pkg_size_"))
+    info = d["info"]
+    price = Decimal(info["price_trx_per_transfer"])
+    total_trx = (price * d["size"]).quantize(Decimal("0.000001"))
+    rows, usdt_part = [], ""
+    if info.get("price_usdt_per_transfer"):
+        total_usdt = (Decimal(info["price_usdt_per_transfer"])
+                      * d["size"]).quantize(Decimal("0.000001"))
+        usdt_part = t(update, "energy_usdt_part",
+                      price_usdt=_trim_price(str(total_usdt)))
+        rows.append([InlineKeyboardButton(
+            t(update, "package_pay_balance",
+              total_usdt=_trim_price(str(total_usdt))),
+            callback_data="pkg_pay_balance")])
+    rows.append([InlineKeyboardButton(
+        t(update, "package_pay_trx", total_trx=_trim_price(str(total_trx))),
+        callback_data="pkg_pay_trx")])
+    rows.append([InlineKeyboardButton(t(update, "cancel"),
+                                      callback_data="pkg_cancel")])
+    await q.message.reply_text(
+        t(update, "package_pay_menu", address=d["address"], size=d["size"],
+          total_trx=_trim_price(str(total_trx)), usdt_part=usdt_part),
+        reply_markup=InlineKeyboardMarkup(rows))
+    return P_PAY
+
+
+async def _watch_package_order(update: Update, ctx: ContextTypes.DEFAULT_TYPE,
+                               order_id: int, msg_id: int, address: str):
+    chat_id = update.effective_chat.id
+    lang = _lang(update)
+    deadline = asyncio.get_event_loop().time() + 35 * 60
+    announced = False
+    while asyncio.get_event_loop().time() < deadline:
+        await asyncio.sleep(15)
+        try:
+            status, data = await _api(update, "GET",
+                                      f"/api/energy/order/{order_id}")
+        except Exception:
+            continue
+        if status != 200:
+            continue
+        st = data.get("status")
+        if st in ("paid", "processing") and not announced:
+            announced = True
+            try:
+                await ctx.bot.edit_message_text(
+                    I18N[lang]["energy_received"], chat_id=chat_id,
+                    message_id=msg_id)
+            except Exception:
+                pass
+        elif st == "success":
+            await ctx.bot.send_message(
+                chat_id, _fmt(lang, "package_done_watch", address=address))
+            return
+        elif st == "failed_paid":
+            await ctx.bot.send_message(
+                chat_id, _fmt(lang, "energy_failed_paid", order_id=order_id))
+            return
+        elif st == "expired":
+            await ctx.bot.send_message(chat_id, I18N[lang]["energy_expired"])
+            return
+    await ctx.bot.send_message(
+        chat_id, _fmt(lang, "energy_timeout", order_id=order_id))
+
+
+async def package_pay(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    q = update.callback_query
+    await q.answer()
+    d = ctx.user_data.get("package", {})
+    if not d.get("address") or not d.get("size"):
+        await q.message.reply_text(t(update, "package_not_found"))
+        return ConversationHandler.END
+    pay_method = q.data.removeprefix("pkg_pay_")
+    try:
+        status, data = await _api(update, "POST", "/api/energy/package/order",
+                                  {"address": d["address"], "size": d["size"],
+                                   "pay_method": pay_method})
+    except Exception as e:
+        await q.message.reply_text(t(update, "order_failed", error=str(e)))
+        return ConversationHandler.END
+    if status == 503:
+        await q.message.reply_text(t(update, "energy_coming_soon"))
+        return ConversationHandler.END
+    if status == 402:
+        await q.message.reply_text(t(
+            update, "package_insufficient",
+            need=_trim_price(data.get("need_usdt", "?")),
+            balance=data.get("balance", "?")))
+        return P_PAY
+    if status != 200:
+        await q.message.reply_text(
+            t(update, "order_failed", error=_err_text(data)))
+        return ConversationHandler.END
+    if pay_method == "balance":
+        pkg = data["package"]
+        await q.message.reply_text(t(
+            update, "package_success", address=pkg["address"],
+            remaining=pkg["remaining"], total=pkg["total"]))
+        return ConversationHandler.END
+    msg = await q.message.reply_text(t(
+        update, "package_instructions", size=data["size"],
+        pay_address=data["pay_address"], pay_amount=data["pay_amount"]))
+    ctx.application.create_task(_watch_package_order(
+        update, ctx, data["order_id"], msg.message_id, d["address"]))
+    return ConversationHandler.END
+
+
+async def package_cancel(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    ctx.user_data.pop("package", None)
+    if update.callback_query:
+        await update.callback_query.answer()
+        await update.callback_query.message.reply_text(t(update, "cancelled"))
+    else:
+        await update.message.reply_text(t(update, "cancelled"))
+    return ConversationHandler.END
+
+
 # ---------- 命令菜单（启动时自动配置，免手动 /setcommands） ----------
 # 键为 language_code（None = 默认），值为 [(command, description), ...]
 COMMANDS = {
@@ -1241,20 +1969,24 @@ COMMANDS = {
                ("energy", "Rent TRON energy"), ("balance", "My balance"),
                ("orders", "My orders"), ("flash", "Flash rent energy"),
                ("price", "Price list"), ("book", "Address book"),
+               ("batch", "Batch order"), ("package", "Transfer package"),
                ("help", "Help")],
         "en": [("start", "Open store"), ("trx", "Buy TRX"),
                ("energy", "Rent TRON energy"), ("balance", "My balance"),
                ("orders", "My orders"), ("flash", "Flash rent energy"),
                ("price", "Price list"), ("book", "Address book"),
+               ("batch", "Batch order"), ("package", "Transfer package"),
                ("help", "Help")],
         "zh": [("start", "打开商店"), ("trx", "购买 TRX"),
                ("energy", "租波场能量"), ("balance", "查我的余额"),
                ("orders", "查我的订单"), ("flash", "能量闪租"),
-               ("price", "价格表"), ("book", "地址簿"), ("help", "帮助")],
+               ("price", "价格表"), ("book", "地址簿"), ("batch", "批量下单"),
+               ("package", "笔数套餐"), ("help", "帮助")],
         "vi": [("start", "Mở cửa hàng"), ("trx", "Mua TRX"),
                ("energy", "Thuê năng lượng TRON"), ("balance", "Số dư của tôi"),
                ("orders", "Đơn hàng của tôi"), ("flash", "Thuê nhanh"),
                ("price", "Bảng giá"), ("book", "Sổ địa chỉ"),
+               ("batch", "Đặt hàng loạt"), ("package", "Gói lượt chuyển"),
                ("help", "Trợ giúp")],
     },
     "trx": {
@@ -1262,20 +1994,24 @@ COMMANDS = {
                ("energy", "Rent TRON energy"), ("balance", "My balance"),
                ("orders", "My orders"), ("flash", "Flash rent energy"),
                ("price", "Price list"), ("book", "Address book"),
+               ("batch", "Batch order"), ("package", "Transfer package"),
                ("help", "Help")],
         "en": [("start", "Start / main menu"), ("trx", "Buy TRX"),
                ("energy", "Rent TRON energy"), ("balance", "My balance"),
                ("orders", "My orders"), ("flash", "Flash rent energy"),
                ("price", "Price list"), ("book", "Address book"),
+               ("batch", "Batch order"), ("package", "Transfer package"),
                ("help", "Help")],
         "zh": [("start", "开始 / 主菜单"), ("trx", "购买 TRX"),
                ("energy", "租波场能量"), ("balance", "查我的余额"),
                ("orders", "查我的订单"), ("flash", "能量闪租"),
-               ("price", "价格表"), ("book", "地址簿"), ("help", "帮助")],
+               ("price", "价格表"), ("book", "地址簿"), ("batch", "批量下单"),
+               ("package", "笔数套餐"), ("help", "帮助")],
         "vi": [("start", "Bắt đầu / Menu chính"), ("trx", "Mua TRX"),
                ("energy", "Thuê năng lượng TRON"), ("balance", "Số dư của tôi"),
                ("orders", "Đơn hàng của tôi"), ("flash", "Thuê nhanh"),
                ("price", "Bảng giá"), ("book", "Sổ địa chỉ"),
+               ("batch", "Đặt hàng loạt"), ("package", "Gói lượt chuyển"),
                ("help", "Trợ giúp")],
     },
 }
@@ -1369,6 +2105,41 @@ def build_application(token: str, mode: str = "store") -> Application:
     app.add_handler(CommandHandler("balance", balance))
     app.add_handler(CommandHandler("orders", orders))
     app.add_handler(CommandHandler("help", help_cmd))
+    app.add_handler(ConversationHandler(
+        entry_points=[CommandHandler("package", package_start),
+                      CallbackQueryHandler(package_start,
+                                           pattern="^menu_package$")],
+        states={
+            P_MENU: [CallbackQueryHandler(package_open,
+                                          pattern=r"^pkg_open_\d+$"),
+                     CallbackQueryHandler(package_new, pattern="^pkg_new$"),
+                     CallbackQueryHandler(package_start, pattern="^pkg_list$"),
+                     CallbackQueryHandler(
+                         package_action,
+                         pattern=r"^pkg_(pause|resume|unbind)_\d+$"),
+                     CallbackQueryHandler(package_more,
+                                          pattern=r"^pkg_more_\d+$")],
+            P_ADDR: [CallbackQueryHandler(package_book_pick,
+                                          pattern=r"^pkg_book_\d+$"),
+                     MessageHandler(filters.TEXT & ~filters.COMMAND,
+                                    package_address_input)],
+            P_SIZE: [CallbackQueryHandler(package_size,
+                                          pattern=r"^pkg_size_\d+$")],
+            P_PAY: [CallbackQueryHandler(package_pay,
+                                         pattern="^pkg_pay_(balance|trx)$")],
+        },
+        fallbacks=[CommandHandler("cancel", package_cancel),
+                   CallbackQueryHandler(package_cancel,
+                                        pattern="^pkg_cancel$")],
+        allow_reentry=True,
+    ))
+    app.add_handler(CommandHandler("batch", batch_help))
+    app.add_handler(CallbackQueryHandler(batch_package,
+                                         pattern="^batch_pkg_"))
+    app.add_handler(CallbackQueryHandler(batch_pay,
+                                         pattern="^batch_pay_(balance|trx)$"))
+    app.add_handler(CallbackQueryHandler(batch_cancel,
+                                         pattern="^batch_cancel$"))
     app.add_handler(CommandHandler("flash", flash_page))
     app.add_handler(CommandHandler("price", price_page))
     app.add_handler(CommandHandler("book", book_list))

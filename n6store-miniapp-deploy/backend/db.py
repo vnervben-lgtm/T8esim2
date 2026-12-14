@@ -73,6 +73,17 @@ CREATE TABLE IF NOT EXISTS flash_rent_txs(
   created_at INTEGER NOT NULL
 );
 -- 地址簿：用户常用波场地址，label 为 a/b/c… 短标签（机器人里快速下单）
+-- 笔数套餐：绑定地址自动补能量。status: active/paused/exhausted/unbound
+-- （unbind 只停补能量，remaining 保留、不退现金；同地址再买合并 remaining+total）。
+-- last_refill_at 为 epoch 秒（冷却判断）；language 为通知语言 zh/en/vi。
+CREATE TABLE IF NOT EXISTS energy_packages(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  telegram_id INTEGER NOT NULL, address TEXT NOT NULL,
+  total INTEGER NOT NULL DEFAULT 0, remaining INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'active',
+  last_refill_at INTEGER, language TEXT,
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS address_book(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   telegram_id INTEGER NOT NULL, label TEXT NOT NULL, address TEXT NOT NULL,
@@ -90,7 +101,15 @@ def conn() -> sqlite3.Connection:
     cols = {r[1] for r in c.execute("PRAGMA table_info(energy_orders)")}
     if "source" not in cols:
         c.execute("ALTER TABLE energy_orders ADD COLUMN source TEXT NOT NULL DEFAULT 'bot'")
-        c.commit()
+    # Batch 2 增量列：batch_id 批量子单分组；package_id 套餐补能量单关联
+    if "batch_id" not in cols:
+        c.execute("ALTER TABLE energy_orders ADD COLUMN batch_id TEXT")
+    if "package_id" not in cols:
+        c.execute("ALTER TABLE energy_orders ADD COLUMN package_id INTEGER")
+    ucols = {r[1] for r in c.execute("PRAGMA table_info(users)")}
+    if "language" not in ucols:
+        c.execute("ALTER TABLE users ADD COLUMN language TEXT")
+    c.commit()
     return c
 
 
@@ -101,10 +120,16 @@ def q6(d: Decimal) -> str:
     return str(d.quantize(Decimal("0.000001")))
 
 
-def get_user(tid: int, username: str = "", first_name: str = ""):
+def get_user(tid: int, username: str = "", first_name: str = "", language: str = ""):
     with _lock:
         row = DB.execute("SELECT * FROM users WHERE telegram_id=?", (tid,)).fetchone()
         if row:
+            if language and row["language"] != language:
+                DB.execute("UPDATE users SET language=? WHERE telegram_id=?",
+                           (language, tid))
+                DB.commit()
+                row = DB.execute("SELECT * FROM users WHERE telegram_id=?",
+                                 (tid,)).fetchone()
             return dict(row)
         DB.execute(
             "INSERT INTO users(telegram_id,username,first_name) VALUES(?,?,?)",
@@ -253,20 +278,21 @@ def create_energy_order(tid: int, product: str, receive_address: str,
                         pay_amount, out_trade_no: str,
                         created_at: int, expires_at: int,
                         status: str = "pending", source: str = "bot",
-                        tx_hash: str = "") -> int:
+                        tx_hash: str = "", batch_id: str = "",
+                        package_id=None) -> int:
     with _lock:
         cur = DB.execute(
             """INSERT INTO energy_orders
                (telegram_id,product,receive_address,price_trx,price_usdt,
                 pay_method,pay_amount,status,out_trade_no,created_at,expires_at,
-                source,tx_hash)
-               VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                source,tx_hash,batch_id,package_id)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (tid, product, receive_address, q6(price_trx),
              q6(price_usdt) if price_usdt is not None else None,
              pay_method,
              q6(pay_amount) if pay_amount is not None else None,
              status, out_trade_no, created_at, expires_at, source,
-             tx_hash or None))
+             tx_hash or None, batch_id or None, package_id))
         DB.commit()
         return cur.lastrowid
 
@@ -279,7 +305,7 @@ def get_energy_order(order_id: int):
 def pending_energy_orders():
     rows = DB.execute(
         "SELECT * FROM energy_orders WHERE status='pending' AND pay_method='trx' "
-        "ORDER BY id").fetchall()
+        "AND pay_amount IS NOT NULL ORDER BY id").fetchall()
     return [dict(r) for r in rows]
 
 
@@ -419,3 +445,122 @@ def delete_address_book(tid: int, entry_id: int) -> bool:
             (entry_id, tid))
         DB.commit()
         return cur.rowcount == 1
+
+
+# ---------- Batch 2：批量子单 / 笔数套餐 ----------
+def batch_energy_orders(batch_id: str):
+    rows = DB.execute(
+        "SELECT * FROM energy_orders WHERE batch_id=? ORDER BY id",
+        (batch_id,)).fetchall()
+    return [dict(r) for r in rows]
+
+
+def address_book_by_label(tid: int, label: str):
+    row = DB.execute(
+        "SELECT * FROM address_book WHERE telegram_id=? AND label=?",
+        (tid, label)).fetchone()
+    return dict(row) if row else None
+
+
+def list_packages(tid: int):
+    rows = DB.execute(
+        "SELECT * FROM energy_packages WHERE telegram_id=? ORDER BY id DESC",
+        (tid,)).fetchall()
+    return [dict(r) for r in rows]
+
+
+def get_package(package_id: int):
+    row = DB.execute("SELECT * FROM energy_packages WHERE id=?",
+                     (package_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def credit_package(tid: int, address: str, size: int, language: str,
+                   now: int) -> dict:
+    """套餐入账：同 (telegram_id,address) 已有未解绑套餐则合并
+    remaining+total 并恢复 active；否则新建。"""
+    with _lock:
+        row = DB.execute(
+            "SELECT * FROM energy_packages WHERE telegram_id=? AND address=? "
+            "AND status!='unbound' ORDER BY id DESC LIMIT 1",
+            (tid, address)).fetchone()
+        if row:
+            DB.execute(
+                "UPDATE energy_packages SET total=total+?, remaining=remaining+?, "
+                "status='active', language=?, updated_at=? WHERE id=?",
+                (size, size, language or row["language"], now, row["id"]))
+            DB.commit()
+            return get_package(row["id"])
+        cur = DB.execute(
+            "INSERT INTO energy_packages(telegram_id,address,total,remaining,"
+            "status,language,created_at,updated_at) "
+            "VALUES(?,?,?,?,'active',?,?,?)",
+            (tid, address, size, size, language or None, now, now))
+        DB.commit()
+        return get_package(cur.lastrowid)
+
+
+def set_package_status(package_id: int, tid: int, status: str, now: int):
+    """仅本人可改状态；返回更新后的行或 None。"""
+    with _lock:
+        cur = DB.execute(
+            "UPDATE energy_packages SET status=?, updated_at=? "
+            "WHERE id=? AND telegram_id=?", (status, now, package_id, tid))
+        DB.commit()
+        return get_package(package_id) if cur.rowcount == 1 else None
+
+
+def active_packages():
+    rows = DB.execute(
+        "SELECT * FROM energy_packages WHERE status='active' AND remaining>0 "
+        "ORDER BY id").fetchall()
+    return [dict(r) for r in rows]
+
+
+def package_refills_since(package_id: int, since_epoch: int) -> int:
+    row = DB.execute(
+        "SELECT COUNT(*) AS n FROM energy_orders WHERE package_id=? "
+        "AND source='package' AND created_at>=?",
+        (package_id, since_epoch)).fetchone()
+    return int(row["n"])
+
+
+def package_inflight(package_id: int) -> bool:
+    row = DB.execute(
+        "SELECT 1 FROM energy_orders WHERE package_id=? AND source='package' "
+        "AND status='processing' LIMIT 1", (package_id,)).fetchone()
+    return row is not None
+
+
+def claim_package_refill(package_id: int, now: int) -> bool:
+    """补能量尝试占位：更新 last_refill_at（冷却从尝试时刻起算，
+    防并发/重启重复补）。仅 active 且 remaining>0 时成功。"""
+    with _lock:
+        cur = DB.execute(
+            "UPDATE energy_packages SET last_refill_at=?, updated_at=? "
+            "WHERE id=? AND status='active' AND remaining>0",
+            (now, now, package_id))
+        DB.commit()
+        return cur.rowcount == 1
+
+
+def decrement_package(package_id: int, now: int):
+    """TRXX 接受后原子扣 1 笔；扣到 0 置 exhausted。返回更新后行或 None。"""
+    with _lock:
+        cur = DB.execute(
+            "UPDATE energy_packages SET remaining=remaining-1, updated_at=?, "
+            "status=CASE WHEN remaining-1<=0 THEN 'exhausted' ELSE status END "
+            "WHERE id=? AND remaining>0", (now, package_id))
+        DB.commit()
+        return get_package(package_id) if cur.rowcount == 1 else None
+
+
+def refund_package_one(package_id: int, now: int):
+    """补能量委托最终终止（供应商退款）时把 1 笔还给套餐。"""
+    with _lock:
+        cur = DB.execute(
+            "UPDATE energy_packages SET remaining=remaining+1, updated_at=?, "
+            "status=CASE WHEN status='exhausted' THEN 'active' ELSE status END "
+            "WHERE id=? AND status!='unbound'", (now, package_id))
+        DB.commit()
+        return get_package(package_id) if cur.rowcount == 1 else None

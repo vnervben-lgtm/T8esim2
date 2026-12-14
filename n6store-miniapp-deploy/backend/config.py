@@ -81,3 +81,19 @@ FLASH_RENT_ENABLED = env("FLASH_RENT_ENABLED", "1") != "0"
 # 档位金额（TRX，须精确相等才认单）：档 1 = 单笔笔数（im=1），档 2 = 131,000/1 小时
 FLASH_TIER1_TRX = _decimal_env("FLASH_TIER1_TRX", "2.5")
 FLASH_TIER2_TRX = _decimal_env("FLASH_TIER2_TRX", "4.5")
+
+# 笔数套餐（竞品同款）：绑定地址，机器人定期查钱包能量，不足自动补单笔能量。
+# 每笔价格（TRX），套餐档位 10/50/100 笔；补能量冷却与每日上限为防滥用/防失控护栏。
+PACKAGE_PRICE_TRX = _decimal_env("PACKAGE_PRICE_TRX", "1.8")
+
+
+def _int_env(name: str, default: int) -> int:
+    try:
+        v = int(str(os.environ.get(name, default) or default))
+    except (TypeError, ValueError):
+        return default
+    return v if v > 0 else default
+
+
+PACKAGE_REFILL_COOLDOWN_MIN = _int_env("PACKAGE_REFILL_COOLDOWN_MIN", 10)
+PACKAGE_MAX_REFILLS_PER_DAY = _int_env("PACKAGE_MAX_REFILLS_PER_DAY", 50)

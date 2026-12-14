@@ -4,6 +4,7 @@
 运行：.venv/bin/uvicorn backend.app:app --host 0.0.0.0 --port 8000
 """
 import copy
+import html
 import json
 import mimetypes
 import os
@@ -25,8 +26,11 @@ from .auth import get_user_from_request
 from .config import (ADMIN_IDS, ALLOW_DEV_AUTH, ENERGY_PRICE_131K_TRX,
                      ENERGY_PRICE_65K_TRX, ENERGY_PRICE_TRANSFER_TRX,
                      FLASH_RENT_ENABLED, FLASH_TIER1_TRX, FLASH_TIER2_TRX,
-                     MARKUP_PCT, MINI_APP_URL, N6_API_KEY, PORT,
-                     RECHARGE_TRC20_ADDRESS, TRONGRID_API_KEY, TRX_MARKUP_PCT)
+                     MARKUP_PCT, MINI_APP_URL, N6_API_KEY,
+                     PACKAGE_MAX_REFILLS_PER_DAY, PACKAGE_PRICE_TRX,
+                     PACKAGE_REFILL_COOLDOWN_MIN, PORT,
+                     RECHARGE_TRC20_ADDRESS, TELEGRAM_BOT_TOKEN,
+                     TRONGRID_API_KEY, TRX_BOT_TOKEN, TRX_MARKUP_PCT)
 from .n6_client import N6Client, N6Error, dec6
 from .tron import hex_to_base58_address, valid_tron_address
 from .trxx_client import TrxxClient, TrxxError
@@ -893,6 +897,34 @@ def _energy_fulfill(order: dict) -> str:
     并写 orders 历史；失败置 failed_paid（余额付由调用方改 failed 并退款）。
     返回最终 status。"""
     product, address = order["product"], order["receive_address"]
+    if product == "package":  # 笔数套餐直付认单：入账 remaining，不委托能量
+        try:
+            meta = json.loads(order.get("note") or "{}")
+            size = int(meta.get("size") or 0)
+        except (ValueError, TypeError):
+            size = 0
+        if size <= 0:
+            db.update_energy_order(order["id"], "failed_paid",
+                                   note="套餐订单 size 异常，需人工处理")
+            return "failed_paid"
+        pkg = db.credit_package(order["telegram_id"], address, size,
+                                str(meta.get("language") or ""),
+                                int(time.time()))
+        with db._lock:
+            db.DB.execute(
+                "UPDATE energy_orders SET status='success', package_id=? "
+                "WHERE id=?", (pkg["id"], order["id"]))
+            db.DB.commit()
+        amount_usdt = order.get("price_usdt")
+        if amount_usdt is None:
+            conv = _energy_price_usdt(Decimal(order["price_trx"]),
+                                      _trx_usdt_rate())
+            amount_usdt = dec6(conv) if conv is not None else "0.000000"
+        db.save_order(order["telegram_id"], order["out_trade_no"], "energy",
+                      "package", address, size, Decimal(amount_usdt),
+                      status="success", n6_id=f"package:{pkg['id']}",
+                      raw=json.dumps({"package_id": pkg["id"], "size": size}))
+        return "success"
     try:
         if product == "transfer":
             resp = trxx.create_per_transfer(address, out_trade_no=order["out_trade_no"])
@@ -1070,6 +1102,10 @@ def _energy_recheck(order: dict):
                 db.adjust_balance(order["telegram_id"], Decimal(order["price_usdt"]),
                                   "buy_refund", ref=order["out_trade_no"],
                                   note="能量委托终止退款")
+        elif order.get("source") == "package" and order.get("package_id"):
+            db.update_energy_order(order["id"], "failed",
+                                   note="补能量委托终止，笔数已还回套餐")
+            db.refund_package_one(order["package_id"], int(time.time()))
         else:
             db.update_energy_order(order["id"], "failed_paid",
                                    note="TRXX 订单终止/退款，需人工退款")
@@ -1107,6 +1143,12 @@ def _energy_poll_once(now: int | None = None):
                     known.add(tx_id)
                     print(f"[energy-poller] order {order['id']} paid tx={tx_id}, fulfilling")
                     _energy_fulfill(db.get_energy_order(order["id"]))
+                    if order.get("batch_id"):  # 批量：其余子单共用这笔付款
+                        for child in db.batch_energy_orders(order["batch_id"]):
+                            if child["id"] != order["id"] and \
+                                    child["status"] == "pending":
+                                db.update_energy_order(child["id"], "paid")
+                                _energy_fulfill(db.get_energy_order(child["id"]))
                 break
     except Exception as e:  # 轮询绝不能拖垮主服务
         print(f"[energy-poller] error: {e!r}")
@@ -1174,6 +1216,429 @@ def _flash_poll_once(now: int | None = None):
         print(f"[flash-poller] error: {e!r}")
 
 
+
+# ---------- Batch 2：批量下单 / 地址簿简写 / 笔数套餐 ----------
+# 批量设计：一批 = N 条 energy_orders 子单共用 batch_id；余额付逐个发货、
+# 失败逐个退款；TRX 直付只有领队子单带唯一尾数 pay_amount，其余子单
+# pay_amount=NULL 共用这笔付款，认单后逐个发货，失败子单置 failed_paid
+# （已收款部分人工处理）。简写 a2 = 地址簿标签 a 的地址下 2 笔单笔能量，
+# 余额付，复用批量余额发货（允许同地址重复）。
+BATCH_MAX_ADDRESSES = 20
+PACKAGE_SIZES = (10, 50, 100)
+PACKAGE_REFILL_THRESHOLD = 64285  # 低于一次标准 USDT 转账所需能量就补
+
+
+def _lang_of(request: Request) -> str:
+    code = (request.headers.get("x-telegram-language") or "").lower()
+    if code.startswith("zh"):
+        return "zh"
+    if code.startswith("vi"):
+        return "vi"
+    return "en"
+
+
+def _energy_multi_balance(tid: int, product: str, addresses: list,
+                          source: str, batch_id: str = ""):
+    """余额付多单：总价一次预扣，逐个 TRXX 发货，失败逐个退款。
+    返回 (results, total_usdt, refunded_usdt)。余额不足抛 402（未扣款）。"""
+    price_trx = ENERGY_PRODUCT_PRICES[product]
+    price_usdt = _energy_price_usdt(price_trx, _trx_usdt_rate())
+    if price_usdt is None:
+        raise HTTPException(400, "rate_unavailable：暂时无法换算 USDT 价格，请改用 TRX 直付")
+    total_usdt = (price_usdt * len(addresses)).quantize(Decimal("0.000001"))
+    ext_no = _ext_no("EN")
+    new_bal = db.adjust_balance(tid, -total_usdt, "buy_reserve", ref=ext_no,
+                                note=f"批量租能量预扣 {product} x{len(addresses)}")
+    if new_bal is None:
+        raise HTTPException(402, "insufficient_balance")
+    now = int(time.time())
+    results, refunded = [], Decimal("0")
+    for address in addresses:
+        child_ext = _ext_no("EN")
+        order_id = db.create_energy_order(
+            tid, product, address, price_trx, price_usdt, "balance", None,
+            child_ext, now, now, status="paid", source=source,
+            batch_id=batch_id)
+        final = _energy_fulfill(db.get_energy_order(order_id))
+        if final == "failed_paid":
+            db.adjust_balance(tid, price_usdt, "buy_refund", ref=child_ext,
+                              note="批量能量发货失败退款")
+            db.update_energy_order(order_id, "failed")
+            final, refunded = "failed", refunded + price_usdt
+        results.append({"order_id": order_id, "address": address,
+                        "status": final})
+    return results, total_usdt, refunded
+
+
+@app.post("/api/energy/batch")
+async def energy_batch_order(request: Request):
+    body = await request.json()
+    tid, username, first = _auth(request, body)
+    _energy_require_configured()
+    db.get_user(tid, username, first, _lang_of(request))
+    product = (body.get("product") or "").strip()
+    if product not in ENERGY_PRODUCT_PRICES:
+        raise HTTPException(400, "invalid_product：product 须为 transfer/65k/131k")
+    raw = body.get("addresses") or []
+    if not isinstance(raw, list):
+        raise HTTPException(400, "invalid_addresses")
+    valid, invalid, seen, dup = [], [], set(), 0
+    for a in raw:
+        a = str(a).strip()
+        if not a:
+            continue
+        if not valid_tron_address(a):
+            invalid.append(a)
+        elif a in seen:
+            dup += 1
+        else:
+            seen.add(a)
+            valid.append(a)
+    if len(valid) > BATCH_MAX_ADDRESSES:
+        raise HTTPException(400, f"too_many_addresses：每批最多 {BATCH_MAX_ADDRESSES} 个")
+    if len(valid) < 2:
+        raise HTTPException(400, "invalid_addresses：批量至少 2 个有效地址")
+    pay_method = (body.get("pay_method") or "").strip()
+    if pay_method not in ("balance", "trx"):
+        raise HTTPException(400, "pay_method 须为 balance 或 trx")
+    price_trx = ENERGY_PRODUCT_PRICES[product]
+    total_trx = (price_trx * len(valid)).quantize(Decimal("0.000001"))
+    batch_id = _ext_no("BATCH")
+    if pay_method == "balance":
+        price_usdt = _energy_price_usdt(price_trx, _trx_usdt_rate())
+        if price_usdt is None:
+            raise HTTPException(400, "rate_unavailable：暂时无法换算 USDT 价格，请改用 TRX 直付")
+        need = (price_usdt * len(valid)).quantize(Decimal("0.000001"))
+        if db.balance(tid) < need:
+            return JSONResponse(status_code=402, content={
+                "detail": "insufficient_balance", "need_usdt": dec6(need),
+                "balance": dec6(db.balance(tid))})
+        results, total_usdt, refunded = _energy_multi_balance(
+            tid, product, valid, "batch", batch_id)
+        return {"batch_id": batch_id, "status": "done", "pay_method": "balance",
+                "product": product, "count": len(valid),
+                "invalid": invalid, "duplicates": dup,
+                "price_trx_each": dec6(price_trx), "total_trx": dec6(total_trx),
+                "total_usdt": dec6(total_usdt), "refunded_usdt": dec6(refunded),
+                "results": results, "balance_after": dec6(db.balance(tid))}
+    # TRX 直付：领队子单带唯一尾数，其余共用付款
+    if not RECHARGE_TRC20_ADDRESS:
+        raise HTTPException(500, "店主未配置 TRC20 收款地址（RECHARGE_TRC20_ADDRESS）")
+    price_usdt = _energy_price_usdt(price_trx, _trx_usdt_rate())
+    now = int(time.time())
+    expires_at = now + ENERGY_ORDER_TTL_SECONDS
+    with db._lock:
+        pay_amount = _unique_tail_amount(total_trx,
+                                         db.pending_energy_pay_amounts())
+        leader_id = None
+        for i, address in enumerate(valid):
+            oid = db.create_energy_order(
+                tid, product, address, price_trx, price_usdt, "trx",
+                pay_amount if i == 0 else None, _ext_no("EN"), now,
+                expires_at, source="batch", batch_id=batch_id)
+            leader_id = leader_id or oid
+    return {"batch_id": batch_id, "order_id": leader_id, "status": "pending",
+            "pay_method": "trx", "product": product, "count": len(valid),
+            "invalid": invalid, "duplicates": dup,
+            "price_trx_each": dec6(price_trx), "total_trx": dec6(total_trx),
+            "pay_amount": dec6(pay_amount),
+            "pay_address": RECHARGE_TRC20_ADDRESS,
+            "expires_at": expires_at,
+            "expires_in_seconds": ENERGY_ORDER_TTL_SECONDS}
+
+
+@app.get("/api/energy/batch/{batch_id}")
+def energy_batch_detail(request: Request, batch_id: str):
+    tid, _, _ = _auth(request)
+    children = db.batch_energy_orders(batch_id)
+    if not children or children[0]["telegram_id"] != tid:
+        raise HTTPException(404, "batch_not_found")
+    statuses = [c["status"] for c in children]
+    if all(s == "expired" for s in statuses):
+        status = "expired"
+    elif any(s in ("pending", "paid", "processing") for s in statuses):
+        status = "processing" if any(s != "pending" for s in statuses) \
+            else "pending"
+    else:
+        status = "done"
+    return {"batch_id": batch_id, "status": status,
+            "results": [{"order_id": c["id"], "address": c["receive_address"],
+                         "status": c["status"]} for c in children]}
+
+
+_SHORTHAND_RE = re.compile(r"^([a-z][0-9]?)([0-9]{1,2})$")
+
+
+@app.post("/api/energy/shorthand")
+async def energy_shorthand(request: Request):
+    """地址簿简写：a2 = 标签 a 地址下 2 笔单笔能量（余额付）。
+    标签解析优先长标签（a12 先试 a1+2 笔，再试 a+12 笔）。
+    标签不存在返回 404 + has_book，机器人据此决定静默还是提示。"""
+    body = await request.json()
+    tid, username, first = _auth(request, body)
+    _energy_require_configured()
+    db.get_user(tid, username, first, _lang_of(request))
+    code = (body.get("code") or "").strip().lower()
+    if not _SHORTHAND_RE.match(code):
+        raise HTTPException(400, "invalid_code")
+    candidates = []
+    if len(code) >= 3 and code[1].isdigit():
+        candidates.append((code[:2], code[2:]))
+    candidates.append((code[:1], code[1:]))
+    entry = count = None
+    for label, num in candidates:
+        if not num.isdigit():
+            continue
+        found = db.address_book_by_label(tid, label)
+        if found:
+            entry, count = found, int(num)
+            break
+    if not entry:
+        return JSONResponse(status_code=404, content={
+            "detail": "label_not_found",
+            "has_book": bool(db.list_address_book(tid))})
+    if count < 1 or count > BATCH_MAX_ADDRESSES:
+        return JSONResponse(status_code=400, content={
+            "detail": "count_out_of_range", "label": entry["label"],
+            "address": entry["address"], "max": BATCH_MAX_ADDRESSES})
+    price_trx = ENERGY_PRODUCT_PRICES["transfer"]
+    price_usdt = _energy_price_usdt(price_trx, _trx_usdt_rate())
+    if price_usdt is None:
+        raise HTTPException(400, "rate_unavailable：暂时无法换算 USDT 价格")
+    need = (price_usdt * count).quantize(Decimal("0.000001"))
+    if db.balance(tid) < need:
+        return JSONResponse(status_code=402, content={
+            "detail": "insufficient_balance", "label": entry["label"],
+            "address": entry["address"], "count": count,
+            "need_usdt": dec6(need), "balance": dec6(db.balance(tid))})
+    results, total_usdt, refunded = _energy_multi_balance(
+        tid, "transfer", [entry["address"]] * count, "shorthand")
+    return {"label": entry["label"], "address": entry["address"],
+            "count": count, "results": results,
+            "total_usdt": dec6(total_usdt), "refunded_usdt": dec6(refunded),
+            "balance_after": dec6(db.balance(tid))}
+
+
+# ---- 笔数套餐接口 ----
+@app.get("/api/energy/package/info")
+def package_info(request: Request):
+    _auth(request)
+    _energy_require_configured()
+    rate = _trx_usdt_rate()
+    per_usdt = _energy_price_usdt(PACKAGE_PRICE_TRX, rate)
+    return {"price_trx_per_transfer": dec6(PACKAGE_PRICE_TRX),
+            "price_usdt_per_transfer":
+                dec6(per_usdt) if per_usdt is not None else None,
+            "sizes": list(PACKAGE_SIZES),
+            "trx_usdt_rate": dec6(rate) if rate is not None else None}
+
+
+@app.get("/api/energy/packages")
+def package_list(request: Request):
+    tid, _, _ = _auth(request)
+    return {"items": db.list_packages(tid)}
+
+
+@app.post("/api/energy/package/order")
+async def package_order(request: Request):
+    body = await request.json()
+    tid, username, first = _auth(request, body)
+    _energy_require_configured()
+    language = _lang_of(request)
+    db.get_user(tid, username, first, language)
+    address = (body.get("address") or "").strip()
+    if not valid_tron_address(address):
+        raise HTTPException(400, "invalid_address：波场地址无效（T 开头 34 位，校验和不对）")
+    try:
+        size = int(body.get("size") or 0)
+    except (TypeError, ValueError):
+        size = 0
+    if size not in PACKAGE_SIZES:
+        raise HTTPException(400, f"invalid_size：size 须为 {PACKAGE_SIZES}")
+    pay_method = (body.get("pay_method") or "").strip()
+    if pay_method not in ("balance", "trx"):
+        raise HTTPException(400, "pay_method 须为 balance 或 trx")
+    total_trx = (PACKAGE_PRICE_TRX * size).quantize(Decimal("0.000001"))
+    total_usdt = _energy_price_usdt(total_trx, _trx_usdt_rate())
+    now = int(time.time())
+    if pay_method == "balance":
+        if total_usdt is None:
+            raise HTTPException(400, "rate_unavailable：暂时无法换算 USDT 价格，请改用 TRX 直付")
+        ext_no = _ext_no("PKG")
+        new_bal = db.adjust_balance(tid, -total_usdt, "buy_reserve",
+                                    ref=ext_no,
+                                    note=f"买笔数套餐 {size} 笔预扣")
+        if new_bal is None:
+            return JSONResponse(status_code=402, content={
+                "detail": "insufficient_balance",
+                "need_usdt": dec6(total_usdt),
+                "balance": dec6(db.balance(tid))})
+        pkg = db.credit_package(tid, address, size, language, now)
+        order_id = db.create_energy_order(
+            tid, "package", address, total_trx, total_usdt, "balance", None,
+            ext_no, now, now, status="success", source="package_buy",
+            package_id=pkg["id"])
+        db.save_order(tid, ext_no, "energy", "package", address, size,
+                      total_usdt, status="success",
+                      n6_id=f"package:{pkg['id']}",
+                      raw=json.dumps({"package_id": pkg["id"], "size": size}))
+        return {"order_id": order_id, "status": "success",
+                "pay_method": "balance", "package": pkg, "size": size,
+                "total_trx": dec6(total_trx), "total_usdt": dec6(total_usdt),
+                "balance_after": dec6(db.balance(tid))}
+    if not RECHARGE_TRC20_ADDRESS:
+        raise HTTPException(500, "店主未配置 TRC20 收款地址（RECHARGE_TRC20_ADDRESS）")
+    expires_at = now + ENERGY_ORDER_TTL_SECONDS
+    with db._lock:
+        pay_amount = _unique_tail_amount(total_trx,
+                                         db.pending_energy_pay_amounts())
+        order_id = db.create_energy_order(
+            tid, "package", address, total_trx, total_usdt, "trx",
+            pay_amount, _ext_no("PKG"), now, expires_at,
+            source="package_buy")
+        # size/language 存 note，认单发货时读（见 _energy_fulfill package 分支）
+        db.DB.execute("UPDATE energy_orders SET note=? WHERE id=?",
+                      (json.dumps({"size": size, "language": language}),
+                       order_id))
+        db.DB.commit()
+    return {"order_id": order_id, "status": "pending", "pay_method": "trx",
+            "address": address, "size": size, "total_trx": dec6(total_trx),
+            "pay_amount": dec6(pay_amount),
+            "pay_address": RECHARGE_TRC20_ADDRESS,
+            "expires_at": expires_at,
+            "expires_in_seconds": ENERGY_ORDER_TTL_SECONDS}
+
+
+@app.post("/api/energy/packages/{package_id}/{action}")
+async def package_action(request: Request, package_id: int, action: str):
+    body = await request.json() if request.headers.get(
+        "content-type", "").startswith("application/json") else {}
+    tid, _, _ = _auth(request, body)
+    if action not in ("pause", "resume", "unbind"):
+        raise HTTPException(404, "unknown_action")
+    pkg = db.get_package(package_id)
+    if not pkg or pkg["telegram_id"] != tid:
+        raise HTTPException(404, "package_not_found")
+    now = int(time.time())
+    if action == "pause":
+        status = "paused"
+    elif action == "unbind":
+        status = "unbound"  # 只停补能量，remaining 保留、不退现金
+    else:  # resume
+        status = "active" if pkg["remaining"] > 0 else "exhausted"
+    updated = db.set_package_status(package_id, tid, status, now)
+    return {"package": updated}
+
+
+# ---- 笔数套餐自动补能量轮询 ----
+def _trongrid_account_energy(address: str):
+    """查地址当前可用能量（EnergyLimit-EnergyUsed，含委托）。
+    任何失败返回 None（绝不据此补能量）。"""
+    headers = {"TRON-API-KEY": TRONGRID_API_KEY} if TRONGRID_API_KEY else {}
+    try:
+        r = httpx.post(f"{TRONGRID_BASE}/wallet/getaccountresource",
+                       json={"address": address, "visible": True},
+                       headers=headers, timeout=20)
+        r.raise_for_status()
+        data = r.json()
+        limit = int(data.get("EnergyLimit") or 0)
+        used = int(data.get("EnergyUsed") or 0)
+        return max(limit - used, 0)
+    except Exception:
+        return None
+
+
+_PACKAGE_NOTIFY = {
+    "zh": {
+        "refill": "🔁 <b>套餐自动补能量</b>\n已给 <code>{address}</code> 补 1 笔能量，套餐剩余 <b>{remaining}</b> 笔。",
+        "exhausted": "🔁 <b>笔数套餐已用完</b>\n<code>{address}</code> 的套餐剩余 0 笔，自动补能量已停止。发 /package 续买。",
+    },
+    "en": {
+        "refill": "🔁 <b>Package auto-refill</b>\n1 transfer of energy added to <code>{address}</code>. Package remaining: <b>{remaining}</b>.",
+        "exhausted": "🔁 <b>Package used up</b>\nPackage for <code>{address}</code> has 0 transfers left; auto-refill stopped. Send /package to buy more.",
+    },
+    "vi": {
+        "refill": "🔁 <b>Gói tự động bù năng lượng</b>\nĐã bù 1 lần chuyển cho <code>{address}</code>. Gói còn <b>{remaining}</b> lần.",
+        "exhausted": "🔁 <b>Gói đã hết</b>\nGói cho <code>{address}</code> còn 0 lần; đã dừng tự động bù. Gửi /package để mua thêm.",
+    },
+}
+
+
+def _notify_user(tid: int, language: str, key: str, **kw):
+    """Telegram 通知（优先专用机器人 token）；失败只记日志，绝不影响补能量。"""
+    token = TRX_BOT_TOKEN or TELEGRAM_BOT_TOKEN
+    if not token or not tid:
+        return False
+    lang = language if language in _PACKAGE_NOTIFY else "en"
+    text = _PACKAGE_NOTIFY[lang][key].format(
+        **{k: html.escape(str(v)) for k, v in kw.items()})
+    try:
+        r = httpx.post(f"https://api.telegram.org/bot{token}/sendMessage",
+                       json={"chat_id": tid, "text": text,
+                             "parse_mode": "HTML"}, timeout=15)
+        return r.status_code == 200
+    except Exception as e:
+        print(f"[package-poller] notify {tid} failed: {e!r}")
+        return False
+
+
+def _package_poll_once(now: int | None = None):
+    """套餐补能量一轮（约 60 秒）：active 且 remaining>0 的绑定地址，
+    能量低于一次转账所需、冷却已过、无在途补单、未超每日上限时，
+    委托单笔能量并扣 1 笔。查能量失败绝不补。永不抛异常。"""
+    now = int(time.time()) if now is None else now
+    try:
+        if not trxx.configured:
+            return
+        cooldown = PACKAGE_REFILL_COOLDOWN_MIN * 60
+        for pkg in db.active_packages():
+            pid, address = pkg["id"], pkg["address"]
+            if pkg.get("last_refill_at") and \
+                    now - pkg["last_refill_at"] < cooldown:
+                continue
+            if db.package_inflight(pid):
+                continue
+            if db.package_refills_since(pid, now - 24 * 3600) >= \
+                    PACKAGE_MAX_REFILLS_PER_DAY:
+                print(f"[package-poller] package {pid} daily cap reached")
+                continue
+            energy = _trongrid_account_energy(address)
+            if energy is None:
+                print(f"[package-poller] package {pid} energy query failed, skip")
+                continue
+            if energy >= PACKAGE_REFILL_THRESHOLD:
+                continue
+            if not db.claim_package_refill(pid, now):
+                continue
+            price_usdt = _energy_price_usdt(PACKAGE_PRICE_TRX,
+                                            _trx_usdt_rate())
+            order_id = db.create_energy_order(
+                pkg["telegram_id"], "transfer", address, PACKAGE_PRICE_TRX,
+                price_usdt, "package", None, _ext_no("PKG"), now, now,
+                status="processing", source="package", package_id=pid)
+            print(f"[package-poller] package {pid} energy={energy} "
+                  f"refilling order {order_id}")
+            final = _energy_fulfill(db.get_energy_order(order_id))
+            if final == "failed_paid":
+                db.update_energy_order(order_id, "failed",
+                                       note="套餐补能量发货失败，未扣笔数")
+                print(f"[package-poller] package {pid} refill FAILED, "
+                      "remaining not deducted")
+                continue
+            updated = db.decrement_package(pid, now)
+            remaining = updated["remaining"] if updated else 0
+            print(f"[package-poller] package {pid} refilled, "
+                  f"remaining={remaining}")
+            if remaining <= 0:
+                _notify_user(pkg["telegram_id"], pkg.get("language"),
+                             "exhausted", address=address)
+            else:
+                _notify_user(pkg["telegram_id"], pkg.get("language"),
+                             "refill", address=address, remaining=remaining)
+    except Exception as e:  # 轮询绝不能拖垮主服务
+        print(f"[package-poller] error: {e!r}")
+
+
 # ---------- 地址簿（机器人快速下单）----------
 @app.get("/api/address-book")
 def address_book_list(request: Request):
@@ -1207,10 +1672,14 @@ def address_book_delete(request: Request, entry_id: int):
 
 
 def _trx_poller_loop():
+    cycle = 0
     while True:
         _trx_poll_once()
         _energy_poll_once()
         _flash_poll_once()
+        cycle += 1
+        if cycle % 3 == 0:  # 套餐补能量约 60 秒一轮
+            _package_poll_once()
         time.sleep(20)
 
 
