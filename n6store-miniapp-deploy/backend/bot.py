@@ -16,7 +16,7 @@ import asyncio
 import html
 import os
 import re
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_DOWN
 
 import httpx
 from telegram import (BotCommand, InlineKeyboardButton, InlineKeyboardMarkup,
@@ -104,10 +104,10 @@ I18N = {
         "energy_failed_paid": "⚠️ <b>发货失败</b>\n已收到你的付款，但发货失败。款项不会丢失，请联系客服 @eli881125 处理退款（订单号 <code>{order_id}</code>）。",
         "energy_expired": "⌛ <b>订单已过期</b>（30 分钟未收到付款）\n如需租能量请重新 /energy，<b>不要</b>再向旧订单金额转账。\n已转账但未到账？联系客服 @eli881125。",
         "energy_timeout": "⏳ 订单仍在处理中，请稍后用 /orders 查看，或联系客服 @eli881125（订单号 <code>{order_id}</code>）。",
-        "help": "❓ <b>帮助</b>\n━━━━━━━━━━━━━━\n/start 打开商店\n/trx 购买 TRX 币\n/energy 租波场能量\n/balance 查内部余额\n/orders 查最近订单\n/flash 能量闪租\n/price 价格表\n/book 地址簿\n/batch 批量下单\n/package 笔数套餐\n/help 帮助\n━━━━━━━━━━━━━━\n💰 充值：USDT-TRC20 转到 Mini App 显示的地址，提交金额+交易哈希，等管理员确认。\n🆘 客服：@eli881125",
+        "help": "❓ <b>帮助</b>\n━━━━━━━━━━━━━━\n/start 打开商店\n/trx 购买 TRX 币\n/energy 租波场能量\n/balance 查内部余额\n/orders 查最近订单\n/flash 能量闪租\n/price 价格表\n/book 地址簿\n/batch 批量下单\n/package 笔数套餐\n/exchange 闪兑 USDT 换 TRX\n/help 帮助\n━━━━━━━━━━━━━━\n💰 充值：USDT-TRC20 转到 Mini App 显示的地址，提交金额+交易哈希，等管理员确认。\n🆘 客服：@eli881125",
         # 独立 TRX/能量专用机器人（mode="trx"）文案
         "welcome_trx": "⚡️ <b>TRX Energy — 租波场能量更便宜</b>\n转 USDT-TRC20 更省，别再烧 TRX！\n\n💸 直接烧 TRX：约 6.5 TRX/次\n🔋 在这里租能量：只要 <b>2.5 TRX</b> 起 — 省 60% 以上！\n━━━━━━━━━━━━━━\n🔋 <b>能量价格表</b>\n• 单笔转账（自动给 131,000，用得少退一部分）：<b>2.5 TRX</b>\n• 65,000 能量 / 1 小时：<b>2.5 TRX</b>\n• 131,000 能量 / 1 小时：<b>4.5 TRX</b>\n📌 对方已有 USDT → 65,000 就够\n📌 对方没有 USDT → 需要 131,000\n━━━━━━━━━━━━━━\n🪙 <b>买 TRX</b>：付 USDT-TRC20，自动发 TRX，价格按实时行情。\n✅ 24/7 自动发货，能量几秒到账\n✅ 无需 KYC、不连钱包、绝不索要助记词\n✅ TRX/USDT 直付，不用先充值\n👇 选择下面的服务\n🆘 客服：@eli881125",
-        "help_trx": "❓ <b>常见问题</b>\n━━━━━━━━━━━━━━\n<b>转一次 USDT 需要多少能量？</b>\n对方已有 USDT：65,000 就够。对方没有 USDT：需要 131,000。不确定就选「单笔转账」，自动给 131,000。\n\n<b>能量租到哪个钱包？</b>\n租到你自己发送 USDT 的钱包，不是对方的。填地址时填发送方地址。\n\n<b>能量多久有效？</b>\n1 小时套餐：1 小时内用。单笔转账套餐：当天内有效，用掉后回收。\n\n<b>怎么付款？</b>\n租能量可 TRX 直付或内部余额；买 TRX 可 USDT-TRC20 直付或内部余额。直付请按含全部小数的精确金额在 30 分钟内转账，系统靠金额认单、自动发货。\n\n<b>一点 TRX 都没有怎么办？</b>\n先点「购买 TRX」用 USDT 买一点 TRX，再回来租能量。\n━━━━━━━━━━━━━━\n/start 主菜单 · /trx 买 TRX · /energy 租能量\n/balance 余额 · /orders 订单\n/flash 闪租 · /price 价格 · /book 地址簿\n/batch 批量 · /package 笔数套餐\n🆘 客服：@eli881125",
+        "help_trx": "❓ <b>常见问题</b>\n━━━━━━━━━━━━━━\n<b>转一次 USDT 需要多少能量？</b>\n对方已有 USDT：65,000 就够。对方没有 USDT：需要 131,000。不确定就选「单笔转账」，自动给 131,000。\n\n<b>能量租到哪个钱包？</b>\n租到你自己发送 USDT 的钱包，不是对方的。填地址时填发送方地址。\n\n<b>能量多久有效？</b>\n1 小时套餐：1 小时内用。单笔转账套餐：当天内有效，用掉后回收。\n\n<b>怎么付款？</b>\n租能量可 TRX 直付或内部余额；买 TRX 可 USDT-TRC20 直付或内部余额。直付请按含全部小数的精确金额在 30 分钟内转账，系统靠金额认单、自动发货。\n\n<b>一点 TRX 都没有怎么办？</b>\n先点「购买 TRX」用 USDT 买一点 TRX，再回来租能量。\n━━━━━━━━━━━━━━\n/start 主菜单 · /trx 买 TRX · /energy 租能量\n/balance 余额 · /orders 订单\n/flash 闪租 · /price 价格 · /book 地址簿\n/batch 批量 · /package 笔数套餐 · /exchange 闪兑\n🆘 客服：@eli881125",
         "btn_balance": "💰 余额",
         "btn_orders": "🧾 订单",
         "btn_help": "❓ 帮助",
@@ -179,10 +179,10 @@ I18N = {
         "energy_failed_paid": "⚠️ <b>Delivery failed</b>\nWe received your payment but delivery failed. Your funds are safe — please contact support @eli881125 for a refund (order <code>{order_id}</code>).",
         "energy_expired": "⌛ <b>Order expired</b> (no payment within 30 minutes)\nStart again with /energy and do <b>not</b> pay the old amount.\nAlready paid but nothing arrived? Contact support @eli881125.",
         "energy_timeout": "⏳ Order still processing. Check /orders later or contact support @eli881125 (order <code>{order_id}</code>).",
-        "help": "❓ <b>Help</b>\n━━━━━━━━━━━━━━\n/start open shop\n/trx buy TRX\n/energy rent TRON energy\n/balance check balance\n/orders recent orders\n/flash flash rent energy\n/price price list\n/book address book\n/batch batch order\n/package transfer package\n/help help\n━━━━━━━━━━━━━━\n💰 Top up: USDT-TRC20 to the address shown in the Mini App, submit amount + tx hash, wait for admin confirmation.\n🆘 Support: @eli881125",
+        "help": "❓ <b>Help</b>\n━━━━━━━━━━━━━━\n/start open shop\n/trx buy TRX\n/energy rent TRON energy\n/balance check balance\n/orders recent orders\n/flash flash rent energy\n/price price list\n/book address book\n/batch batch order\n/package transfer package\n/exchange flash exchange USDT to TRX\n/help help\n━━━━━━━━━━━━━━\n💰 Top up: USDT-TRC20 to the address shown in the Mini App, submit amount + tx hash, wait for admin confirmation.\n🆘 Support: @eli881125",
         # Dedicated TRX/energy bot (mode="trx") strings
         "welcome_trx": "⚡️ <b>TRX Energy — Cheap TRON Energy Rental</b>\nSend USDT-TRC20 cheaper, stop burning TRX!\n\n💸 Burning TRX directly: ~6.5 TRX per transfer\n🔋 Renting energy here: from only <b>2.5 TRX</b> — save over 60%!\n━━━━━━━━━━━━━━\n🔋 <b>ENERGY PRICE LIST</b>\n• 1 transfer (auto 131,000, partial refund if you use less): <b>2.5 TRX</b>\n• 65,000 Energy / 1 hour: <b>2.5 TRX</b>\n• 131,000 Energy / 1 hour: <b>4.5 TRX</b>\n📌 Recipient already holds USDT → 65,000 is enough\n📌 Recipient has no USDT → you need 131,000\n━━━━━━━━━━━━━━\n🪙 <b>BUY TRX</b>: pay USDT-TRC20, TRX delivered automatically, live market price.\n✅ Automatic 24/7, energy arrives in seconds\n✅ No KYC, no wallet connect, never asks for seed phrase\n✅ Pay direct with TRX/USDT, no top-up needed\n👇 Choose a service below\n🆘 Support: @eli881125",
-        "help_trx": "❓ <b>FAQ</b>\n━━━━━━━━━━━━━━\n<b>How much energy for one USDT transfer?</b>\nRecipient already holds USDT: 65,000 is enough. Recipient has no USDT: you need 131,000. Not sure? Choose \"1 transfer\" — it auto-gives 131,000.\n\n<b>Which wallet receives the energy?</b>\nYour own wallet that sends the USDT, not the recipient. Enter the sender address.\n\n<b>How long is energy valid?</b>\n1-hour packages: use within 1 hour. 1-transfer package: valid today, reclaimed after use.\n\n<b>How do I pay?</b>\nRent energy: TRX direct or internal balance. Buy TRX: USDT-TRC20 direct or internal balance. For direct payment, send the EXACT amount with all decimals within 30 minutes — we match by amount and deliver automatically.\n\n<b>I have no TRX at all?</b>\nTap \"Buy TRX\" first and buy some TRX with USDT, then come back to rent energy.\n━━━━━━━━━━━━━━\n/start main menu · /trx buy TRX · /energy rent energy\n/balance · /orders\n/flash · /price · /book address book\n/batch · /package transfer package\n🆘 Support: @eli881125",
+        "help_trx": "❓ <b>FAQ</b>\n━━━━━━━━━━━━━━\n<b>How much energy for one USDT transfer?</b>\nRecipient already holds USDT: 65,000 is enough. Recipient has no USDT: you need 131,000. Not sure? Choose \"1 transfer\" — it auto-gives 131,000.\n\n<b>Which wallet receives the energy?</b>\nYour own wallet that sends the USDT, not the recipient. Enter the sender address.\n\n<b>How long is energy valid?</b>\n1-hour packages: use within 1 hour. 1-transfer package: valid today, reclaimed after use.\n\n<b>How do I pay?</b>\nRent energy: TRX direct or internal balance. Buy TRX: USDT-TRC20 direct or internal balance. For direct payment, send the EXACT amount with all decimals within 30 minutes — we match by amount and deliver automatically.\n\n<b>I have no TRX at all?</b>\nTap \"Buy TRX\" first and buy some TRX with USDT, then come back to rent energy.\n━━━━━━━━━━━━━━\n/start main menu · /trx buy TRX · /energy rent energy\n/balance · /orders\n/flash · /price · /book address book\n/batch · /package transfer package · /exchange flash exchange\n🆘 Support: @eli881125",
         "btn_balance": "💰 Balance",
         "btn_orders": "🧾 Orders",
         "btn_help": "❓ Help",
@@ -254,10 +254,10 @@ I18N = {
         "energy_failed_paid": "⚠️ <b>Giao thất bại</b>\nĐã nhận thanh toán nhưng giao thất bại. Tiền của bạn an toàn — vui lòng liên hệ hỗ trợ @eli881125 để hoàn tiền (đơn <code>{order_id}</code>).",
         "energy_expired": "⌛ <b>Đơn đã hết hạn</b> (không thanh toán trong 30 phút)\nHãy /energy lại và <b>đừng</b> chuyển theo số tiền cũ.\nĐã chuyển mà chưa nhận được? Liên hệ hỗ trợ @eli881125.",
         "energy_timeout": "⏳ Đơn vẫn đang xử lý. Kiểm tra /orders sau hoặc liên hệ hỗ trợ @eli881125 (đơn <code>{order_id}</code>).",
-        "help": "❓ <b>Trợ giúp</b>\n━━━━━━━━━━━━━━\n/start mở cửa hàng\n/trx mua TRX\n/energy thuê năng lượng TRON\n/balance xem số dư\n/orders đơn gần đây\n/flash thuê nhanh\n/price bảng giá\n/book sổ địa chỉ\n/batch đặt hàng loạt\n/package gói lượt chuyển\n/help trợ giúp\n━━━━━━━━━━━━━━\n💰 Nạp tiền: USDT-TRC20 đến địa chỉ trong Mini App, gửi số tiền + mã giao dịch, chờ quản trị viên xác nhận.\n🆘 Hỗ trợ: @eli881125",
+        "help": "❓ <b>Trợ giúp</b>\n━━━━━━━━━━━━━━\n/start mở cửa hàng\n/trx mua TRX\n/energy thuê năng lượng TRON\n/balance xem số dư\n/orders đơn gần đây\n/flash thuê nhanh\n/price bảng giá\n/book sổ địa chỉ\n/batch đặt hàng loạt\n/package gói lượt chuyển\n/exchange đổi nhanh USDT sang TRX\n/help trợ giúp\n━━━━━━━━━━━━━━\n💰 Nạp tiền: USDT-TRC20 đến địa chỉ trong Mini App, gửi số tiền + mã giao dịch, chờ quản trị viên xác nhận.\n🆘 Hỗ trợ: @eli881125",
         # Bot TRX/năng lượng riêng (mode="trx")
         "welcome_trx": "⚡️ <b>TRX Energy — Thuê Năng Lượng Giá Rẻ</b>\nChuyển USDT-TRC20 rẻ hơn, không đốt TRX!\n\n💸 Đốt TRX trực tiếp: ~6.5 TRX/lần chuyển\n🔋 Thuê năng lượng tại đây: chỉ từ <b>2.5 TRX</b> — tiết kiệm hơn 60%!\n━━━━━━━━━━━━━━\n🔋 <b>BẢNG GIÁ NĂNG LƯỢNG</b>\n• 1 lần chuyển (tự động cấp 131.000, dùng ít hoàn một phần): <b>2.5 TRX</b>\n• 65.000 Energy / 1 giờ: <b>2.5 TRX</b>\n• 131.000 Energy / 1 giờ: <b>4.5 TRX</b>\n📌 Người nhận đã có USDT → 65.000 là đủ\n📌 Người nhận chưa có USDT → cần 131.000\n━━━━━━━━━━━━━━\n🪙 <b>MUA TRX</b>: trả USDT-TRC20, nhận TRX tự động, giá cập nhật theo thị trường.\n✅ Tự động 24/7, năng lượng về trong vài giây\n✅ Không KYC, không kết nối ví, không bao giờ hỏi seed phrase\n✅ Trả trực tiếp bằng TRX/USDT, không cần nạp trước\n👇 Chọn dịch vụ bên dưới\n🆘 Hỗ trợ: @eli881125",
-        "help_trx": "❓ <b>Câu hỏi thường gặp</b>\n━━━━━━━━━━━━━━\n<b>Chuyển 1 lần USDT cần bao nhiêu năng lượng?</b>\nNgười nhận đã có USDT: 65.000 là đủ. Người nhận chưa có USDT: cần 131.000. Không chắc thì chọn \"1 lần chuyển\" — tự động cấp 131.000.\n\n<b>Năng lượng về ví nào?</b>\nVề ví của bạn dùng để gửi USDT, không phải ví người nhận. Khi điền địa chỉ hãy điền địa chỉ ví gửi.\n\n<b>Năng lượng có hiệu lực bao lâu?</b>\nGói 1 giờ: dùng trong 1 giờ. Gói 1 lần chuyển: hiệu lực trong hôm nay, dùng xong sẽ thu hồi.\n\n<b>Thanh toán thế nào?</b>\nThuê năng lượng: trả TRX trực tiếp hoặc số dư nội bộ. Mua TRX: trả USDT-TRC20 trực tiếp hoặc số dư nội bộ. Khi trả trực tiếp, hãy chuyển ĐÚNG số tiền gồm mọi số thập phân trong 30 phút — hệ thống nhận đơn theo số tiền và giao tự động.\n\n<b>Chưa có TRX nào thì sao?</b>\nNhấn \"Mua TRX\" trước, dùng USDT mua ít TRX rồi quay lại thuê năng lượng.\n━━━━━━━━━━━━━━\n/start menu chính · /trx mua TRX · /energy thuê năng lượng\n/balance số dư · /orders đơn hàng\n/flash thuê nhanh · /price bảng giá · /book sổ địa chỉ\n/batch đặt hàng loạt · /package gói lượt chuyển\n🆘 Hỗ trợ: @eli881125",
+        "help_trx": "❓ <b>Câu hỏi thường gặp</b>\n━━━━━━━━━━━━━━\n<b>Chuyển 1 lần USDT cần bao nhiêu năng lượng?</b>\nNgười nhận đã có USDT: 65.000 là đủ. Người nhận chưa có USDT: cần 131.000. Không chắc thì chọn \"1 lần chuyển\" — tự động cấp 131.000.\n\n<b>Năng lượng về ví nào?</b>\nVề ví của bạn dùng để gửi USDT, không phải ví người nhận. Khi điền địa chỉ hãy điền địa chỉ ví gửi.\n\n<b>Năng lượng có hiệu lực bao lâu?</b>\nGói 1 giờ: dùng trong 1 giờ. Gói 1 lần chuyển: hiệu lực trong hôm nay, dùng xong sẽ thu hồi.\n\n<b>Thanh toán thế nào?</b>\nThuê năng lượng: trả TRX trực tiếp hoặc số dư nội bộ. Mua TRX: trả USDT-TRC20 trực tiếp hoặc số dư nội bộ. Khi trả trực tiếp, hãy chuyển ĐÚNG số tiền gồm mọi số thập phân trong 30 phút — hệ thống nhận đơn theo số tiền và giao tự động.\n\n<b>Chưa có TRX nào thì sao?</b>\nNhấn \"Mua TRX\" trước, dùng USDT mua ít TRX rồi quay lại thuê năng lượng.\n━━━━━━━━━━━━━━\n/start menu chính · /trx mua TRX · /energy thuê năng lượng\n/balance số dư · /orders đơn hàng\n/flash thuê nhanh · /price bảng giá · /book sổ địa chỉ\n/batch đặt hàng loạt · /package gói lượt chuyển · /exchange đổi nhanh\n🆘 Hỗ trợ: @eli881125",
         "btn_balance": "💰 Số dư",
         "btn_orders": "🧾 Đơn hàng",
         "btn_help": "❓ Hướng dẫn",
@@ -367,11 +367,18 @@ def _lang(update: Update) -> str:
     return "en"
 
 
-def _fmt(lang: str, key: str, **kw) -> str:
+class SafeHtml(str):
+    """已转义/已排版的 HTML 片段（如 t() 的返回值）：填入外层文案时不再二次转义，
+    否则复合文案里的 <b>/<code> 会变成 &lt;b&gt; 显示成乱码。"""
+
+
+def _fmt(lang: str, key: str, **kw) -> SafeHtml:
     """文案含 HTML 标签（parse_mode=HTML），所有动态值先转义再填入，
-    防止用户名/地址/错误信息里的 <>& 破坏排版或注入标签。"""
-    return I18N[lang][key].format(
-        **{k: html.escape(str(v)) for k, v in kw.items()})
+    防止用户名/地址/错误信息里的 <>& 破坏排版或注入标签；
+    SafeHtml 片段（t() 拼好的子文案）原样填入。"""
+    return SafeHtml(I18N[lang][key].format(
+        **{k: v if isinstance(v, SafeHtml) else html.escape(str(v))
+           for k, v in kw.items()}))
 
 
 def t(update: Update, key: str, **kw) -> str:
@@ -426,15 +433,17 @@ def _start_keyboard(update: Update, mode: str) -> InlineKeyboardMarkup:
              InlineKeyboardButton(t(update, "rent_energy"),
                                   callback_data="energy_start")],
             [InlineKeyboardButton(t(update, "buy_trx"), callback_data="trx_start"),
-             InlineKeyboardButton(t(update, "btn_package"),
-                                  callback_data="menu_package")],
-            [InlineKeyboardButton(t(update, "btn_price"),
+             InlineKeyboardButton(t(update, "btn_exchange"),
+                                  callback_data="menu_exchange")],
+            [InlineKeyboardButton(t(update, "btn_package"),
+                                  callback_data="menu_package"),
+             InlineKeyboardButton(t(update, "btn_price"),
                                   callback_data="menu_price"),
              InlineKeyboardButton(t(update, "btn_book"),
-                                  callback_data="menu_book"),
-             InlineKeyboardButton(t(update, "btn_balance"),
-                                  callback_data="menu_balance")],
-            [InlineKeyboardButton(t(update, "btn_orders"),
+                                  callback_data="menu_book")],
+            [InlineKeyboardButton(t(update, "btn_balance"),
+                                  callback_data="menu_balance"),
+             InlineKeyboardButton(t(update, "btn_orders"),
                                   callback_data="menu_orders"),
              InlineKeyboardButton(t(update, "btn_help"),
                                   callback_data="menu_help")],
@@ -1019,6 +1028,103 @@ async def price_page(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         rate_part=rate_part))
 
 
+def _fmt_amount(s, places: str = "0.01") -> str:
+    """金额展示：向下取整到指定位（与后端发币量口径一致，绝不夸大）后去尾零。"""
+    try:
+        d = Decimal(str(s)).quantize(Decimal(places), rounding=ROUND_DOWN)
+    except (InvalidOperation, ValueError):
+        return str(s)
+    return _trim_price(format(d, "f"))
+
+
+async def exchange_page(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    """闪兑页：实时汇率/手续费/示例/专用地址（走后端 info，机器人不写死）。"""
+    if update.callback_query:
+        await update.callback_query.answer()
+    try:
+        status, data = await _api(update, "GET", "/api/flash-exchange/info")
+    except Exception as e:
+        await update.effective_message.reply_text(
+            t(update, "query_failed", error=str(e)))
+        return
+    if status != 200:
+        await update.effective_message.reply_text(
+            t(update, "query_failed", error=_err_text(data)))
+        return
+    if not data.get("enabled"):
+        await update.effective_message.reply_text(t(update, "exchange_disabled"))
+        return
+    fee = _trim_price(data.get("fee_pct", "8"))
+    min_usdt = _trim_price(data.get("min_usdt", "10"))
+    max_usdt = _trim_price(data.get("max_usdt", "5000"))
+    if not data.get("rate"):
+        await update.effective_message.reply_text(t(
+            update, "exchange_page_no_rate", fee=fee, min=min_usdt,
+            max=max_usdt, address=data.get("address", "")))
+        return
+    examples = SafeHtml("\n".join(
+        t(update, "exchange_example_line",
+          usdt=_trim_price(ex["usdt"]), trx=_fmt_amount(ex["trx"]))
+        for ex in data.get("examples", [])))
+    await update.effective_message.reply_text(t(
+        update, "exchange_page", rate=_trim_price(data["rate"]), fee=fee,
+        per_usdt=_fmt_amount(data.get("per_usdt_trx", "0"), "0.0001"),
+        examples=examples, address=data.get("address", ""),
+        min=min_usdt, max=max_usdt))
+
+
+_NUMBER_RE = re.compile(r"^\d{1,6}(\.\d{1,6})?$")
+
+
+def parse_estimate_number(text: str):
+    """纯数字消息 -> Decimal（1-100000）；非数字/超范围返回 None（不回复）。"""
+    text = (text or "").strip()
+    if not _NUMBER_RE.match(text):
+        return None
+    try:
+        value = Decimal(text)
+    except InvalidOperation:
+        return None
+    return value if Decimal(1) <= value <= Decimal(100000) else None
+
+
+async def _estimate(update: Update, amount: Decimal):
+    """数字估算器：发一个数字估算闪兑能换多少 TRX（后端同一公式）。"""
+    try:
+        status, data = await _api(
+            update, "GET", f"/api/flash-exchange/estimate?amount={amount}")
+    except Exception as e:
+        await update.message.reply_text(t(update, "query_failed", error=str(e)))
+        return
+    if status != 200:
+        await update.message.reply_text(
+            t(update, "query_failed", error=_err_text(data)))
+        return
+    if not data.get("trx"):
+        await update.message.reply_text(t(update, "estimate_rate_unavailable"))
+        return
+    notes = []
+    if data.get("below_min"):
+        notes.append(t(update, "estimate_below_min",
+                       min=_trim_price(data.get("min_usdt", "10"))))
+    if data.get("above_max"):
+        notes.append(t(update, "estimate_above_max",
+                       max=_trim_price(data.get("max_usdt", "5000"))))
+    if data.get("enabled"):
+        notes.append(t(update, "estimate_howto",
+                       address=data.get("address", "")))
+    else:
+        notes.append(t(update, "estimate_disabled_note"))
+    trx = Decimal(data["trx"])
+    await update.message.reply_text(t(
+        update, "estimate_result",
+        usdt=_trim_price(data["usdt"]),
+        trx=_fmt_amount(trx, "0.01" if trx >= 10 else "0.0001"),
+        rate=_trim_price(data["rate"]),
+        fee=_trim_price(data.get("fee_pct", "8")),
+        note_part=SafeHtml("".join(notes))))
+
+
 async def _book_items(update: Update):
     status, data = await _api(update, "GET", "/api/address-book")
     if status != 200:
@@ -1251,6 +1357,10 @@ async def address_message(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
             t(update, "addr_action", address=text), reply_markup=kb)
     elif _ADDR_LIKE_RE.match(text):
         await update.message.reply_text(t(update, "addr_invalid"))
+    else:
+        amount = parse_estimate_number(text)
+        if amount is not None:  # 纯数字 = 闪兑估算（简写/地址/批量已先匹配）
+            await _estimate(update, amount)
 
 
 
@@ -1410,6 +1520,48 @@ I18N["vi"].update({
 })
 
 
+# ---------- 闪兑 USDT->TRX 文案 ----------
+I18N["zh"].update({
+    "btn_exchange": "💱 闪兑 TRX",
+    "exchange_page": "💱 <b>闪兑 · USDT 换 TRX</b>\n━━━━━━━━━━━━━━\n实时参考价：1 TRX ≈ <b>{rate} U</b>\n手续费：<b>{fee}%</b>\n扣完手续费：1 U ≈ <b>{per_usdt} TRX</b>\n\n{examples}\n━━━━━━━━━━━━━━\n把 USDT（TRC20）转到下面的地址，TRX 会自动打回你的转出地址：\n<code>{address}</code>\n最低 <b>{min} U</b>，单笔最高 <b>{max} U</b>\n\n⚠️ 请用自己的钱包转，<b>不要从交易所直接提币</b>（TRX 会回到交易所的地址）。\n⚠️ 以上是按实时汇率的估算，实际到账以转账确认时为准。闪兑不走店铺余额。\n\n💡 直接发一个数字（比如 88），我帮你估算能换多少 TRX。",
+    "exchange_page_no_rate": "💱 <b>闪兑 · USDT 换 TRX</b>\n━━━━━━━━━━━━━━\n⚠️ 暂时拿不到实时汇率，价格稍后更新，请过几分钟再看。\n手续费：<b>{fee}%</b>，最低 <b>{min} U</b>，单笔最高 <b>{max} U</b>\n\n闪兑地址（点按复制）：\n<code>{address}</code>\n⚠️ 请用自己的钱包转，<b>不要从交易所直接提币</b>（TRX 会回到交易所的地址）。\n⚠️ 实际到账按转账确认时的汇率计算。闪兑不走店铺余额。\n🆘 客服：@eli881125",
+    "exchange_example_line": "转 {usdt} U ≈ <b>{trx} TRX</b>",
+    "exchange_disabled": "💱 <b>闪兑即将上线</b>，敬请期待！\n先用 /trx 买 TRX 也可以。\n🆘 客服：@eli881125",
+    "estimate_result": "💱 <b>闪兑估算</b>\n━━━━━━━━━━━━━━\n<b>{usdt} USDT</b> ≈ <b>{trx} TRX</b>\n（汇率 1 TRX ≈ {rate} U，手续费 {fee}%）{note_part}",
+    "estimate_below_min": "\n⚠️ 闪兑最低 <b>{min} U</b>，低于最低额不会自动发货，请转够最低额。",
+    "estimate_above_max": "\n⚠️ 单笔最高 <b>{max} U</b>，超过请分几笔转。",
+    "estimate_howto": "\n━━━━━━━━━━━━━━\n把 USDT（TRC20）转到闪兑地址，TRX 自动打回转出地址：\n<code>{address}</code>\n⚠️ 请用自己的钱包转，不要从交易所提币。",
+    "estimate_disabled_note": "\n💱 闪兑即将上线，先用 /trx 买 TRX。",
+    "estimate_rate_unavailable": "💱 暂时拿不到实时汇率，估算不了，请稍后再发数字试试。",
+})
+I18N["en"].update({
+    "btn_exchange": "💱 Flash Exchange",
+    "exchange_page": "💱 <b>Flash Exchange · USDT to TRX</b>\n━━━━━━━━━━━━━━\nLive reference rate: 1 TRX ≈ <b>{rate} USDT</b>\nFee: <b>{fee}%</b>\nAfter fee: 1 USDT ≈ <b>{per_usdt} TRX</b>\n\n{examples}\n━━━━━━━━━━━━━━\nSend USDT (TRC20) to the address below and TRX is sent back to your sending address automatically:\n<code>{address}</code>\nMinimum <b>{min} USDT</b>, maximum <b>{max} USDT</b> per transfer\n\n⚠️ Send from your OWN wallet, <b>NOT directly from an exchange</b> (TRX would go back to the exchange address).\n⚠️ Estimates use the live rate; the actual amount is based on the rate when your transfer confirms. Flash exchange does not use store balance.\n\n💡 Send me a number (e.g. 88) and I will estimate how much TRX you get.",
+    "exchange_page_no_rate": "💱 <b>Flash Exchange · USDT to TRX</b>\n━━━━━━━━━━━━━━\n⚠️ Live rate is temporarily unavailable — please check again in a few minutes.\nFee: <b>{fee}%</b>, minimum <b>{min} USDT</b>, maximum <b>{max} USDT</b> per transfer\n\nFlash exchange address (tap to copy):\n<code>{address}</code>\n⚠️ Send from your OWN wallet, <b>NOT directly from an exchange</b> (TRX would go back to the exchange address).\n⚠️ Actual amount uses the rate when your transfer confirms. Flash exchange does not use store balance.\n🆘 Support: @eli881125",
+    "exchange_example_line": "Send {usdt} USDT ≈ <b>{trx} TRX</b>",
+    "exchange_disabled": "💱 <b>Flash exchange is coming soon!</b>\nMeanwhile you can buy TRX with /trx.\n🆘 Support: @eli881125",
+    "estimate_result": "💱 <b>Flash exchange estimate</b>\n━━━━━━━━━━━━━━\n<b>{usdt} USDT</b> ≈ <b>{trx} TRX</b>\n(rate 1 TRX ≈ {rate} USDT, fee {fee}%){note_part}",
+    "estimate_below_min": "\n⚠️ Minimum is <b>{min} USDT</b> — below that it will not be exchanged automatically. Please send at least the minimum.",
+    "estimate_above_max": "\n⚠️ Maximum is <b>{max} USDT</b> per transfer — please split larger amounts.",
+    "estimate_howto": "\n━━━━━━━━━━━━━━\nSend USDT (TRC20) to the flash exchange address and TRX comes back to your sending address automatically:\n<code>{address}</code>\n⚠️ Send from your own wallet, not from an exchange.",
+    "estimate_disabled_note": "\n💱 Flash exchange is coming soon — buy TRX with /trx meanwhile.",
+    "estimate_rate_unavailable": "💱 Live rate is temporarily unavailable, cannot estimate right now. Please send the number again later.",
+})
+I18N["vi"].update({
+    "btn_exchange": "💱 Đổi nhanh TRX",
+    "exchange_page": "💱 <b>Đổi nhanh · USDT sang TRX</b>\n━━━━━━━━━━━━━━\nTỷ giá tham khảo trực tiếp: 1 TRX ≈ <b>{rate} USDT</b>\nPhí: <b>{fee}%</b>\nSau phí: 1 USDT ≈ <b>{per_usdt} TRX</b>\n\n{examples}\n━━━━━━━━━━━━━━\nChuyển USDT (TRC20) đến địa chỉ bên dưới, TRX sẽ tự động gửi về địa chỉ ví bạn đã chuyển:\n<code>{address}</code>\nTối thiểu <b>{min} USDT</b>, tối đa <b>{max} USDT</b> mỗi lần\n\n⚠️ Hãy chuyển từ ví của CHÍNH BẠN, <b>KHÔNG rút trực tiếp từ sàn</b> (TRX sẽ về địa chỉ của sàn).\n⚠️ Số trên là ước tính theo tỷ giá trực tiếp; số thực nhận tính theo tỷ giá khi giao dịch xác nhận. Đổi nhanh không qua số dư cửa hàng.\n\n💡 Gửi cho tôi một con số (ví dụ 88), tôi sẽ ước tính bạn nhận được bao nhiêu TRX.",
+    "exchange_page_no_rate": "💱 <b>Đổi nhanh · USDT sang TRX</b>\n━━━━━━━━━━━━━━\n⚠️ Tạm thời chưa lấy được tỷ giá trực tiếp — vui lòng xem lại sau vài phút.\nPhí: <b>{fee}%</b>, tối thiểu <b>{min} USDT</b>, tối đa <b>{max} USDT</b> mỗi lần\n\nĐịa chỉ đổi nhanh (nhấn để copy):\n<code>{address}</code>\n⚠️ Hãy chuyển từ ví của CHÍNH BẠN, <b>KHÔNG rút trực tiếp từ sàn</b> (TRX sẽ về địa chỉ của sàn).\n⚠️ Số thực nhận tính theo tỷ giá khi giao dịch xác nhận. Đổi nhanh không qua số dư cửa hàng.\n🆘 Hỗ trợ: @eli881125",
+    "exchange_example_line": "Chuyển {usdt} USDT ≈ <b>{trx} TRX</b>",
+    "exchange_disabled": "💱 <b>Đổi nhanh sắp ra mắt!</b>\nTrong lúc chờ, bạn có thể mua TRX bằng /trx.\n🆘 Hỗ trợ: @eli881125",
+    "estimate_result": "💱 <b>Ước tính đổi nhanh</b>\n━━━━━━━━━━━━━━\n<b>{usdt} USDT</b> ≈ <b>{trx} TRX</b>\n(tỷ giá 1 TRX ≈ {rate} USDT, phí {fee}%){note_part}",
+    "estimate_below_min": "\n⚠️ Tối thiểu <b>{min} USDT</b> — dưới mức này sẽ không tự động đổi. Vui lòng chuyển đủ mức tối thiểu.",
+    "estimate_above_max": "\n⚠️ Tối đa <b>{max} USDT</b> mỗi lần — số lớn hơn hãy chia nhỏ ra chuyển.",
+    "estimate_howto": "\n━━━━━━━━━━━━━━\nChuyển USDT (TRC20) đến địa chỉ đổi nhanh, TRX sẽ tự động về địa chỉ ví bạn đã chuyển:\n<code>{address}</code>\n⚠️ Hãy chuyển từ ví của bạn, không phải từ sàn.",
+    "estimate_disabled_note": "\n💱 Đổi nhanh sắp ra mắt — trong lúc chờ hãy mua TRX bằng /trx.",
+    "estimate_rate_unavailable": "💱 Tạm thời chưa lấy được tỷ giá trực tiếp, chưa ước tính được. Vui lòng gửi lại con số sau nhé.",
+})
+
+
 # ---------- Batch 2：批量下单 / 简写 / 笔数套餐 ----------
 BATCH_MAX = 20
 _SHORTHAND_RE = re.compile(r"^([a-z][0-9]?)([0-9]{1,2})$")
@@ -1443,7 +1595,7 @@ def _batch_result_text(update: Update, results: list, refunded_part: str = ""):
         lines.append(f"{'✅' if good else '❌'} <code>{esc(_short_addr(r['address']))}</code>"
                      f"｜{esc(r['status'])}")
     return t(update, "batch_result", ok=ok, count=len(results),
-             lines="\n".join(lines), refunded_part=refunded_part)
+             lines=SafeHtml("\n".join(lines)), refunded_part=refunded_part)
 
 
 async def batch_help(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
@@ -1556,7 +1708,8 @@ async def _watch_batch(update: Update, ctx: ContextTypes.DEFAULT_TYPE,
         elif st == "done":
             results = data.get("results", [])
             failed_paid = any(r["status"] == "failed_paid" for r in results)
-            part = (I18N[lang]["batch_failed_paid_part"] if failed_paid else "")
+            part = (SafeHtml(I18N[lang]["batch_failed_paid_part"])
+                    if failed_paid else "")
             await ctx.bot.send_message(
                 chat_id, _batch_result_text(update, results, part))
             return
@@ -1970,23 +2123,25 @@ COMMANDS = {
                ("orders", "My orders"), ("flash", "Flash rent energy"),
                ("price", "Price list"), ("book", "Address book"),
                ("batch", "Batch order"), ("package", "Transfer package"),
-               ("help", "Help")],
+               ("exchange", "Flash exchange USDT to TRX"), ("help", "Help")],
         "en": [("start", "Open store"), ("trx", "Buy TRX"),
                ("energy", "Rent TRON energy"), ("balance", "My balance"),
                ("orders", "My orders"), ("flash", "Flash rent energy"),
                ("price", "Price list"), ("book", "Address book"),
                ("batch", "Batch order"), ("package", "Transfer package"),
-               ("help", "Help")],
+               ("exchange", "Flash exchange USDT to TRX"), ("help", "Help")],
         "zh": [("start", "打开商店"), ("trx", "购买 TRX"),
                ("energy", "租波场能量"), ("balance", "查我的余额"),
                ("orders", "查我的订单"), ("flash", "能量闪租"),
                ("price", "价格表"), ("book", "地址簿"), ("batch", "批量下单"),
-               ("package", "笔数套餐"), ("help", "帮助")],
+               ("package", "笔数套餐"), ("exchange", "闪兑 USDT 换 TRX"),
+               ("help", "帮助")],
         "vi": [("start", "Mở cửa hàng"), ("trx", "Mua TRX"),
                ("energy", "Thuê năng lượng TRON"), ("balance", "Số dư của tôi"),
                ("orders", "Đơn hàng của tôi"), ("flash", "Thuê nhanh"),
                ("price", "Bảng giá"), ("book", "Sổ địa chỉ"),
                ("batch", "Đặt hàng loạt"), ("package", "Gói lượt chuyển"),
+               ("exchange", "Đổi nhanh USDT sang TRX"),
                ("help", "Trợ giúp")],
     },
     "trx": {
@@ -1995,23 +2150,25 @@ COMMANDS = {
                ("orders", "My orders"), ("flash", "Flash rent energy"),
                ("price", "Price list"), ("book", "Address book"),
                ("batch", "Batch order"), ("package", "Transfer package"),
-               ("help", "Help")],
+               ("exchange", "Flash exchange USDT to TRX"), ("help", "Help")],
         "en": [("start", "Start / main menu"), ("trx", "Buy TRX"),
                ("energy", "Rent TRON energy"), ("balance", "My balance"),
                ("orders", "My orders"), ("flash", "Flash rent energy"),
                ("price", "Price list"), ("book", "Address book"),
                ("batch", "Batch order"), ("package", "Transfer package"),
-               ("help", "Help")],
+               ("exchange", "Flash exchange USDT to TRX"), ("help", "Help")],
         "zh": [("start", "开始 / 主菜单"), ("trx", "购买 TRX"),
                ("energy", "租波场能量"), ("balance", "查我的余额"),
                ("orders", "查我的订单"), ("flash", "能量闪租"),
                ("price", "价格表"), ("book", "地址簿"), ("batch", "批量下单"),
-               ("package", "笔数套餐"), ("help", "帮助")],
+               ("package", "笔数套餐"), ("exchange", "闪兑 USDT 换 TRX"),
+               ("help", "帮助")],
         "vi": [("start", "Bắt đầu / Menu chính"), ("trx", "Mua TRX"),
                ("energy", "Thuê năng lượng TRON"), ("balance", "Số dư của tôi"),
                ("orders", "Đơn hàng của tôi"), ("flash", "Thuê nhanh"),
                ("price", "Bảng giá"), ("book", "Sổ địa chỉ"),
                ("batch", "Đặt hàng loạt"), ("package", "Gói lượt chuyển"),
+               ("exchange", "Đổi nhanh USDT sang TRX"),
                ("help", "Trợ giúp")],
     },
 }
@@ -2141,10 +2298,13 @@ def build_application(token: str, mode: str = "store") -> Application:
     app.add_handler(CallbackQueryHandler(batch_cancel,
                                          pattern="^batch_cancel$"))
     app.add_handler(CommandHandler("flash", flash_page))
+    app.add_handler(CommandHandler("exchange", exchange_page))
     app.add_handler(CommandHandler("price", price_page))
     app.add_handler(CommandHandler("book", book_list))
     # 菜单/地址簿/发地址动作回调（两模式都注册；商店键盘不变，靠命令进入）
     app.add_handler(CallbackQueryHandler(flash_page, pattern="^menu_flash$"))
+    app.add_handler(CallbackQueryHandler(exchange_page,
+                                         pattern="^menu_exchange$"))
     app.add_handler(CallbackQueryHandler(price_page, pattern="^menu_price$"))
     app.add_handler(CallbackQueryHandler(book_list, pattern="^menu_book$"))
     app.add_handler(CallbackQueryHandler(book_open, pattern=r"^book_open_\d+$"))

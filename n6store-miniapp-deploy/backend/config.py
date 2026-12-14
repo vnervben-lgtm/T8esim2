@@ -97,3 +97,20 @@ def _int_env(name: str, default: int) -> int:
 
 PACKAGE_REFILL_COOLDOWN_MIN = _int_env("PACKAGE_REFILL_COOLDOWN_MIN", 10)
 PACKAGE_MAX_REFILLS_PER_DAY = _int_env("PACKAGE_MAX_REFILLS_PER_DAY", 50)
+
+
+def _fee_pct(name: str, default: str) -> Decimal:
+    v = _markup_pct(name, default)
+    return v if v < 100 else Decimal(default)
+
+
+# 闪兑 USDT->TRX（竞品同款）：客户把 USDT-TRC20 转到专用闪兑地址，后台轮询
+# TronGrid 认单，按实时汇率扣手续费后经 N6 gas 把 TRX 自动打回转出地址。
+# FLASH_EXCHANGE_ADDRESS 必须用专用钱包（不要与 RECHARGE_TRC20_ADDRESS 共用，
+# 否则充值/直付/闪兑三路认单互相干扰）；留空 = 闪兑未启用（机器人显示即将上线）。
+# 手续费默认 8%：N6 gas 成本含 4% 手续费（成本=币量*汇率*1.04），
+# 闪兑发币量=USDT/汇率*(1-费率)，费率须明显高于 4% 才有利润，勿调到 4% 以下。
+FLASH_EXCHANGE_ADDRESS = env("FLASH_EXCHANGE_ADDRESS", "")
+FLASH_EXCHANGE_FEE_PCT = _fee_pct("FLASH_EXCHANGE_FEE_PCT", "8")
+FLASH_EXCHANGE_MIN_USDT = _decimal_env("FLASH_EXCHANGE_MIN_USDT", "10")
+FLASH_EXCHANGE_MAX_USDT = _decimal_env("FLASH_EXCHANGE_MAX_USDT", "5000")

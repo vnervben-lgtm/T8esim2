@@ -14,7 +14,8 @@ import threading
 import time
 import uuid
 from datetime import datetime, timezone
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import (Decimal, InvalidOperation, ROUND_CEILING, ROUND_DOWN,
+                     ROUND_HALF_UP)
 
 import httpx
 from fastapi import FastAPI, Header, HTTPException, Request
@@ -25,6 +26,8 @@ from . import db
 from .auth import get_user_from_request
 from .config import (ADMIN_IDS, ALLOW_DEV_AUTH, ENERGY_PRICE_131K_TRX,
                      ENERGY_PRICE_65K_TRX, ENERGY_PRICE_TRANSFER_TRX,
+                     FLASH_EXCHANGE_ADDRESS, FLASH_EXCHANGE_FEE_PCT,
+                     FLASH_EXCHANGE_MAX_USDT, FLASH_EXCHANGE_MIN_USDT,
                      FLASH_RENT_ENABLED, FLASH_TIER1_TRX, FLASH_TIER2_TRX,
                      MARKUP_PCT, MINI_APP_URL, N6_API_KEY,
                      PACKAGE_MAX_REFILLS_PER_DAY, PACKAGE_PRICE_TRX,
@@ -227,7 +230,8 @@ def health():
             "recharge_address_set": bool(RECHARGE_TRC20_ADDRESS),
             "energy_configured": trxx.configured,
             "flash_rent_enabled": bool(FLASH_RENT_ENABLED and trxx.configured
-                                       and RECHARGE_TRC20_ADDRESS)}
+                                       and RECHARGE_TRC20_ADDRESS),
+            "flash_exchange_enabled": bool(FLASH_EXCHANGE_ADDRESS)}
 
 
 @app.get("/api/products")
@@ -682,11 +686,12 @@ def trx_order_detail(request: Request, order_id: int):
 
 
 # ---- TRX 直付认单轮询（TronGrid）----
-def _trongrid_transfers():
-    """拉收款地址最近 50 笔 USDT-TRC20 入账。"""
+def _trongrid_transfers(address: str | None = None):
+    """拉指定地址（缺省收款地址）最近 50 笔 USDT-TRC20 入账。"""
+    address = address or RECHARGE_TRC20_ADDRESS
     headers = {"TRON-API-KEY": TRONGRID_API_KEY} if TRONGRID_API_KEY else {}
     r = httpx.get(
-        f"{TRONGRID_BASE}/v1/accounts/{RECHARGE_TRC20_ADDRESS}/transactions/trc20",
+        f"{TRONGRID_BASE}/v1/accounts/{address}/transactions/trc20",
         params={"only_to": "true", "limit": 50,
                 "contract_address": USDT_TRC20_CONTRACT},
         headers=headers, timeout=20)
@@ -1217,6 +1222,218 @@ def _flash_poll_once(now: int | None = None):
 
 
 
+# ---- 闪兑 USDT->TRX（转账认单：USDT 进专用地址，TRX 自动打回转出地址）----
+# 发币量 = USDT / 汇率 * (1 - 手续费%)，Decimal 向下取整 6 位（绝不多发）。
+# 供货 N6 gas 成本 = 币量*汇率*1.04（4% 手续费），默认闪兑费 8% 保证利润为正。
+# 汇率拿不到绝不发货：pending 等下一轮，超过 30 分钟仍无汇率置 failed_paid 人工处理。
+FLASH_EXCHANGE_RATE_WAIT_SECONDS = 30 * 60
+FLASH_EXCHANGE_EXAMPLES = (10, 50, 100, 500)
+
+
+def _flash_exchange_enabled() -> bool:
+    return bool(FLASH_EXCHANGE_ADDRESS)
+
+
+def _flash_exchange_trx(usdt_amount: Decimal, rate: Decimal,
+                        fee_pct: Decimal | None = None) -> Decimal:
+    fee = FLASH_EXCHANGE_FEE_PCT if fee_pct is None else fee_pct
+    return (usdt_amount / rate * (Decimal(1) - fee / Decimal(100))).quantize(
+        Decimal("0.000001"), rounding=ROUND_DOWN)
+
+
+def _split_trx_amount(total: Decimal) -> list:
+    """拆成 N6 单笔上限（1600 TRX）内的子单：等分避免余数 <1 TRX 的碎单，
+    子单之和与 total 精确相等，每单 1-1600。"""
+    if total <= TRX_MAX_AMOUNT:
+        return [total]
+    n = int((total / TRX_MAX_AMOUNT).to_integral_value(rounding=ROUND_CEILING))
+    chunk = (total / n).quantize(Decimal("0.000001"), rounding=ROUND_DOWN)
+    chunks = [chunk] * (n - 1)
+    chunks.append(total - chunk * (n - 1))
+    return chunks
+
+
+@app.get("/api/flash-exchange/info")
+def flash_exchange_info(request: Request):
+    _auth(request)
+    rate = _trx_usdt_rate()
+    examples = []
+    if rate is not None:
+        for usdt in FLASH_EXCHANGE_EXAMPLES:
+            if FLASH_EXCHANGE_MIN_USDT <= usdt <= FLASH_EXCHANGE_MAX_USDT:
+                examples.append({
+                    "usdt": dec6(usdt),
+                    "trx": dec6(_flash_exchange_trx(Decimal(usdt), rate))})
+    return {"enabled": _flash_exchange_enabled(),
+            "address": FLASH_EXCHANGE_ADDRESS,
+            "fee_pct": dec6(FLASH_EXCHANGE_FEE_PCT),
+            "min_usdt": dec6(FLASH_EXCHANGE_MIN_USDT),
+            "max_usdt": dec6(FLASH_EXCHANGE_MAX_USDT),
+            "rate": dec6(rate) if rate is not None else None,
+            "per_usdt_trx": (dec6(_flash_exchange_trx(Decimal(1), rate))
+                             if rate is not None else None),
+            "examples": examples}
+
+
+@app.get("/api/flash-exchange/estimate")
+def flash_exchange_estimate(request: Request, amount: str = ""):
+    """数字估算器：发一个数字估算能换多少 TRX（与实际发货同一公式）。"""
+    _auth(request)
+    try:
+        usdt = Decimal(str(amount))
+    except (InvalidOperation, ValueError):
+        raise HTTPException(400, "invalid_amount")
+    if not usdt.is_finite() or usdt <= 0 or usdt > 100000:
+        raise HTTPException(400, "invalid_amount")
+    rate = _trx_usdt_rate()
+    return {"enabled": _flash_exchange_enabled(),
+            "address": FLASH_EXCHANGE_ADDRESS,
+            "usdt": dec6(usdt),
+            "trx": (dec6(_flash_exchange_trx(usdt, rate))
+                    if rate is not None else None),
+            "rate": dec6(rate) if rate is not None else None,
+            "fee_pct": dec6(FLASH_EXCHANGE_FEE_PCT),
+            "min_usdt": dec6(FLASH_EXCHANGE_MIN_USDT),
+            "max_usdt": dec6(FLASH_EXCHANGE_MAX_USDT),
+            "below_min": usdt < FLASH_EXCHANGE_MIN_USDT,
+            "above_max": usdt > FLASH_EXCHANGE_MAX_USDT}
+
+
+def _flash_exchange_fail(row: dict, note: str):
+    db.update_flash_exchange(row["tx_hash"], "failed_paid", note=note)
+    print(f"[flash-exchange] tx={row['tx_hash']} sender={row['sender']} "
+          f"usdt={row['usdt_amount']} FAILED_PAID: {note} — 需人工处理")
+
+
+def _flash_exchange_advance(row: dict, now: int):
+    """推进一笔已认单闪兑：等汇率 -> 算发币量 -> 拆单经 N6 发货 -> 汇总状态。
+    幂等：子单 external_order_no 由 tx_hash 确定性生成，已下子单不重下，
+    崩溃/重启后可安全续跑，绝不重复发币。"""
+    tx_hash, sender = row["tx_hash"], row["sender"]
+    usdt = Decimal(row["usdt_amount"])
+    if row["status"] == "pending":
+        rate = _trx_usdt_rate()  # 缓存 60 秒内或刚拉取，拿不到返回 None
+        if rate is None:
+            if now - row["created_at"] > FLASH_EXCHANGE_RATE_WAIT_SECONDS:
+                _flash_exchange_fail(row, "汇率不可用超过 30 分钟，未发货")
+            return  # 无新鲜汇率绝不发货，下一轮重试
+        trx_total = _flash_exchange_trx(usdt, rate)
+        if trx_total < TRX_MIN_AMOUNT:
+            db.update_flash_exchange(tx_hash, "processing", rate=rate,
+                                     fee_pct=FLASH_EXCHANGE_FEE_PCT,
+                                     trx_amount=trx_total)
+            _flash_exchange_fail(row, f"应发 {trx_total} TRX 低于 N6 最低 1 TRX")
+            return
+        db.update_flash_exchange(tx_hash, "processing", rate=rate,
+                                 fee_pct=FLASH_EXCHANGE_FEE_PCT,
+                                 trx_amount=trx_total)
+        row = db.get_flash_exchange(tx_hash)
+    trx_total = Decimal(row["trx_amount"])
+    chunks = _split_trx_amount(trx_total)
+    children, leader_id, shares_done = [], None, Decimal("0")
+    for i, chunk in enumerate(chunks):
+        ext_no = f"FX-{tx_hash[:16]}-{i}"
+        share = (usdt - shares_done if i == len(chunks) - 1 else
+                 (usdt * chunk / trx_total).quantize(
+                     Decimal("0.000001"), rounding=ROUND_HALF_UP))
+        shares_done += share
+        child = db.get_trx_order_by_ext(ext_no)
+        if child is None:
+            order_id = db.create_flash_trx_order(chunk, sender, share,
+                                                 tx_hash, ext_no, now)
+            if leader_id is None:
+                leader_id = order_id
+                db.update_flash_exchange(tx_hash, "processing",
+                                         order_id=order_id)
+            try:
+                _, _, quoted_total = _trx_quote(chunk, sender)
+                status, n6_id, result = _trx_create_n6_order(
+                    chunk, sender, quoted_total, ext_no)
+            except HTTPException as e:
+                db.update_trx_order(order_id, "failed_paid",
+                                    note=f"闪兑发货报价失败：{e.detail}")
+                _flash_exchange_fail(row, f"子单 {i} 报价失败：{e.detail}")
+                return
+            except N6Error as e:
+                db.update_trx_order(order_id, "failed_paid",
+                                    note=f"闪兑 N6 下单失败：{e.code} {e.message}")
+                _flash_exchange_fail(row, f"子单 {i} N6 下单失败：{e.code}")
+                return
+            if status in ("failed", "refunded"):
+                db.update_trx_order(order_id, "failed_paid", n6_id=n6_id,
+                                    note=f"闪兑 N6 订单 {status}，需人工退款")
+                _flash_exchange_fail(row, f"子单 {i} N6 订单 {status}")
+                return
+            final = ("success" if status in ("success", "partial_success")
+                     else "processing")
+            db.update_trx_order(order_id, final, n6_id=n6_id,
+                                note="partial_success"
+                                if status == "partial_success" else "")
+            db.save_order(0, ext_no, "gas", "flash_exchange", sender, None,
+                          share, status=status, n6_id=n6_id,
+                          raw=json.dumps(result, ensure_ascii=False))
+            child = db.get_trx_order(order_id)
+        children.append(child)
+    if any(c["status"] == "failed_paid" for c in children):
+        _flash_exchange_fail(row, "子单发货失败，需人工退款/补发")
+    elif all(c["status"] == "success" for c in children):
+        db.update_flash_exchange(tx_hash, "success",
+                                 order_id=children[0]["id"])
+        print(f"[flash-exchange] tx={tx_hash} {usdt} USDT -> "
+              f"{trx_total} TRX to {sender} done ({len(chunks)} 单）")
+    # 否则仍有 processing 子单：trx 轮询复查 N6 终态，下一轮再汇总
+
+
+def _flash_exchange_poll_once(now: int | None = None):
+    """闪兑轮询一轮：先推进已认单（等汇率/补拆单/汇总终态），再扫专用地址
+    USDT-TRC20 入账认新单（tx 主键去重，只认最近 2 小时防重放历史）。
+    低于最低额置 below_min、超上限置 failed_paid，均不自动发货。永不抛异常。"""
+    now = int(time.time()) if now is None else now
+    try:
+        if not _flash_exchange_enabled():
+            return
+        for row in db.open_flash_exchanges():
+            _flash_exchange_advance(row, now)
+        earliest_ms = (now - FLASH_WINDOW_SECONDS) * 1000
+        for t in _trongrid_transfers(FLASH_EXCHANGE_ADDRESS):
+            tx_id = t.get("transaction_id") or ""
+            sender = t.get("from") or ""
+            if not tx_id or not valid_tron_address(sender):
+                continue
+            if sender == FLASH_EXCHANGE_ADDRESS:
+                continue
+            if t.get("to") and t["to"] != FLASH_EXCHANGE_ADDRESS:
+                continue
+            try:
+                value = int(t.get("value"))
+                ts_ms = int(t.get("block_timestamp"))
+            except (TypeError, ValueError):
+                continue
+            if value <= 0 or ts_ms < earliest_ms:
+                continue
+            usdt = (Decimal(value) / Decimal(10) ** 6).quantize(
+                Decimal("0.000001"))
+            row = db.claim_flash_exchange(tx_id, sender, usdt, now)
+            if row is None:  # 同一 tx 已处理过
+                continue
+            print(f"[flash-exchange] tx={tx_id} {usdt} USDT from {sender}")
+            if usdt < FLASH_EXCHANGE_MIN_USDT:
+                db.update_flash_exchange(
+                    tx_id, "below_min",
+                    note=f"低于最低闪兑额 {FLASH_EXCHANGE_MIN_USDT} USDT，"
+                         "未自动发货，需人工处理")
+                print(f"[flash-exchange] tx={tx_id} below min, manual")
+                continue
+            if usdt > FLASH_EXCHANGE_MAX_USDT:
+                _flash_exchange_fail(
+                    row, f"超过单笔上限 {FLASH_EXCHANGE_MAX_USDT} USDT，"
+                         "未自动发货")
+                continue
+            _flash_exchange_advance(row, now)
+    except Exception as e:  # 轮询绝不能拖垮主服务
+        print(f"[flash-exchange] error: {e!r}")
+
+
 # ---------- Batch 2：批量下单 / 地址簿简写 / 笔数套餐 ----------
 # 批量设计：一批 = N 条 energy_orders 子单共用 batch_id；余额付逐个发货、
 # 失败逐个退款；TRX 直付只有领队子单带唯一尾数 pay_amount，其余子单
@@ -1677,6 +1894,7 @@ def _trx_poller_loop():
         _trx_poll_once()
         _energy_poll_once()
         _flash_poll_once()
+        _flash_exchange_poll_once()
         cycle += 1
         if cycle % 3 == 0:  # 套餐补能量约 60 秒一轮
             _package_poll_once()

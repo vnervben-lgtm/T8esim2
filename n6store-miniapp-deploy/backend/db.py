@@ -90,6 +90,19 @@ CREATE TABLE IF NOT EXISTS address_book(
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE(telegram_id, label), UNIQUE(telegram_id, address)
 );
+-- 闪兑 USDT->TRX 认单去重与状态：tx_hash 主键，同一笔转账绝不重复发币。
+-- status: pending（已认单，等汇率/发货）-> processing（N6 单已下）-> success /
+-- failed_paid（已收款但发货失败/超上限/汇率超时，人工处理）/
+-- below_min（低于最低闪兑额，不自动发货，人工处理）。
+-- rate/fee_pct/trx_amount 为发货时实际使用的汇率/费率/发币量；order_id 为
+-- trx_orders 领队子单 id（拆单时其余子单同 tx_hash）；created_at 为 epoch 秒（认单时刻）。
+CREATE TABLE IF NOT EXISTS flash_exchange_txs(
+  tx_hash TEXT PRIMARY KEY,
+  sender TEXT NOT NULL, usdt_amount TEXT NOT NULL,
+  rate TEXT, fee_pct TEXT, trx_amount TEXT,
+  order_id INTEGER, status TEXT NOT NULL DEFAULT 'pending',
+  note TEXT, created_at INTEGER NOT NULL
+);
 """
 
 
@@ -564,3 +577,83 @@ def refund_package_one(package_id: int, now: int):
             "WHERE id=? AND status!='unbound'", (now, package_id))
         DB.commit()
         return get_package(package_id) if cur.rowcount == 1 else None
+
+
+# ---------- 闪兑 USDT->TRX（flash_exchange_txs 去重 + trx_orders 子单）----------
+def claim_flash_exchange(tx_hash: str, sender: str, usdt_amount: Decimal,
+                         now: int):
+    """闪兑认单原子抢占：tx_hash 主键插入 pending 行。已处理过返回 None，
+    绝不重复发币；抢到返回该行 dict。"""
+    with _lock:
+        try:
+            DB.execute(
+                "INSERT INTO flash_exchange_txs(tx_hash,sender,usdt_amount,"
+                "status,created_at) VALUES(?,?,?,'pending',?)",
+                (tx_hash, sender, q6(usdt_amount), now))
+        except sqlite3.IntegrityError:
+            DB.rollback()
+            return None
+        DB.commit()
+        return get_flash_exchange(tx_hash)
+
+
+def get_flash_exchange(tx_hash: str):
+    row = DB.execute("SELECT * FROM flash_exchange_txs WHERE tx_hash=?",
+                     (tx_hash,)).fetchone()
+    return dict(row) if row else None
+
+
+def open_flash_exchanges():
+    """待推进的闪兑单（pending 等汇率/发货，processing 等 N6 终态/补拆单）。"""
+    rows = DB.execute(
+        "SELECT * FROM flash_exchange_txs "
+        "WHERE status IN ('pending','processing') ORDER BY created_at").fetchall()
+    return [dict(r) for r in rows]
+
+
+def update_flash_exchange(tx_hash: str, status: str, rate=None, fee_pct=None,
+                          trx_amount=None, order_id=None, note: str = "") -> None:
+    with _lock:
+        DB.execute(
+            """UPDATE flash_exchange_txs SET status=?,
+                 rate=COALESCE(?, rate), fee_pct=COALESCE(?, fee_pct),
+                 trx_amount=COALESCE(?, trx_amount),
+                 order_id=COALESCE(?, order_id), note=COALESCE(?, note)
+               WHERE tx_hash=?""",
+            (status,
+             q6(rate) if rate is not None else None,
+             q6(fee_pct) if fee_pct is not None else None,
+             q6(trx_amount) if trx_amount is not None else None,
+             order_id, note or None, tx_hash))
+        DB.commit()
+
+
+def get_trx_order_by_ext(ext_no: str):
+    row = DB.execute("SELECT * FROM trx_orders WHERE external_order_no=?",
+                     (ext_no,)).fetchone()
+    return dict(row) if row else None
+
+
+def trx_orders_by_tx_hash(tx_hash: str):
+    rows = DB.execute(
+        "SELECT * FROM trx_orders WHERE tx_hash=? ORDER BY id",
+        (tx_hash,)).fetchall()
+    return [dict(r) for r in rows]
+
+
+def create_flash_trx_order(coin_amount: Decimal, to_address: str,
+                           usdt_share: Decimal, tx_hash: str, ext_no: str,
+                           now: int) -> int:
+    """闪兑子单落 trx_orders（telegram_id=0，status=processing 直接发货；
+    sell/pay_amount 为该子单分摊的 USDT 份额）。external_order_no 由
+    tx_hash 确定性生成，崩溃重试同一单号，N6 幂等防重复发币。"""
+    with _lock:
+        cur = DB.execute(
+            """INSERT INTO trx_orders
+               (telegram_id,coin_amount,to_address,sell_amount,pay_amount,
+                status,tx_hash,external_order_no,created_at,expires_at)
+               VALUES(0,?,?,?,?, 'processing',?,?,?,?)""",
+            (q6(coin_amount), to_address, q6(usdt_share), q6(usdt_share),
+             tx_hash, ext_no, now, now))
+        DB.commit()
+        return cur.lastrowid
